@@ -201,6 +201,10 @@ canvas{background:#fff;border:3px solid rgba(137,120,255,.25);border-radius:19px
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+
+/* Lounge update */
+:root[data-theme=dark]{--bg:#101117;--card:#191b25;--card2:#202331;--acc:#a99aff;--acc2:#7562df;--line:#ffffff13;--fg:#f5f3ff;--mut:#a0a2b4}
+main#app{max-width:1180px}.top{display:flex;justify-content:space-between}.top:after{display:none}.top h1{font-size:32px}.hero{padding:30px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(120deg,var(--card2),var(--card));position:relative;overflow:hidden;margin-bottom:20px}.hero:after{content:'✦';position:absolute;right:24px;top:-35px;font-size:180px;color:var(--acc);opacity:.12;pointer-events:none}.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.055em;margin:12px 0}.hero p{max-width:520px;margin-bottom:0;color:var(--mut)}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:800}.section-title{margin:28px 0 10px;font-size:22px;letter-spacing:-.04em}.catalog-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.catalog-tools input{flex:1;min-width:150px}.games{margin-top:12px}.games button{min-height:180px;box-shadow:none}.games button:nth-child(3n+2):before{background:#43c5b52b}.games button:nth-child(3n):before{background:#ffb46b2b}.games .meta{font-size:11px;color:var(--mut);margin-top:4px}.games button:disabled{opacity:.65}.profile-panel{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}.profile-panel form{display:flex;gap:8px;flex-wrap:wrap}.profile-panel input{flex:1;min-width:140px}.scoreboard{display:grid;gap:8px;margin:12px 0}.score-entry{display:flex;justify-content:space-between;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}.empty-catalog{padding:20px;color:var(--mut)}.player-chip{background:var(--card)}@media(max-width:600px){.hero{padding:20px}.games button{min-height:150px}.catalog-tools button{padding:8px 10px}.top h1{font-size:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -299,6 +303,7 @@ function startGame(type, by, start = 0) {
 function act(seat, a) {
   if (a.k === 'avatar') { if (AVATARS.includes(a.a)) avatars[seat] = a.a; return; }
   if (a.k === 'topic') {
+    if (seat !== 0) return;
     if (!Object.hasOwn(THEMES, a.t)) return;
     const next = topics.includes(a.t) ? topics.filter(t => t !== a.t) : [...topics, a.t];
     if (next.length) topics = next;
@@ -603,6 +608,8 @@ canvas.onpointerdown = e => { last = point(e); };
 canvas.onpointermove = draw;
 canvas.onpointerup = () => { last = null; };
 
+let catalogFilter = 'all', catalogQuery = '';
+const gameSearch = el('input', {placeholder:'Поиск игры…', ariaLabel:'Поиск игры', type:'search'});
 function render() {
   const focused = document.activeElement;
   clearInterval(timer);
@@ -621,6 +628,7 @@ function render() {
   const changed = $app.dataset.screen !== String(v.type); $app.dataset.screen = v.type;
   $app.className = changed ? 'screen' : '';
   if (!v.type) {
+    add(el('section',{className:'hero'},el('span',{className:'eyebrow',textContent:'MINIGAYS / PARTY CLUB'}),el('h2',{textContent:'Вечер начинается здесь.'}),el('p',{textContent:'Собери друзей, выбери игру и устрой маленькое соревнование. Семь игр в одной комнате.'})));
     if (me === 0) {
       const input = el('input', {value: note, readOnly: true, style: 'flex:1;min-width:200px', onclick: () => input.select()});
       const copy = btn('Копировать', async () => {
@@ -636,6 +644,7 @@ function render() {
       }, 'primary');
       add(el('p', {textContent: 'Отправь ссылку друзьям и не закрывай эту вкладку.'}), el('div', {className: 'row'}, input, copy));
     }
+    add(el('h2',{className:'section-title',textContent:'Твой профиль'}));
     add(el('form', {className: 'row', onsubmit: e => {
       e.preventDefault();
       myName = nameInput.value.trim();
@@ -651,17 +660,26 @@ function render() {
       el('div', {className: 'player-list'}, ...Object.keys(v.players).map(Number).map(s =>
         el('div', {className: 'player-chip'},
           el('span', {className: 'player-avatar', textContent: v.avatars[s] || '🙂'}),
-          el('span', {textContent: name(s)}),
+          el('span', {textContent: v.players[s] + (s === me ? ' · ты' : '')}),
           s === 0 ? el('small', {textContent: 'Хост'}) : null
         )
       ))
     ));
     add(el('div', {className: 'row'}, el('span', {textContent: 'Слова для Элиаса и Крокодила:'}),
-      ...Object.keys(THEMES).map(t => btn(t, () => send({k: 'topic', t}), v.topics.includes(t) ? 'primary' : ''))));
-    add(el('div', {className: 'games'}, ...Object.entries(NAMES).map(([type, title]) =>
-      el('button', {onclick: () => send({k: 'start', type}), disabled: count < (type === 'spy' ? 3 : 2)},
-        el('span', {className: 'icon', textContent: INFO[type][0]}), el('span', {textContent: title}),
-        el('small', {textContent: type === 'spy' ? INFO[type][1] + ' · от 3 игроков' : INFO[type][1]})))));
+      ...Object.keys(THEMES).map(t => btn(t, () => send({k: 'topic', t}), v.topics.includes(t) ? 'primary' : '', me !== 0))));
+    add(el('h2',{className:'section-title',textContent:'Выбери игру'}));
+    const catalog = el('div',{className:'games'});
+    const filters = el('div',{className:'catalog-tools'});
+    const drawCatalog = () => {
+      const entries = Object.entries(NAMES).filter(([type,title]) => (catalogFilter === 'all' || (catalogFilter === 'duel') === DUEL.includes(type)) && (title+' '+INFO[type][1]).toLowerCase().includes(catalogQuery.toLowerCase()));
+      catalog.replaceChildren(...entries.map(([type,title]) => el('button',{onclick:()=>send({k:'start',type}),disabled:count < (type==='spy'?3:2)},el('span',{className:'icon',textContent:INFO[type][0]}),el('span',{textContent:title}),el('small',{textContent:INFO[type][1]}),el('span',{className:'meta',textContent:count < (type==='spy'?3:2) ? 'Нужно больше игроков' : DUEL.includes(type)?'2 игрока · дуэль':type==='spy'?'3–8 игроков':'2–8 игроков'}))));
+      if (!entries.length) catalog.append(el('p',{className:'empty-catalog',textContent:'Ничего не найдено. Попробуй другой запрос.'}));
+    };
+    const filterButtons = [['all','Все'],['duel','Дуэли'],['party','Компания']].map(([key,label])=>btn(label,()=>{catalogFilter=key;filterButtons.forEach((b,i)=>b.className=['all','duel','party'][i]===key?'primary':'');drawCatalog();},catalogFilter===key?'primary':''));
+    gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;drawCatalog();};
+    filters.append(...filterButtons,gameSearch);add(filters,catalog);drawCatalog();
+    if(focused===gameSearch)gameSearch.focus();
+    add(el('h2',{className:'section-title',textContent:'Таблица очков'}),el('div',{className:'scoreboard'},...Object.keys(v.players).sort((a,b)=>(v.scores[b]||0)-(v.scores[a]||0)).map(s=>el('div',{className:'score-entry'},el('span',{textContent:name(s)}),el('strong',{textContent:String(v.scores[s]||0)})))));
     if (focused === nameInput) nameInput.focus();
     return;
   }
