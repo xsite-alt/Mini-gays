@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniGays</title>
+<style>
+:root{--bg:#fafaf8;--fg:#191919;--mut:#77756f;--line:#dddbd4;--card:#fff;--acc:#2f5bea;--bad:#d64541}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--fg:#eee;--mut:#918f89;--line:#333;--card:#1d1d1d;--acc:#7d9bff;--bad:#ff7a75}}
+:root[data-theme=dark]{--bg:#141414;--fg:#eee;--mut:#918f89;--line:#333;--card:#1d1d1d;--acc:#7d9bff;--bad:#ff7a75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 12px}
+.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{cursor:default}.row button:disabled{opacity:.45}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.games button{height:92px;font-weight:600}
+.grid{display:grid;gap:4px;margin:12px auto;max-width:420px}
+.cell{aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;min-width:0}
+.ttt .cell{font-size:48px}
+.disc{border-radius:50%}.p0{background:var(--acc)!important}.p1{background:var(--bad)!important}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.sea{grid-template-columns:repeat(10,1fr);gap:2px}.sea .cell{border-radius:3px}
+.ship{background:var(--mut)}.hit{background:var(--bad)!important;color:#fff}
+canvas{width:100%;max-width:480px;aspect-ratio:4/3;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block;margin:12px auto}
+.word{font-size:32px;letter-spacing:8px;text-align:center;margin:20px 0;word-break:break-all}
+.abc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.abc button{width:42px;padding:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top .row{margin:0;flex-wrap:nowrap}
+button{touch-action:manipulation;transition:transform .12s,border-color .12s,background-color .2s}
+button:active:not(:disabled){transform:scale(.94)}
+.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.screen{animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.avatars button{font-size:24px;padding:6px 10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:800px){main{max-width:960px;padding-top:40px}.games{grid-template-columns:repeat(4,1fr)}.games button{height:120px;font-size:18px}
+.grid:not(.sea){max-width:460px}.sea{max-width:440px}button:hover:not(:disabled){transform:translateY(-2px)}}
+:root{--shadow:0 1px 2px #0000000f,0 6px 20px #0000000a}
+button,input{border-radius:12px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{letter-spacing:-.03em}
+.games button{height:auto;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;padding:16px;text-align:left;box-shadow:var(--shadow);border-radius:18px}
+.games .icon{font-size:32px;line-height:1.2;margin-bottom:auto}
+.games small{font-weight:400;color:var(--mut);font-size:13px}
+.games button:disabled{opacity:.45}
+.grid:not(.sea),.boards>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.status{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:600}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+const $app = document.getElementById('app');
+const NAMES = {ttt:'Крестики-нолики', four:'4 в ряд', sea:'Морской бой', hang:'Виселица', alias:'Элиас', croc:'Крокодил', spy:'Шпион'};
+const INFO = {ttt:['❌','Три в ряд'], four:['🔴','Собери четыре'], sea:['🚢','Потопи флот'], hang:['🔤','Угадай слово'],
+  alias:['🗣️','Объясни словами'], croc:['🎨','Нарисуй и угадай'], spy:['🕵️','Найди шпиона']};
+const DUEL = ['ttt', 'four', 'sea', 'hang'];
+const WORDS = 'арбуз самолёт библиотека будильник велосипед вулкан гитара дельфин ёлка жираф зонт извержение кактус калькулятор карусель клавиатура компас корона космонавт крепость кенгуру лабиринт лампа лестница маяк метро микрофон молния мороженое музей наушники носорог облако огурец одеяло океан очки палатка парашют паук перчатка пианино пингвин пирамида подушка поезд пылесос радуга ракета робот рюкзак светофор скейтборд снеговик собака сокровище телескоп термометр тигр трамвай улитка фонарь холодильник цирк чайник чемодан черепаха шахматы шоколад экскаватор якорь ящерица мост замок ключ свеча зеркало пират рыцарь дракон'.split(' ');
+const THEMES = {
+  'Общие': WORDS,
+  'Игры': 'Майнкрафт,Дота,Валорант,Тетрис,Марио,Геймпад,Босс,Квест,Чекпоинт,Лутбокс,Крипер,Снайпер,Респаун,Инвентарь,Донат,Читер,Спидран,Террария,Фортнайт,Ведьмак,Портал,Покемон,Пакман,Нуб,Катка,Ульта,Мидер,Лаги,Сервер,Скин'.split(','),
+  'Фильмы': 'Титаник,Матрица,Шрек,Аватар,Терминатор,Начало,Интерстеллар,Джокер,Гладиатор,Чужой,Рокки,Хоббит,Зверополис,Рататуй,Холодное сердце,Король Лев,Пираты Карибского моря,Гарри Поттер,Звёздные войны,Один дома,Бойцовский клуб,Безумный Макс,Назад в будущее,Человек-паук,Мадагаскар,Головоломка,Дюна,Оппенгеймер,Барби,Форсаж'.split(','),
+  'Мемы': 'Кринж,Краш,Рофл,Хайп,Вайб,Скуф,Чиназес,Шлёпа,Капибара,Сигма,Имба,Токсик,Агрить,Зашквар,Изи,Пруфы,Лайфхак,Фейспалм,Троллинг,Хейтер,Чилл,Душнила,Тильт,Бумер,Зумер,Мемный кот,Жиза,Орать,Флексить,Ауф'.split(',')
+};
+let topics = ['Общие'];                          // хост: выбранные темы
+const AVATARS = ['🐱','🐶','🦊','🐼','🐸','🐵','🦄','👾','🤖','👻'];
+const PLACES = ['Аэропорт','Банк','Больница','Школа','Пляж','Казино','Цирк','Ресторан','Театр','Поезд','Подводная лодка','Космическая станция','Отель','Супермаркет','Киностудия','Стадион','Музей','Корабль пиратов','Полярная станция','Зоопарк'];
+const rnd = a => a[Math.random() * a.length | 0];
+const ABC = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+const room = new URLSearchParams(location.search).get('room');
+let me = room ? -1 : 0, G = null, view = null, note = '', ready = false;
+const players = {0: 'Игрок 1'};                // хост: место -> имя
+const scores = {}, avatars = {};
+let myName = '';
+try { myName = localStorage.getItem('name') || ''; } catch {}
+if (myName && !room) players[0] = myName;
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+let myAvatar = pref('avatar') || '', sound = pref('sound') !== 'off', horizontal = true, shipLen = 4, audio, before = '';
+if (myAvatar && !room) avatars[0] = myAvatar;
+if (pref('theme')) document.documentElement.dataset.theme = pref('theme');
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+
+/* ---------- Правила (считает только хост) ---------- */
+function newGame(type, start = 0) {
+  const g = {type, turn: start, start, win: null};
+  if (type === 'ttt') g.b = Array(9).fill(null);
+  if (type === 'four') g.b = Array(42).fill(null);
+  if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
+  if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, turn: start});
+  return g;
+}
+function makeFleet() {
+  for (;;) {
+    const ships = [], taken = new Set();
+    for (const len of [4,3,3,2,2,2,1,1,1,1]) {
+      for (let t = 0; t < 200; t++) {
+        const h = Math.random() < .5, x = Math.random() * (h ? 11 - len : 10) | 0, y = Math.random() * (h ? 10 : 11 - len) | 0;
+        const cells = Array.from({length: len}, (_, i) => (y + (h ? 0 : i)) * 10 + x + (h ? i : 0));
+        if (cells.every(c => around(c).every(n => !taken.has(n)))) { cells.forEach(c => taken.add(c)); ships.push(cells); break; }
+      }
+    }
+    if (ships.length === 10) return ships;
+  }
+}
+const LENS = [4,3,3,2,2,2,1,1,1,1];
+function placeShip(fleet, i, len, h) {
+  if (!Number.isInteger(i) || i < 0 || i > 99 || LENS.filter(n => n === len).length <= fleet.filter(s => s.length === len).length) return;
+  const x = i % 10, y = i / 10 | 0;
+  if ((h ? x : y) + len > 10) return;
+  const cells = Array.from({length: len}, (_, k) => i + k * (h ? 1 : 10)), taken = new Set(fleet.flat());
+  if (cells.every(c => around(c).every(n => !taken.has(n)))) fleet.push(cells);
+}
+function around(c) {
+  const out = [], x = c % 10, y = c / 10 | 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+    if (x+dx >= 0 && x+dx < 10 && y+dy >= 0 && y+dy < 10) out.push((y+dy)*10 + x+dx);
+  return out;
+}
+function lineWin(b, w, h, n) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]) {
+    const p = b[y*w+x]; if (p === null) continue;
+    let k = 1;
+    while (k < n && x+dx*k < w && y+dy*k >= 0 && y+dy*k < h && b[(y+dy*k)*w + x+dx*k] === p) k++;
+    if (k === n) return p;
+  }
+  return b.every(v => v !== null) ? 'draw' : null;
+}
+const seats = () => Object.keys(players).map(Number);
+const nextSeat = s => { const all = seats(); return all[(all.indexOf(s) + 1) % all.length]; };
+function freshWord(g) { let w; const list = topics.flatMap(t => THEMES[t]); do w = rnd(list); while (w === g.word); g.word = w; }
+function startGame(type, by, start = 0) {
+  const all = seats();
+  if (all.length < (type === 'spy' ? 3 : 2)) return;
+  if (DUEL.includes(type)) {
+    const pl = by === 0 ? [0, all.find(s => s !== 0)] : [0, by];
+    G = Object.assign(newGame(type, start), {pl});
+  } else if (type === 'alias') G = {type, win: null, lead: by, word: '', until: 0};
+  else if (type === 'croc') { G = {type, win: null, lead: by, word: '', lines: [], last: ''}; freshWord(G); }
+  else G = {type, win: null, in: all, spy: rnd(all), place: rnd(PLACES), votes: {}, out: null};
+}
+function act(seat, a) {
+  if (a.k === 'avatar') { if (AVATARS.includes(a.a)) avatars[seat] = a.a; return; }
+  if (a.k === 'topic') {
+    if (!Object.hasOwn(THEMES, a.t)) return;
+    const next = topics.includes(a.t) ? topics.filter(t => t !== a.t) : [...topics, a.t];
+    if (next.length) topics = next;
+    return;
+  }
+  if (a.k === 'name') {
+    const n = String(a.n).trim().slice(0, 16);
+    if (n) players[seat] = n;
+    return;
+  }
+  if (a.k === 'menu') { G = null; return; }
+  if (a.k === 'start') { if (!G && Object.hasOwn(NAMES, a.type)) startGame(a.type, seat); return; }
+  if (!G) return;
+  if (!DUEL.includes(G.type)) return party(seat, a);
+  const p = G.pl.indexOf(seat);
+  if (p < 0) return;                            // зрители не ходят
+  if (a.k === 'again') { if (G.win !== null) G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl}); }
+  else if (G.win !== null) return;
+  else if (G.type === 'ttt' && a.k === 'move') {
+    if (p !== G.turn || G.b[a.i] !== null) return;
+    G.b[a.i] = p; G.win = lineWin(G.b, 3, 3, 3); G.turn = 1 - p;
+  }
+  else if (G.type === 'four' && a.k === 'move') {
+    if (p !== G.turn || !(a.i >= 0 && a.i < 7)) return;
+    for (let y = 5; y >= 0; y--) if (G.b[y*7 + a.i] === null) {
+      G.b[y*7 + a.i] = p; G.win = lineWin(G.b, 7, 6, 4); G.turn = 1 - p; break;
+    }
+  }
+  else if (G.type === 'sea') {
+    if (a.k === 'shuffle' && !G.ready[p]) G.fleet[p] = makeFleet();
+    if (!G.ready[p]) {
+      if (a.k === 'place') placeShip(G.fleet[p], a.i, a.len, !!a.h);
+      if (a.k === 'remove') G.fleet[p] = G.fleet[p].filter(s => !s.includes(a.i));
+      if (a.k === 'clear') G.fleet[p] = [];
+    }
+    if (a.k === 'ready' && G.fleet[p].length === 10) G.ready[p] = true;
+    if (a.k === 'move') {
+      const shots = G.shots[p];
+      if (!G.ready[0] || !G.ready[1] || p !== G.turn || !(a.i >= 0 && a.i < 100) || shots.includes(a.i)) return;
+      shots.push(a.i);
+      const ship = G.fleet[1-p].find(s => s.includes(a.i));
+      if (!ship) { G.turn = 1 - p; return; }
+      if (ship.every(c => shots.includes(c)))   // потопил: отмечаем клетки вокруг
+        ship.forEach(c => around(c).forEach(n => { if (!shots.includes(n)) shots.push(n); }));
+      if (G.fleet[1-p].every(s => s.every(c => shots.includes(c)))) G.win = p;
+    }
+  }
+  else if (G.type === 'hang') {
+    if (a.k === 'word' && p === G.setter && !G.word) {
+      const w = String(a.w).toUpperCase().replaceAll('Ё', 'Е');
+      if (/^[А-Я]{3,20}$/.test(w)) { G.word = w; G.turn = 1 - p; }
+    }
+    if (a.k === 'letter' && p !== G.setter && G.word && ABC.includes(a.l) && !G.used.includes(a.l)) {
+      G.used.push(a.l);
+      if (!G.word.includes(a.l)) G.errors++;
+      if ([...G.word].every(c => G.used.includes(c))) G.win = p;
+      else if (G.errors >= 7) G.win = G.setter;
+    }
+  }
+}
+function party(seat, a) {
+  const point = (s, n) => scores[s] = (scores[s] || 0) + n;
+  if (G.type === 'alias') {
+    const running = G.until > Date.now();
+    if (a.k === 'take' && !running) G.lead = seat;
+    if (seat !== G.lead) return;
+    if (a.k === 'go' && !running) { G.until = Date.now() + 60000; freshWord(G); setTimeout(sync, 60100); }
+    if (running && a.k === 'got' && a.s !== seat && players[a.s]) { point(seat, 1); point(a.s, 1); freshWord(G); }
+    if (running && a.k === 'skip') { point(seat, -1); freshWord(G); }
+  }
+  if (G.type === 'croc') {
+    if (a.k === 'lines' && seat === G.lead && Array.isArray(a.ls) && G.lines.length + a.ls.length <= 3100) G.lines.push(...a.ls.filter(l => Array.isArray(l) && l.length === 4 && l.every(Number.isFinite)));
+    if (a.k === 'clear' && seat === G.lead) G.lines = [];
+    if (a.k === 'newword' && seat === G.lead) { G.lines = []; freshWord(G); }
+    if (a.k === 'guess' && seat !== G.lead) {
+      const norm = w => String(w).trim().toLowerCase().replaceAll('ё', 'е');
+      if (norm(a.w) === norm(G.word)) {
+        point(seat, 1); point(G.lead, 1);
+        G.last = players[seat] + ' угадал слово «' + G.word + '»';
+        G.lead = seat; G.lines = []; freshWord(G);
+      } else G.last = players[seat] + ': ' + String(a.w).slice(0, 30);
+    }
+  }
+  if (G.type === 'spy') {
+    if (a.k === 'again' && G.win !== null) return startGame('spy', seat);
+    if (G.win !== null || !G.in.includes(seat)) return;
+    if (a.k === 'guess' && seat === G.spy) G.win = a.w === G.place ? 'spy' : 'town';
+    if (a.k === 'vote' && G.in.includes(a.s) && a.s !== seat) G.votes[seat] = a.s;
+    countVotes();
+  }
+}
+function countVotes() {
+  const voters = G.in.filter(s => players[s]);
+  if (G.win !== null || !voters.every(s => s in G.votes)) return;
+  const n = {};
+  voters.forEach(s => n[G.votes[s]] = (n[G.votes[s]] || 0) + 1);
+  const max = Math.max(...Object.values(n)), top = Object.keys(n).filter(s => n[s] === max);
+  if (top.length > 1) { G.votes = {}; return; }   // ничья — голосуем заново
+  G.out = +top[0]; G.win = G.out === G.spy ? 'town' : 'spy';
+}
+/* Что видит игрок: чужие секреты ему не отправляются */
+function viewFor(seat) {
+  const base = {you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
+  if (!G) return base;
+  const v = {...base, win: G.win};
+  if (G.type === 'alias') Object.assign(v, {lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
+  if (G.type === 'croc') Object.assign(v, {lead: G.lead, lines: [...G.lines], last: G.last, word: seat === G.lead ? G.word : ''});
+  if (G.type === 'spy') {
+    const playing = G.in.includes(seat), spy = seat === G.spy;
+    Object.assign(v, {in: G.in, playing, isSpy: spy, voted: Object.keys(G.votes).length, myVote: G.votes[seat],
+      place: G.win !== null || (playing && !spy) ? G.place : '', spy: G.win !== null ? G.spy : null, out: G.out});
+  }
+  if (!DUEL.includes(G.type)) return v;
+  const p = G.pl.indexOf(seat);
+  Object.assign(v, {turn: G.turn, p, pl: G.pl});
+  if (G.b) v.b = G.b;
+  if (G.type === 'sea') {
+    Object.assign(v, {ready: G.ready, mine: [], incoming: [], shots: [], hits: []});
+    if (p >= 0) {
+      const enemy = G.fleet[1-p].flat();
+      Object.assign(v, {mine: G.fleet[p].flat(), lens: G.fleet[p].map(s => s.length), incoming: G.shots[1-p], shots: G.shots[p], hits: G.shots[p].filter(c => enemy.includes(c))});
+    }
+  }
+  if (G.type === 'hang') Object.assign(v, {setter: G.setter, has: !!G.word, used: G.used, errors: G.errors,
+    mask: [...G.word].map(c => p === G.setter || G.win !== null || G.used.includes(c) ? c : '_').join('')});
+  return v;
+}
+
+/* ---------- Сеть: Supabase Realtime (broadcast + presence) ---------- */
+const SUPABASE_URL = 'https://vbdpsakuegkxjdbjwwkf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6Cw1Hciv5VvAeUnNVmCoPg_I0O-sfZh';   // публичный ключ
+const GRACE = 20000;                       // сколько ждать пропавшего (телефон свернули и т.п.)
+const tab = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+const uid = () => Math.random().toString(36).slice(2, 12);
+const cid = tab('cid') || uid(); tab('cid', cid);
+const cids = {};                           // хост: cid -> место
+const timers = {};
+let channel = null, online = false, roomId = room, present = new Set();
+
+const emit = (event, payload) => { if (online) channel.send({type: 'broadcast', event, payload}); };
+function save() {
+  if (!room) tab('host', {id: roomId, G, players, avatars, scores, topics, cids});
+}
+function restore() {
+  const d = tab('host');
+  if (!d) return;
+  roomId = d.id; G = d.G; topics = d.topics;
+  Object.assign(players, d.players); Object.assign(avatars, d.avatars); Object.assign(scores, d.scores); Object.assign(cids, d.cids);
+  if (G?.type === 'alias' && G.until > Date.now()) setTimeout(sync, G.until - Date.now() + 100);
+}
+function sync() {
+  view = viewFor(0);
+  Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
+  save(); render();
+}
+function send(a) {
+  if (me === 0) {
+    act(0, a);
+    if (a.k === 'lines') { emit('draw', {ls: a.ls, from: cid}); save(); } else sync();
+  } else emit('act', {cid, a});
+}
+function fail(text) { note = text; ready = false; view = null; render(); }
+function leave(s) {
+  delete players[s]; delete scores[s]; delete avatars[s];
+  if (G) {
+    if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
+    else if (seats().length < (G.type === 'spy' ? 3 : 2) || (G.type === 'spy' && s === G.spy && G.win === null)) G = null;
+    else if (G.type === 'spy') countVotes();
+    else if (G.lead === s) { G.lead = 0; if (G.type === 'alias') G.until = 0; else G.lines = []; }
+  }
+  sync();
+}
+function watch(id, gone) {                  // отложенная реакция на уход
+  if (present.has(id)) { clearTimeout(timers[id]); delete timers[id]; }
+  else timers[id] ||= setTimeout(() => { delete timers[id]; gone(); }, GRACE);
+}
+function onDraw(ls) {
+  if (view?.type !== 'croc') return;
+  view.lines.push(...ls); ls.forEach(stroke);
+}
+const hello = () => emit('join', {cid, n: myName, a: myAvatar});
+
+function connect() {
+  if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');
+  if (!room) { restore(); roomId ||= uid() + uid(); }
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth: {persistSession: false}});
+  channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
+
+  if (!room) {
+    channel.on('broadcast', {event: 'join'}, ({payload: m}) => {
+      let seat = cids[m.cid];
+      if (!seat) {
+        seat = [1,2,3,4,5,6,7].find(s => !Object.values(cids).includes(s));
+        if (!seat) return emit('full', {to: m.cid});
+        cids[m.cid] = seat; players[seat] = 'Игрок ' + (seat + 1);
+        if (m.n) act(seat, {k: 'name', n: m.n});
+        if (m.a) act(seat, {k: 'avatar', a: m.a});
+      }
+      sync();
+    });
+    channel.on('broadcast', {event: 'act'}, ({payload: m}) => {
+      const seat = cids[m.cid];
+      if (!seat || !m.a || typeof m.a !== 'object') return;
+      act(seat, m.a);
+      if (m.a.k !== 'lines') return sync();
+      if (G?.type === 'croc' && seat === G.lead) { onDraw(m.a.ls); save(); }   // остальные уже получили штрихи от художника
+    });
+  } else {
+    channel.on('broadcast', {event: 'view'}, ({payload: m}) => {
+      if (m.to !== cid) return;
+      view = m.v; me = view.you; ready = true; note = ''; render();
+    });
+    channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid) fail('Комната заполнена (8 игроков).'); });
+  }
+  channel.on('broadcast', {event: 'draw'}, ({payload: m}) => { if (m.from !== cid) onDraw(m.ls); });
+
+  channel.on('presence', {event: 'sync'}, () => {
+    const state = channel.presenceState();
+    present = new Set(Object.keys(state));
+    if (!room) {
+      Object.entries(cids).forEach(([id, seat]) => watch(id, () => { delete cids[id]; leave(seat); }));
+      return;
+    }
+    const host = Object.entries(state).find(([, m]) => m.some(x => x.host));
+    if (host) { clearTimeout(timers.host); delete timers.host; if (!ready) hello(); }
+    else timers.host ||= setTimeout(() => { delete timers.host; fail('Хоста нет в комнате. Попроси его открыть свою вкладку: ты подключишься сам.'); }, ready ? GRACE : 8000);
+  });
+
+  channel.subscribe(async status => {
+    if (status === 'SUBSCRIBED') {
+      online = true;
+      await channel.track({host: !room});
+      if (room) return hello();
+      note = location.origin + location.pathname + '?room=' + roomId; ready = true; sync();
+    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      online = false;
+      fail('Нет связи с сервером. Пробую переподключиться… Если не выходит, проверь интернет и проект Supabase (он мог уйти на паузу).');
+    }
+  });
+}
+
+/* ---------- Интерфейс ---------- */
+function beep(...notes) {
+  if (!sound || !audio) return;
+  notes.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .09;
+    o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .13);
+  });
+}
+addEventListener('pointerdown', () => { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); });
+function sounds(v) {                                  // звук по изменению состояния
+  const now = JSON.stringify([v.type, v.win, v.turn, v.b, v.shots, v.incoming, v.used, v.scores, v.voted]);
+  if (before && now !== before) {
+    if (v.win != null) (v.type === 'spy' ? (v.win === 'spy') === v.isSpy : v.win === v.p) ? (beep(523, 659, 784, 1047), confetti()) : beep(392, 330, 262);
+    else beep(v.turn === v.p ? 660 : 440);
+  }
+  before = now;
+}
+function confetti() {
+  for (let i = 0; i < 60; i++) {
+    const c = el('div', {className: 'confetti', style: `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360} 80% 60%);animation-delay:${Math.random() * .4}s`});
+    document.body.append(c); setTimeout(() => c.remove(), 2800);
+  }
+}
+let seen = new Set();                                 // чтобы анимировать только новые фишки
+const fresh = (key, on) => on && !seen.has(key) ? (seen.add(key), ' pop') : '';
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+const btn = (text, onclick, cls = '', disabled = false) => el('button', {textContent: text, onclick, className: cls, disabled});
+/* эти элементы переживают перерисовку, чтобы не терять набранный текст и рисунок */
+const nameInput = el('input', {placeholder: 'Твоё имя', maxLength: 16, value: myName});
+const guessInput = el('input', {placeholder: 'Твой вариант', maxLength: 30, autocomplete: 'off'});
+const canvas = el('canvas', {width: 640, height: 480});
+let last = null, timer = null, flushTimer = null, batch = [];
+const point = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 640 / r.width), Math.round((e.clientY - r.top) * 480 / r.height)]; };
+function stroke([x1, y1, x2, y2]) {
+  const c = canvas.getContext('2d');
+  c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#111';
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+}
+function draw(e) {
+  if (view?.type !== 'croc' || view.lead !== me || !last || !e.buttons) return;
+  const p = point(e);
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 6) return;
+  const l = [...last, ...p];
+  last = p; stroke(l);
+  if (view.lines.length + batch.length < 3000) batch.push(l);
+  flushTimer ||= setTimeout(flush, 200);
+}
+function flush() {
+  flushTimer = null;
+  const ls = batch.splice(0);
+  if (!ls.length || view?.type !== 'croc') return;
+  if (me !== 0) { view.lines.push(...ls); emit('draw', {ls, from: cid}); }
+  send({k: 'lines', ls});
+}
+canvas.onpointerdown = e => { last = point(e); };
+canvas.onpointermove = draw;
+canvas.onpointerup = () => { last = null; };
+
+function render() {
+  const focused = document.activeElement;
+  clearInterval(timer);
+  $app.replaceChildren();
+  const add = (...n) => $app.append(...n);
+  const toggle = (text, label, fn) => Object.assign(btn(text, fn), {ariaLabel: label, title: label});
+  add(el('div', {className: 'top'}, el('h1', {textContent: 'MiniGays'}), el('div', {className: 'row'},
+    toggle(sound ? '🔊' : '🔇', 'Звук', () => { sound = !sound; pref('sound', sound ? 'on' : 'off'); render(); }),
+    toggle(isDark() ? '☀️' : '🌙', 'Тема', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; pref('theme', t); render(); }))));
+  if (!ready || !view) return add(el('p', {textContent: note && !note.startsWith('http') ? note : me === 0 ? 'Создаю комнату…' : 'Подключаюсь к комнате…'}));
+  const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).length;
+  const score = () => add(el('p', {className: 'mut', textContent: 'Очки: ' + Object.keys(v.players).map(s => name(s) + ' — ' + (v.scores[s] || 0)).join(', ')}));
+
+  sounds(v);
+  if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
+  const changed = $app.dataset.screen !== String(v.type); $app.dataset.screen = v.type;
+  $app.className = changed ? 'screen' : '';
+  if (!v.type) {
+    if (me === 0) {
+      const input = el('input', {value: note, readOnly: true, style: 'flex:1;min-width:200px', onclick: () => input.select()});
+      const copy = btn('Копировать', () => { input.select(); navigator.clipboard?.writeText(note); copy.textContent = 'Скопировано'; }, 'primary');
+      add(el('p', {textContent: 'Отправь ссылку друзьям и не закрывай эту вкладку.'}), el('div', {className: 'row'}, input, copy));
+    }
+    add(el('form', {className: 'row', onsubmit: e => {
+      e.preventDefault();
+      myName = nameInput.value.trim();
+      try { localStorage.setItem('name', myName); } catch {}
+      send({k: 'name', n: myName});
+    }}, nameInput, el('button', {textContent: 'Сохранить имя'})));
+    add(el('div', {className: 'row avatars'}, ...AVATARS.map(a => btn(a, () => { myAvatar = a; pref('avatar', a); send({k: 'avatar', a}); }, v.avatars[me] === a ? 'primary' : ''))));
+    add(el('p', {className: 'mut', textContent: 'В комнате: ' + Object.keys(v.players).map(name).join(', ')}));
+    add(el('div', {className: 'row'}, el('span', {textContent: 'Слова для Элиаса и Крокодила:'}),
+      ...Object.keys(THEMES).map(t => btn(t, () => send({k: 'topic', t}), v.topics.includes(t) ? 'primary' : ''))));
+    add(el('div', {className: 'games'}, ...Object.entries(NAMES).map(([type, title]) =>
+      el('button', {onclick: () => send({k: 'start', type}), disabled: count < (type === 'spy' ? 3 : 2)},
+        el('span', {className: 'icon', textContent: INFO[type][0]}), el('span', {textContent: title}),
+        el('small', {textContent: type === 'spy' ? INFO[type][1] + ' · от 3 игроков' : INFO[type][1]})))));
+    if (focused === nameInput) nameInput.focus();
+    return;
+  }
+  add(el('div', {className: 'row'}, btn('← Игры', () => send({k: 'menu'})), el('h2', {textContent: NAMES[v.type], style: 'margin:0'})));
+
+  if (v.type === 'alias') {
+    const lead = v.lead === me;
+    if (v.left > 0) {
+      const end = Date.now() + v.left, clock = el('p');
+      const tick = () => clock.textContent = 'Осталось ' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с · объясняет ' + name(v.lead);
+      tick(); timer = setInterval(tick, 250); add(clock);
+      if (lead) {
+        add(el('div', {className: 'word', textContent: v.word, style: 'letter-spacing:normal'}), el('p', {textContent: 'Кто угадал?'}),
+          el('div', {className: 'row'}, ...Object.keys(v.players).map(Number).filter(s => s !== me).map(s => btn(name(s), () => send({k: 'got', s}), 'primary')),
+            btn('Пропустить (−1)', () => send({k: 'skip'}))));
+      } else add(el('p', {textContent: 'Угадывай вслух!'}));
+    } else {
+      add(el('p', {textContent: 'Объясняет ' + name(v.lead) + '. Общайтесь голосом (Discord, звонок).'}),
+        el('div', {className: 'row'}, lead ? btn('Начать раунд (60 с)', () => send({k: 'go'}), 'primary') : btn('Объяснять буду я', () => send({k: 'take'}))));
+    }
+    return score();
+  }
+  if (v.type === 'croc') {
+    const lead = v.lead === me;
+    add(el('p', {textContent: lead ? 'Нарисуй: ' + v.word : 'Рисует ' + name(v.lead) + '. Угадывай!'}), canvas);
+    canvas.getContext('2d').clearRect(0, 0, 640, 480);
+    v.lines.forEach(stroke);
+    if (lead) add(el('div', {className: 'row'}, btn('Очистить', () => send({k: 'clear'})), btn('Другое слово', () => send({k: 'newword'}))));
+    else {
+      add(el('form', {className: 'row', onsubmit: e => {
+        e.preventDefault();
+        const w = guessInput.value.trim(); guessInput.value = '';
+        if (w) send({k: 'guess', w});
+      }}, guessInput, el('button', {textContent: 'Ответить', className: 'primary'})));
+      if (focused === guessInput) guessInput.focus();
+    }
+    if (v.last) add(el('p', {textContent: v.last}));
+    return score();
+  }
+  if (v.type === 'spy') {
+    if (!v.playing) return add(el('p', {textContent: 'Ты зашёл посреди партии. Подожди следующую.'}));
+    if (v.win !== null) {
+      add(el('h2', {textContent: v.win === 'spy' ? 'Победил шпион' : 'Победили мирные'}),
+        el('p', {textContent: 'Шпион: ' + name(v.spy) + '. Локация: ' + v.place}),
+        el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));
+      return;
+    }
+    add(el('p', {textContent: v.isSpy ? 'Ты — шпион. Вычисли локацию и не выдай себя.' : 'Локация: ' + v.place + '. Найдите шпиона.'}),
+      el('p', {className: 'mut', textContent: 'Задавайте друг другу вопросы голосом, потом голосуйте. Проголосовало: ' + v.voted}),
+      el('div', {className: 'row'}, ...v.in.filter(s => s !== me && v.players[s]).map(s => btn(name(s), () => send({k: 'vote', s}), v.myVote === s ? 'primary' : ''))));
+    if (v.isSpy) add(el('p', {textContent: 'Или назови локацию (одна попытка):'}), el('div', {className: 'row'}, ...PLACES.map(w => btn(w, () => send({k: 'guess', w})))));
+    return;
+  }
+
+  const mine = v.p >= 0 && v.turn === v.p && v.win === null;
+  const who = i => name(v.pl[i]);
+  let status = v.win === 'draw' ? 'Ничья' : v.win !== null ? (v.win === v.p ? 'Ты победил!' : 'Победил ' + who(v.win))
+    : mine ? 'Твой ход' : 'Ходит ' + who(v.turn);
+  if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель: играют ' + who(0) + ' и ' + who(1)}));
+
+  if (v.type === 'ttt') {
+    add(el('p', {className: 'status', textContent: status + (v.p < 0 ? '' : ' · ты играешь ' + (v.p ? '«○»' : '«×»'))}));
+    add(el('div', {className: 'grid ttt', style: 'grid-template-columns:repeat(3,1fr);max-width:320px'},
+      ...v.b.map((c, i) => btn(c === null ? '' : c ? '○' : '×', () => send({k: 'move', i}), 'cell' + fresh('t' + i, c !== null), !mine || c !== null))));
+  }
+  if (v.type === 'four') {
+    add(el('p', {className: 'status', textContent: status + (v.p < 0 ? '' : ' · твой цвет ' + (v.p ? 'красный' : 'синий'))}));
+    add(el('div', {className: 'grid', style: 'grid-template-columns:repeat(7,1fr)'},
+      ...v.b.map((c, i) => btn('', () => send({k: 'move', i: i % 7}), 'cell disc' + (c === null ? '' : ' p' + c) + fresh('f' + i, c !== null), !mine))));
+  }
+  if (v.type === 'sea') {
+    const playing = v.ready[0] && v.ready[1];
+    if (!playing) {
+      status = v.p < 0 ? 'Игроки расставляют корабли' : v.ready[v.p] ? 'Ждём соперника…' : 'Расставь флот';
+      add(el('p', {className: 'status', textContent: status}));
+      if (v.p >= 0 && !v.ready[v.p]) {
+        const left = n => LENS.filter(x => x === n).length - v.lens.filter(x => x === n).length;
+        if (!left(shipLen)) shipLen = LENS.find(left) || 4;
+        add(el('p', {className: 'mut', textContent: 'Выбери корабль и нажми на клетку. Нажатие на стоящий корабль убирает его.'}),
+          el('div', {className: 'row'}, ...[4,3,2,1].map(n => btn('■'.repeat(n) + ' ×' + left(n), () => { shipLen = n; render(); }, shipLen === n ? 'primary' : '', !left(n))),
+            btn(horizontal ? '↔ Горизонтально' : '↕ Вертикально', () => { horizontal = !horizontal; render(); })),
+          el('div', {className: 'row'}, btn('Случайно', () => send({k: 'shuffle'})), btn('Очистить', () => send({k: 'clear'})),
+            btn('Готов', () => send({k: 'ready'}), 'primary', v.lens.length < 10)));
+      }
+    } else add(el('p', {className: 'status', textContent: status}));
+    const board = (title, cell) => el('div', {}, el('div', {className: 'mut', textContent: title}),
+      el('div', {className: 'grid sea'}, ...Array.from({length: 100}, (_, i) => cell(i))));
+    const own = board('Твой флот', i => {
+      const ship = v.mine.includes(i), shot = v.incoming.includes(i);
+      const placing = v.p >= 0 && !v.ready[v.p];
+      return btn(shot && !ship ? '•' : ship && shot ? '×' : '', () => send(ship ? {k: 'remove', i} : {k: 'place', i, len: shipLen, h: horizontal}),
+        'cell' + (ship ? shot ? ' hit' : ' ship' : ''), !placing);
+    });
+    const foe = board('Поле соперника', i => {
+      const shot = v.shots.includes(i), hit = v.hits.includes(i);
+      return btn(hit ? '×' : shot ? '•' : '', () => send({k: 'move', i}), 'cell' + (hit ? ' hit' : '') + fresh('s' + i, shot), !playing || !mine || shot);
+    });
+    if (v.p >= 0) add(el('div', {className: 'boards'}, ...(playing ? [foe, own] : [own])));
+  }
+  if (v.type === 'hang') {
+    const setter = v.setter === v.p;
+    if (!v.has) {
+      if (!setter) add(el('p', {textContent: who(v.setter) + ' загадывает слово…'}));
+      else {
+        const input = el('input', {placeholder: 'Слово по-русски, 3–20 букв', maxLength: 20, type: 'password', autocomplete: 'off'});
+        const form = el('form', {className: 'row', onsubmit: e => {
+          e.preventDefault();
+          if (/^[а-яё]{3,20}$/i.test(input.value)) send({k: 'word', w: input.value});
+          else { input.value = ''; input.placeholder = 'Только русские буквы, минимум 3'; }
+        }}, input, el('button', {textContent: 'Загадать', className: 'primary'}));
+        add(el('p', {textContent: 'Загадай слово сопернику'}), form);
+      }
+    } else {
+      if (v.win === null) status = setter || v.p < 0 ? who(1 - v.setter) + ' угадывает' : 'Называй буквы';
+      add(el('p', {textContent: status + ' · ошибки: ' + v.errors + ' из 7'}), el('div', {className: 'word', textContent: v.mask}));
+      add(el('div', {className: 'abc'}, ...[...ABC].filter(l => l !== 'Ё').map(l =>
+        btn(l, () => send({k: 'letter', l}), v.used.includes(l) ? 'primary' : '', setter || v.p < 0 || v.used.includes(l) || v.win !== null))));
+    }
+  }
+  if (v.win !== null && v.p >= 0) add(el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));
+}
+render();
+connect();
+</script>
+</body>
+</html>
