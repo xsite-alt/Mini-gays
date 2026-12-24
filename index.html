@@ -212,6 +212,8 @@ main#app{max-width:1180px}.top{display:flex;justify-content:space-between}.top:a
 body{isolation:isolate}.snow-layer{z-index:-1!important}#app{position:relative;z-index:1}.winter-on .hero{border-top:1px solid var(--line)}.hero .santa-art{display:none!important}.hero{padding-right:24px;min-height:150px}.winter-on .hero{background:linear-gradient(120deg,#102032,#244d60);color:#fff}.hero p{color:#c5d4e5}.cell:disabled,.abc button:disabled{opacity:1!important}.ttt .cell{display:grid;place-items:center;line-height:1}.ttt svg{width:60%;height:60%;display:block}.ttt .winner{background:#38a87935!important;border-color:#38a879!important}.four-board{overflow:hidden;gap:7px}.four-board .cell{position:relative;overflow:visible;display:grid;place-items:center}.four-board .chip{width:86%;height:86%;border-radius:50%;display:block;box-shadow:inset 0 -5px 9px #0003}.four-board .fall{animation:fallChip .42s cubic-bezier(.45,.05,.8,1) both;z-index:4}@keyframes fallChip{from{transform:translateY(calc(var(--drop)*-116%))}to{transform:translateY(0)}}.four-board .winner{outline:2px solid #44d6a0}.sea .miss{color:#92b9dc;background:#7296bd20!important}.sea .sunk{background:#963e59!important}.sea .cell{min-height:0;line-height:1}.sea-axis{display:grid;grid-template-columns:repeat(10,1fr);text-align:center;font-size:11px;color:var(--mut)}.battle-info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}.hang-layout{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:18px;align-items:center}.hang-art{width:100%;max-height:220px;color:var(--fg)}.hang-art .part{stroke:#ff7898;animation:fade .25s}.role-card{padding:24px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-align:center}.role-card h2{font-size:28px}.role-card.spy-role{border-color:#e477a5}.role-card.town-role{border-color:#56bda2}.game-score{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.game-score>div{flex:1;min-width:125px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}.game-score strong{display:block;font-size:24px}.hint-form input{flex:1;min-width:120px}.game-panel,.status{position:relative}.abc .key-good{background:#237c58!important;color:white}.abc .key-bad{background:#963e59!important;color:white}@media(max-width:550px){.hang-layout{grid-template-columns:1fr}.hang-art{height:145px}.four-board{gap:4px}}
 
 #app[data-game=home] .hero{min-height:130px;padding:26px!important;background:linear-gradient(110deg,#252449,#142c38);color:#fff}#app[data-game=home] .games{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}#app[data-game=home] .games button{min-height:145px;text-align:left;border-radius:18px}#app[data-game=home] .game-panel{padding:16px}.arena{max-width:700px;margin:20px auto;padding:28px;text-align:center;border:1px solid var(--line);border-radius:24px;background:var(--card)}.choice-grid,.memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.choice-grid button{min-height:85px;font-size:18px}.memory-grid{grid-template-columns:repeat(4,1fr)}.memory-grid button{aspect-ratio:1;font-size:clamp(20px,5vw,40px);background:#6557b533}.memory-grid .flipped{background:#e4a65c44}.memory-grid .matched{background:#36ad7844;opacity:1}.precision-clock{font:800 clamp(48px,10vw,90px) monospace;color:var(--acc);margin:20px 0;font-variant-numeric:tabular-nums}#app[data-game=sea]{--acc:#4db6e5}#app[data-game=hang]{--acc:#d6a36c}#app[data-game=spy]{--acc:#d68cbe}#app[data-game=croc]{--acc:#51bca4}#app[data-game=alias]{--acc:#e7ad61}#app[data-game=four]{--acc:#ef797f}#app[data-game=memory]{--acc:#b19aff}#app[data-game=precision]{--acc:#56d8c2}#app[data-game=identity]{--acc:#ed9fc5}#app[data-game=rps]{--acc:#f3b36d}@media(max-width:500px){.arena{padding:14px}.choice-grid button{font-size:13px;padding:6px}}
+
+.four-board .cell{position:relative;aspect-ratio:1;min-height:0}.four-board .chip{position:absolute;inset:7%;width:auto;height:auto;opacity:1!important;pointer-events:none}.four-board .chip.p0{background:#817cff!important}.four-board .chip.p1{background:#ff657e!important}.four-board .cell:disabled{filter:none!important}.hero{isolation:isolate}.snow-layer{pointer-events:none!important}.battle-layout{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr) minmax(0,2fr) minmax(100px,1fr);gap:12px;align-items:start}.fleet-panel{font-size:12px;padding:10px;border:1px solid var(--line);border-radius:12px}.fleet-panel p{margin:8px 0}.memory-grid button{min-width:0;padding:4px;aspect-ratio:1;font-size:clamp(12px,3vw,26px)}.rps-reveal{animation:revealRps .65s ease-out}@keyframes revealRps{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}@media(max-width:800px){.battle-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.fleet-panel{grid-row:2}}@media(prefers-reduced-motion:reduce){.rps-reveal,.four-board .fall{animation:none}}
 </style>
 </head>
 <body>
@@ -228,7 +230,7 @@ Object.assign(INFO,{rps:['✊','Выбери жест · до 3 побед'],mem
 const DUEL = ['ttt', 'four', 'sea', 'hang','rps','memory','precision','identity'];
 const EXTRA=['rps','memory','precision','identity'];
 const CHARACTERS=['Шрек','Марио','Бэтмен','Гарри Поттер','Соник','Санта','Пикачу','Губка Боб','Дарт Вейдер','Человек-паук'];
-const shuffleCards=()=>{const a=['🍎','🍋','🍇','🍒','🍉','🥝'];const cards=[...a,...a];for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;};
+const shuffleCards=(size=4)=>{const icons=Array.from('🍎🍋🍇🍒🍉🥝🐱🐶🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦉🦋🐝🐞🐢🐍🦎🐙🐠🐬🐳🌵🌴🌻🌷🌹🍄⭐🌙☀⚡🔥💎🎈');const a=icons.slice(0,size*size/2),cards=[...a,...a];for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;};
 const WORDS = 'арбуз самолёт библиотека будильник велосипед вулкан гитара дельфин ёлка жираф зонт извержение кактус калькулятор карусель клавиатура компас корона космонавт крепость кенгуру лабиринт лампа лестница маяк метро микрофон молния мороженое музей наушники носорог облако огурец одеяло океан очки палатка парашют паук перчатка пианино пингвин пирамида подушка поезд пылесос радуга ракета робот рюкзак светофор скейтборд снеговик собака сокровище телескоп термометр тигр трамвай улитка фонарь холодильник цирк чайник чемодан черепаха шахматы шоколад экскаватор якорь ящерица мост замок ключ свеча зеркало пират рыцарь дракон'.split(' ');
 const THEMES = {
   'Общие': WORDS,
@@ -242,6 +244,7 @@ const AVATARS = ['🐱','🐶','🦊','🐼','🐸','🐵','🦄','👾','🤖',
 const PLACES = ['Аэропорт','Банк','Больница','Школа','Пляж','Казино','Цирк','Ресторан','Театр','Поезд','Подводная лодка','Космическая станция','Отель','Супермаркет','Киностудия','Стадион','Музей','Корабль пиратов','Полярная станция','Зоопарк'];
 const rnd = a => a[Math.random() * a.length | 0];
 const ABC = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+const normalizeWord=w=>String(w||'').trim().toUpperCase().replaceAll('Ё','Е');
 const room = new URLSearchParams(location.search).get('room');
 let me = room ? -1 : 0, G = null, view = null, note = '', ready = false;
 const players = {0: 'Игрок 1'};                // хост: место -> имя
@@ -264,8 +267,8 @@ function newGame(type, start = 0) {
   if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
   if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, hint: '', turn: start});
   if(type==='rps') Object.assign(g,{choices:[null,null],points:[0,0],last:null,round:1});
-  if(type==='memory') Object.assign(g,{cards:shuffleCards(),matched:[],open:[],points:[0,0],pending:false});
-  if(type==='precision') Object.assign(g,{target:rnd([1001,3021,5000,2345,4321]),results:[null,null],round:1});
+  if(type==='memory') Object.assign(g,{cards:shuffleCards(4),matched:[],open:[],points:[0,0],pending:false});
+  if(type==='precision') Object.assign(g,{roundKey:crypto.randomUUID(),target:rnd([1001,3021,5000,2345,4321]),results:[null,null],round:1});
   if(type==='identity') Object.assign(g,{characters:[rnd(CHARACTERS),rnd(CHARACTERS)],questions:[],guesses:[0,0]});
   return g;
 }
@@ -339,7 +342,8 @@ function act(seat, a) {
   if (!DUEL.includes(G.type)) return party(seat, a);
   const p = G.pl.indexOf(seat);
   if (p < 0) return;                            // зрители не ходят
-  if (a.k === 'again') { if (G.win !== null) {seen.clear(); G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl}); } }
+  if(a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.matched.length&&!G.open.length){G.cards=shuffleCards(a.size);return;}
+  if (a.k === 'again') { if (G.win !== null) {seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl});if(size)G.cards=shuffleCards(size); } }
   else if (G.win !== null) return;
   else if(EXTRA.includes(G.type)) extraAct(p,a);
   else if (G.type === 'ttt' && a.k === 'move') {
@@ -373,8 +377,8 @@ function act(seat, a) {
   }
   else if (G.type === 'hang') {
     if (a.k === 'word' && p === G.setter && !G.word) {
-      const w = String(a.w).toUpperCase().replaceAll('Ё', 'Е');
-      if (/^[А-Я]{3,20}$/.test(w)) { G.word = w; G.turn = 1 - p; }
+      const w = normalizeWord(a.w);
+      if (/^[А-Я]{3,20}$/.test(w)) { G.word = w; G.hint=String(a.h||'').trim().slice(0,120); G.turn = 1 - p; }
     }
     if (a.k === 'hint' && p === G.setter && G.word) G.hint = String(a.h || '').trim().slice(0,120);
     if (a.k === 'letter' && p !== G.setter && G.word && ABC.includes(a.l) && !G.used.includes(a.l)) {
@@ -448,14 +452,14 @@ function viewFor(seat) {
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
   if(G.type==='rps')Object.assign(v,{points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{cards:G.cards.map((c,i)=>G.matched.includes(i)||G.open.includes(i)?c:null),matched:G.matched,open:G.open,points:G.points,pending:G.pending});
-  if(G.type==='precision')Object.assign(v,{target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
+  if(G.type==='precision')Object.assign(v,{roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
   if(G.type==='identity')Object.assign(v,{other:p>=0?G.characters[1-p]:'',own:G.win!==null&&p>=0?G.characters[p]:'',questions:G.questions});
   if (G.b) { v.b = G.b; v.drop = G.drop; v.winning = winningCells(G.b,G.type==='ttt'?3:7,G.type==='ttt'?3:6,G.type==='ttt'?3:4); }
   if (G.type === 'sea') {
     Object.assign(v, {ready: G.ready, mine: [], incoming: [], shots: [], hits: []});
     if (p >= 0) {
       const enemy = G.fleet[1-p].flat();
-      Object.assign(v, {mine: G.fleet[p].flat(), lens: G.fleet[p].map(s => s.length), incoming: G.shots[1-p], shots: G.shots[p], hits: G.shots[p].filter(c => enemy.includes(c)), sunk: G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).flat(), sunkCount:G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).length, ownLost:G.fleet[p].filter(s=>s.every(c=>G.shots[1-p].includes(c))).length});
+      Object.assign(v, {mine: G.fleet[p].flat(), lens: G.fleet[p].map(s => s.length), incoming: G.shots[1-p], shots: G.shots[p], hits: G.shots[p].filter(c => enemy.includes(c)), sunk: G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).flat(), sunkCount:G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).length, ownLost:G.fleet[p].filter(s=>s.every(c=>G.shots[1-p].includes(c))).length, ownSunkLens:G.fleet[p].filter(s=>s.every(c=>G.shots[1-p].includes(c))).map(s=>s.length), foeSunkLens:G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).map(s=>s.length)});
     }
   }
   if (G.type === 'hang') Object.assign(v, {setter: G.setter, has: !!G.word, used: G.used, errors: G.errors,
@@ -625,11 +629,12 @@ const btn = (text, onclick, cls = '', disabled = false) => el('button', {textCon
 /* эти элементы переживают перерисовку, чтобы не терять набранный текст и рисунок */
 function mark(c){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 100 100');n.setAttribute('fill','none');n.setAttribute('stroke',c?'#ff7898':'#817cff');n.setAttribute('stroke-width','12');n.setAttribute('stroke-linecap','round');n.innerHTML=c?'<circle cx="50" cy="50" r="34"/>':'<path d="M25 25L75 75M75 25L25 75"/>';return n}
 function hangArt(errors){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 180 200');n.setAttribute('class','hang-art');n.innerHTML='<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M15 185H155M40 185V15H120V35M40 50L75 15"/></g>';const parts=['<circle cx="120" cy="52" r="17"/>','<path d="M120 69V119"/>','<path d="M120 80L91 101"/>','<path d="M120 80L149 101"/>','<path d="M120 119L95 155"/>','<path d="M120 119L145 155"/>','<path d="M113 48l4 4m0-4l-4 4m10-4l4 4m0-4l-4 4"/>'];n.innerHTML+='<g class="part" fill="none" stroke-width="4" stroke-linecap="round">'+parts.slice(0,errors).join('')+'</g>';return n}
+const hangWord=el('input',{type:'password',placeholder:'Слово по-русски, 3–20 букв',maxLength:20,autocomplete:'off'}),hangHint=el('input',{placeholder:'Например: предмет на кухне',maxLength:120});
 let hintSent='';const hintInput=el('input',{placeholder:'Напиши подсказку сопернику',maxLength:120});
 const nameInput = el('input', {placeholder: 'Твоё имя', maxLength: 16, value: myName, ariaLabel: 'Твоё имя'});
 const guessInput = el('input', {placeholder: 'Твой вариант', maxLength: 30, autocomplete: 'off', ariaLabel: 'Твой вариант'});
 const canvas = el('canvas', {width: 640, height: 480});
-let last = null, timer = null, flushTimer = null, batch = [];
+let precisionStart=null, precisionKey='', last = null, timer = null, flushTimer = null, batch = [];
 const point = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 640 / r.width), Math.round((e.clientY - r.top) * 480 / r.height)]; };
 function stroke([x1, y1, x2, y2]) {
   const c = canvas.getContext('2d');
@@ -664,7 +669,7 @@ function render() {
   $app.replaceChildren();
   const add = (...n) => $app.append(...n);
   const toggle = (text, label, fn) => Object.assign(btn(text, fn), {ariaLabel: label, title: label});
-  add(el('div', {className: 'top'}, el('h1', {textContent: 'MiniGays 3.2'}), el('div', {className: 'row'},
+  add(el('div', {className: 'top'}, el('h1', {textContent: 'MiniGays 3.3'}), el('div', {className: 'row'},
     toggle(sound ? '🔊' : '🔇', 'Звук', () => { sound = !sound; pref('sound', sound ? 'on' : 'off'); render(); }),
     toggle(isDark() ? '☀️' : '🌙', 'Тема', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; pref('theme', t); render(); }))));
   const date=new Date(), winter=(date.getMonth()===11 && date.getDate()>=15)||(date.getMonth()===0&&date.getDate()<=15); document.documentElement.classList.toggle('winter-on',winter&&pref('winter')!=='off'); if(winter) add(el('div',{className:'winter-banner'},el('strong',{textContent:'❄ Winter Event · до 15 января'}),btn(pref('winter')==='off'?'Включить оформление':'Отключить оформление',()=>{pref('winter',pref('winter')==='off'?'on':'off');render();})));
@@ -792,10 +797,10 @@ function render() {
 
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?'Сделай свой выбор':status):status}));
-    if(v.type==='rps'){const gestures=['✊ Камень','✋ Бумага','✌️ Ножницы'];add(el('section',{className:'arena'},el('h2',{textContent:'Раунд '+v.round+' · '+v.points.join(' : ')}),el('div',{className:'choice-grid'},...gestures.map((x,i)=>btn(x,()=>send({k:'choose',i}),'',v.p<0||v.chosen||v.win!==null))),el('p',{textContent:v.chosen?'Ждём соперника':v.last?gestures[v.last.choices[0]]+' — '+gestures[v.last.choices[1]]:'До трёх побед'})));}
-    if(v.type==='memory')add(el('section',{className:'arena'},el('h2',{textContent:'Пары · '+v.points.join(' : ')}),el('div',{className:'memory-grid'},...v.cards.map((c,i)=>btn(c||'✦',()=>send({k:'flip',i}),v.matched.includes(i)?'matched':c?'flipped':'',!mine||v.pending||!!c)))));
-    if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:'0.000'});let started=null;const key=btn('Старт',()=>{if(started===null){started=performance.now();key.textContent='Стоп';timer=setInterval(()=>clock.textContent=((performance.now()-started)/1000).toFixed(3),16);}else{const ms=performance.now()-started;clearInterval(timer);send({k:'stop',ms});}},'primary',v.p<0||v.done[v.p]||v.win!==null);add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
-    if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
+    if(v.type==='rps'){const gestures=['✊ Камень','✋ Бумага','✌️ Ножницы'];add(el('section',{className:'arena'},el('h2',{textContent:'Раунд '+v.round+' · '+v.points.join(' : ')}),el('div',{className:'choice-grid'},...gestures.map((x,i)=>btn(x,()=>send({k:'choose',i}),'',v.p<0||v.chosen||v.win!==null))),el('p',{className:v.last?'rps-reveal':'',textContent:v.chosen?'Ждём соперника':v.last?gestures[v.last.choices[0]]+' — '+gestures[v.last.choices[1]]:'До трёх побед'})));}
+    if(v.type==='memory')add(el('section',{className:'arena'},el('h2',{textContent:'Пары · '+v.points.join(' : ')}),el('div',{className:'row'},...[4,6,8,10].map(size=>btn(size+' × '+size,()=>send({k:'memorySize',size}),v.cards.length===size*size?'primary':'',v.p!==0||v.matched.length>0||v.open.length>0))),el('div',{className:'memory-grid',style:'grid-template-columns:repeat('+Math.sqrt(v.cards.length)+',minmax(0,1fr))'},...v.cards.map((c,i)=>btn(c||'✦',()=>send({k:'flip',i}),v.matched.includes(i)?'matched':c?'flipped':'',!mine||v.pending||!!c)))));
+    if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:'0.000'});if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null;}const tick=()=>clock.textContent=((performance.now()-precisionStart)/1000).toFixed(3);const key=btn(precisionStart===null?'Старт':'Стоп',()=>{if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп';timer=setInterval(tick,16);}else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms});}},'primary',v.p<0||v.done[v.p]||v.win!==null);if(precisionStart!==null&&!v.done[v.p]){tick();timer=setInterval(tick,16);}add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
+    if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
   }
   if (v.type === 'ttt') {
@@ -823,7 +828,7 @@ function render() {
             btn('Готов', () => send({k: 'ready'}), 'primary', v.lens.length < 10)));
       }
     } else add(el('p', {className: 'status', textContent: status}));
-    if(playing&&v.p>=0)add(el('div',{className:'game-panel battle-info'},el('strong',{textContent:'Потоплено: '+(v.sunkCount||0)+' / 10'}),el('strong',{textContent:'Твой флот: '+(10-(v.ownLost||0))+' / 10'}),el('span',{textContent:'Попаданий: '+v.hits.length})));
+    
     const board = (title, cell) => el('div', {}, el('div', {className: 'mut', textContent: title}),el('div',{className:'sea-axis'},...[...'АБВГДЕЖЗИК'].map(c=>el('span',{textContent:c}))),
       el('div', {className: 'grid sea'}, ...Array.from({length: 100}, (_, i) => cell(i))));
     const own = board('Твой флот', i => {
@@ -836,20 +841,18 @@ function render() {
       const shot = v.shots.includes(i), hit = v.hits.includes(i);
       return btn(hit ? '×' : shot ? '•' : '', () => send({k: 'move', i}), 'cell' + (v.sunk?.includes(i)?' sunk':hit?' hit':shot?' miss':'') + fresh('s' + i, shot), !playing || !mine || shot);
     });
-    if (v.p >= 0) add(el('div', {className: 'boards'}, ...(playing ? [foe, own] : [own])));
+    const fleetPanel=(title,lost=[])=>el('aside',{className:'fleet-panel'},el('strong',{textContent:title}),...[4,3,2,1].map(n=>el('p',{textContent:'■'.repeat(n)+' · '+(LENS.filter(x=>x===n).length-lost.filter(x=>x===n).length)+' осталось / '+lost.filter(x=>x===n).length+' потоплено'})));if(v.p>=0)add(el('div',{className:'battle-layout'},...(playing?[fleetPanel('Твой флот',v.ownSunkLens),own,foe,fleetPanel('Флот соперника',v.foeSunkLens)]:[own])));
   }
   if (v.type === 'hang') {
     const setter = v.setter === v.p;
     if (!v.has) {
       if (!setter) add(el('p', {textContent: who(v.setter) + ' загадывает слово…'}));
       else {
-        const input = el('input', {placeholder: 'Слово по-русски, 3–20 букв', maxLength: 20, type: 'password', autocomplete: 'off'});
-        const form = el('form', {className: 'row', onsubmit: e => {
-          e.preventDefault();
-          if (/^[а-яё]{3,20}$/i.test(input.value)) send({k: 'word', w: input.value});
-          else { input.value = ''; input.placeholder = 'Только русские буквы, минимум 3'; }
-        }}, input, el('button', {textContent: 'Загадать', className: 'primary'}));
-        add(el('p', {textContent: 'Загадай слово сопернику'}), form);
+        const input=hangWord, hint=hangHint, error=el('p',{className:'mut',role:'alert'});
+        const submit=()=>{const w=normalizeWord(input.value);if(!/^[А-Я]{3,20}$/.test(w)){error.textContent='Введите 3–20 русских букв без пробелов и цифр.';return;}send({k:'word',w,h:hint.value});};
+        const eye=btn(input.type==='password'?'Показать':'Скрыть',()=>{input.type=input.type==='password'?'text':'password';eye.textContent=input.type==='password'?'Показать':'Скрыть';});eye.type='button';
+        const form=el('form',{onsubmit:e=>{e.preventDefault();submit();}},el('div',{className:'row'},input,eye),el('p',{textContent:'Подсказка (необязательно)'}),hint,error,el('button',{type:'submit',textContent:'Загадать',className:'primary'}));
+        add(el('p',{textContent:'Загадай слово сопернику'}),form);if(focused===input||focused===hint)focused.focus();
       }
     } else {
       if (v.win === null) status = setter || v.p < 0 ? who(1 - v.setter) + ' угадывает' : 'Называй буквы';
