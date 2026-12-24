@@ -205,6 +205,7 @@ canvas{background:#fff;border:3px solid rgba(137,120,255,.25);border-radius:19px
 /* Lounge update */
 :root[data-theme=dark]{--bg:#101117;--card:#191b25;--card2:#202331;--acc:#a99aff;--acc2:#7562df;--line:#ffffff13;--fg:#f5f3ff;--mut:#a0a2b4}
 main#app{max-width:1180px}.top{display:flex;justify-content:space-between}.top:after{display:none}.top h1{font-size:32px}.hero{padding:30px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(120deg,var(--card2),var(--card));position:relative;overflow:hidden;margin-bottom:20px}.hero:after{content:'✦';position:absolute;right:24px;top:-35px;font-size:180px;color:var(--acc);opacity:.12;pointer-events:none}.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.055em;margin:12px 0}.hero p{max-width:520px;margin-bottom:0;color:var(--mut)}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:800}.section-title{margin:28px 0 10px;font-size:22px;letter-spacing:-.04em}.catalog-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.catalog-tools input{flex:1;min-width:150px}.games{margin-top:12px}.games button{min-height:180px;box-shadow:none}.games button:nth-child(3n+2):before{background:#43c5b52b}.games button:nth-child(3n):before{background:#ffb46b2b}.games .meta{font-size:11px;color:var(--mut);margin-top:4px}.games button:disabled{opacity:.65}.profile-panel{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}.profile-panel form{display:flex;gap:8px;flex-wrap:wrap}.profile-panel input{flex:1;min-width:140px}.scoreboard{display:grid;gap:8px;margin:12px 0}.score-entry{display:flex;justify-content:space-between;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}.empty-catalog{padding:20px;color:var(--mut)}.player-chip{background:var(--card)}@media(max-width:600px){.hero{padding:20px}.games button{min-height:150px}.catalog-tools button{padding:8px 10px}.top h1{font-size:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.game-panel{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--card);margin:12px 0}.room-code{font:800 30px monospace;letter-spacing:.18em;color:var(--acc)}.letter-tiles{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:22px 0}.letter-tiles span{display:grid;place-items:center;min-width:35px;height:48px;border:1px solid var(--line);border-radius:10px;font-size:24px;font-weight:800;background:var(--bg)}.letter-tiles .revealed,.key-good{background:#176b4b!important;color:white!important;border-color:#35c98a!important;opacity:1!important}.key-bad{background:#702e42!important;color:white!important;opacity:1!important}.life-track{display:flex;gap:5px}.life-track span{height:8px;flex:1;background:#35b98a;border-radius:9px}.life-track .lost{background:#d85a70}.hero{padding:20px!important}.hero h2{font-size:30px!important}.avatars button{background:linear-gradient(145deg,var(--card),var(--bg));border-radius:50%}.avatars button.primary{outline:2px solid var(--acc);background:var(--acc)}.games .icon{font-size:36px!important}.status{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}.winter-banner{padding:12px 16px;border:1px solid #719fc577;border-radius:14px;background:linear-gradient(110deg,#377aa326,#77b4e31a);margin:10px 0}.winter-banner button{margin-left:10px;padding:5px 9px}.winter-on .top h1:after{content:' ❄';color:#8bc9f2}.winter-on .hero{background:linear-gradient(120deg,var(--card),#508bb52b)}
 </style>
 </head>
 <body>
@@ -224,8 +225,9 @@ const THEMES = {
   'Фильмы': 'Титаник,Матрица,Шрек,Аватар,Терминатор,Начало,Интерстеллар,Джокер,Гладиатор,Чужой,Рокки,Хоббит,Зверополис,Рататуй,Холодное сердце,Король Лев,Пираты Карибского моря,Гарри Поттер,Звёздные войны,Один дома,Бойцовский клуб,Безумный Макс,Назад в будущее,Человек-паук,Мадагаскар,Головоломка,Дюна,Оппенгеймер,Барби,Форсаж'.split(','),
   'Мемы': 'Кринж,Краш,Рофл,Хайп,Вайб,Скуф,Чиназес,Шлёпа,Капибара,Сигма,Имба,Токсик,Агрить,Зашквар,Изи,Пруфы,Лайфхак,Фейспалм,Троллинг,Хейтер,Чилл,Душнила,Тильт,Бумер,Зумер,Мемный кот,Жиза,Орать,Флексить,Ауф'.split(',')
 };
+THEMES['Зима'] = 'Снеговик,Гирлянда,Снежинка,Мандарин,Подарок,Санки,Коньки,Метель,Ёлка,Фейерверк,Сугроб,Варежки,Сосулька,Камин,Олень'.split(',');
 let topics = ['Общие'];                          // хост: выбранные темы
-const AVATARS = ['🐱','🐶','🦊','🐼','🐸','🐵','🦄','👾','🤖','👻'];
+const AVATARS = ['🐱','🐶','🦊','🐼','🐸','🐵','🦄','👾','🤖','👻','🐺','🐉','🦉','🦈','🐙','🦝','🐧','🦋','🪐','🌙','⚡','🔥','💎','🎮'];
 const PLACES = ['Аэропорт','Банк','Больница','Школа','Пляж','Казино','Цирк','Ресторан','Театр','Поезд','Подводная лодка','Космическая станция','Отель','Супермаркет','Киностудия','Стадион','Музей','Корабль пиратов','Полярная станция','Зоопарк'];
 const rnd = a => a[Math.random() * a.length | 0];
 const ABC = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
@@ -248,7 +250,7 @@ function newGame(type, start = 0) {
   if (type === 'ttt') g.b = Array(9).fill(null);
   if (type === 'four') g.b = Array(42).fill(null);
   if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
-  if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, turn: start});
+  if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, hint: '', turn: start});
   return g;
 }
 function makeFleet() {
@@ -303,10 +305,10 @@ function startGame(type, by, start = 0) {
 function act(seat, a) {
   if (a.k === 'avatar') { if (AVATARS.includes(a.a)) avatars[seat] = a.a; return; }
   if (a.k === 'topic') {
-    if (seat !== 0) return;
+    if (!G || !['alias','croc'].includes(G.type) || seat !== G.lead || (G.type === 'alias' && G.until > Date.now())) return;
     if (!Object.hasOwn(THEMES, a.t)) return;
     const next = topics.includes(a.t) ? topics.filter(t => t !== a.t) : [...topics, a.t];
-    if (next.length) topics = next;
+    if (next.length) { topics = next; if (G.type === 'croc') { G.lines = []; freshWord(G); } }
     return;
   }
   if (a.k === 'name') {
@@ -356,6 +358,7 @@ function act(seat, a) {
       const w = String(a.w).toUpperCase().replaceAll('Ё', 'Е');
       if (/^[А-Я]{3,20}$/.test(w)) { G.word = w; G.turn = 1 - p; }
     }
+    if (a.k === 'hint' && p === G.setter && G.word) G.hint = String(a.h || '').trim().slice(0,120);
     if (a.k === 'letter' && p !== G.setter && G.word && ABC.includes(a.l) && !G.used.includes(a.l)) {
       G.used.push(a.l);
       if (!G.word.includes(a.l)) G.errors++;
@@ -428,7 +431,7 @@ function viewFor(seat) {
     }
   }
   if (G.type === 'hang') Object.assign(v, {setter: G.setter, has: !!G.word, used: G.used, errors: G.errors,
-    mask: [...G.word].map(c => p === G.setter || G.win !== null || G.used.includes(c) ? c : '_').join('')});
+    hint: G.hint || '', correct: G.used.filter(c => G.word.includes(c)), opened: [...G.word].map(c => G.used.includes(c)), mask: [...G.word].map(c => p === G.setter || G.win !== null || G.used.includes(c) ? c : '_').join('')});
   return v;
 }
 
@@ -450,11 +453,12 @@ function save() {
 function restore() {
   const d = tab('host');
   if (!d) return;
-  roomId = d.id; G = d.G; topics = d.topics;
+  roomId = d.id; G = d.G; if(G && G.win!==null) G.awarded=true; topics = d.topics;
   Object.assign(players, d.players); Object.assign(avatars, d.avatars); Object.assign(scores, d.scores); Object.assign(cids, d.cids);
   if (G?.type === 'alias' && G.until > Date.now()) setTimeout(sync, G.until - Date.now() + 100);
 }
 function sync() {
+  if (G && G.win !== null && !G.awarded) { G.awarded = true; const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? s === G.spy : s !== G.spy).forEach(award); }
   view = viewFor(0);
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
@@ -488,7 +492,7 @@ const hello = () => emit('join', {cid, n: myName, a: myAvatar});
 
 function connect() {
   if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');
-  if (!room) { restore(); roomId ||= uid() + uid(); }
+  if (!room) { restore(); roomId ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''); }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth: {persistSession: false}});
   channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
 
@@ -619,6 +623,7 @@ function render() {
   add(el('div', {className: 'top'}, el('h1', {textContent: 'MiniGays'}), el('div', {className: 'row'},
     toggle(sound ? '🔊' : '🔇', 'Звук', () => { sound = !sound; pref('sound', sound ? 'on' : 'off'); render(); }),
     toggle(isDark() ? '☀️' : '🌙', 'Тема', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; pref('theme', t); render(); }))));
+  const date=new Date(), winter=(date.getMonth()===11 && date.getDate()>=15)||(date.getMonth()===0&&date.getDate()<=15); document.documentElement.classList.toggle('winter-on',winter&&pref('winter')!=='off'); if(winter) add(el('div',{className:'winter-banner'},el('strong',{textContent:'❄ Winter Event · до 15 января'}),btn(pref('winter')==='off'?'Включить оформление':'Отключить оформление',()=>{pref('winter',pref('winter')==='off'?'on':'off');render();})));
   if (!ready || !view) return add(el('p', {textContent: note && !note.startsWith('http') ? note : me === 0 ? 'Создаю комнату…' : 'Подключаюсь к комнате…'}));
   const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).length;
   const score = () => add(el('p', {className: 'mut', textContent: 'Очки: ' + Object.keys(v.players).map(s => name(s) + ' — ' + (v.scores[s] || 0)).join(', ')}));
@@ -629,6 +634,7 @@ function render() {
   $app.className = changed ? 'screen' : '';
   if (!v.type) {
     add(el('section',{className:'hero'},el('span',{className:'eyebrow',textContent:'MINIGAYS / PARTY CLUB'}),el('h2',{textContent:'Вечер начинается здесь.'}),el('p',{textContent:'Собери друзей, выбери игру и устрой маленькое соревнование. Семь игр в одной комнате.'})));
+    add(el('div',{className:'game-panel'},el('span',{className:'mut',textContent:'Код комнаты'}),el('h2',{className:'room-code',textContent:roomId}),el('form',{className:'row',onsubmit:e=>{e.preventDefault();const code=e.target.elements.code.value.trim().toUpperCase();if(/^[A-Z2-9]{6}$/.test(code))location.href=location.pathname+'?room='+code;}},el('input',{name:'code',placeholder:'Код друга',maxLength:6,required:true}),el('button',{textContent:'Войти в комнату'}))));
     if (me === 0) {
       const input = el('input', {value: note, readOnly: true, style: 'flex:1;min-width:200px', onclick: () => input.select()});
       const copy = btn('Копировать', async () => {
@@ -665,8 +671,6 @@ function render() {
         )
       ))
     ));
-    add(el('div', {className: 'row'}, el('span', {textContent: 'Слова для Элиаса и Крокодила:'}),
-      ...Object.keys(THEMES).map(t => btn(t, () => send({k: 'topic', t}), v.topics.includes(t) ? 'primary' : '', me !== 0))));
     add(el('h2',{className:'section-title',textContent:'Выбери игру'}));
     const catalog = el('div',{className:'games'});
     const filters = el('div',{className:'catalog-tools'});
@@ -685,6 +689,7 @@ function render() {
   }
   add(el('div', {className: 'row'}, btn('← Игры', () => send({k: 'menu'})), el('h2', {textContent: NAMES[v.type], style: 'margin:0'})));
 
+  if (['alias','croc'].includes(v.type)) add(el('div',{className:'game-panel'},el('strong',{textContent:'Категории слов'}),el('div',{className:'row'},...Object.keys(THEMES).map(t=>btn(t,()=>send({k:'topic',t}),v.topics.includes(t)?'primary':'',v.lead!==me || (v.type==='alias' && v.left>0))))));
   if (v.type === 'alias') {
     const lead = v.lead === me;
     if (v.left > 0) {
@@ -794,11 +799,13 @@ function render() {
       }
     } else {
       if (v.win === null) status = setter || v.p < 0 ? who(1 - v.setter) + ' угадывает' : 'Называй буквы';
-      add(el('p', {textContent: status + ' · ошибки: ' + v.errors + ' из 7'}), el('div', {className: 'word', textContent: v.mask}));
+      add(el('div',{className:'game-panel'},el('h2',{textContent:status}),el('p',{className:'mut',textContent:'Ошибки: '+v.errors+' / 7 · открыто '+v.opened.filter(Boolean).length+' / '+v.opened.length}),el('div',{className:'life-track'},...Array.from({length:7},(_,i)=>el('span',{className:i<v.errors?'lost':''}))),el('div',{className:'letter-tiles'},...[...v.mask].map((c,i)=>el('span',{className:v.opened[i]?'revealed':'',textContent:c==='_'?'·':c}))),el('p',{textContent:v.hint?'Подсказка: '+v.hint:'Подсказки пока нет'})));
+      if(setter && v.win===null){const hint=el('input',{placeholder:'Напиши подсказку',maxLength:120,value:v.hint});add(el('form',{className:'row',onsubmit:e=>{e.preventDefault();send({k:'hint',h:hint.value});}},hint,el('button',{className:'primary',textContent:'Дать подсказку'})));}
       add(el('div', {className: 'abc'}, ...[...ABC].filter(l => l !== 'Ё').map(l =>
-        btn(l, () => send({k: 'letter', l}), v.used.includes(l) ? 'primary' : '', setter || v.p < 0 || v.used.includes(l) || v.win !== null))));
+        btn(l, () => send({k: 'letter', l}), v.used.includes(l) ? (v.correct.includes(l)?'key-good':'key-bad') : '', setter || v.p < 0 || v.used.includes(l) || v.win !== null))));
     }
   }
+  score();
   if (v.win !== null && v.p >= 0) add(el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));
 }
 render();
