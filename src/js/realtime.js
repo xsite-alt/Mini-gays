@@ -1,0 +1,138 @@
+'use strict';
+/* ---------- Сеть: Supabase Realtime (broadcast + presence) ---------- */
+const SUPABASE_URL = 'https://vbdpsakuegkxjdbjwwkf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6Cw1Hciv5VvAeUnNVmCoPg_I0O-sfZh';   // публичный ключ
+const GRACE = 20000;                       // сколько ждать пропавшего (телефон свернули и т.п.)
+const tab = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+const uid = () => Math.random().toString(36).slice(2, 12);
+const cid = tab('cid') || uid(); tab('cid', cid);
+const cids = Object.create(null);                           // хост: cid -> место
+const timers = {};
+let channel = null, online = false, roomId = room, present = new Set();
+
+const emit = (event, payload) => { if (online) channel.send({type: 'broadcast', event, payload}); };
+function save() {
+  if(owner&&!dev) tab('host', {id:roomId,spectators,profiles,G, players, avatars, scores, topics, cids});
+}
+function restore() {
+  const d = tab('host');
+  if (!d) return;
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(d.id)) return; roomId = d.id; G = d.G; if(G && G.win!==null) G.awarded=true; topics = d.topics;
+  Object.assign(spectators,d.spectators);Object.assign(profiles,d.profiles);Object.assign(players, d.players); Object.assign(avatars, d.avatars); Object.assign(scores, d.scores); Object.assign(cids, d.cids);
+  if (G?.type === 'alias' && G.until > Date.now()) setTimeout(sync, G.until - Date.now() + 100);
+}
+function sync() {
+  if(!owner)return;
+  if(G&&!G.id)G.id=uid()+uid();
+  if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? s === G.spy : s !== G.spy).forEach(award); }
+  view = viewFor(0); if (dev) scheduleBot();
+  Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
+  save(); render();
+}
+function scheduleBot(){ clearTimeout(botTimer); if(autoBot && G) botTimer=setTimeout(botStep,1100); }
+function botStep(){ if(!G || G.win!==null)return; const g=G; let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
+if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>bots.has(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>bots.has(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!bots.has(seat))return;if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='precision')a={k:'stop',ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
+if(DUEL.includes(g.type)){ let p=g.turn; if(g.type==='sea'){p=g.pl.findIndex((s,i)=>bots.has(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!bots.has(seat))return;
+if(g.type==='ttt')a={k:'move',i:pick(g.b.map((x,i)=>x===null?i:-1).filter(i=>i>=0))};
+if(g.type==='four')a={k:'move',i:pick(g.b.slice(0,7).map((x,i)=>x===null?i:-1).filter(i=>i>=0))};
+if(g.type==='sea'&&g.ready.every(Boolean))a={k:'move',i:pick(Array.from({length:100},(_,i)=>i).filter(i=>!g.shots[p].includes(i)))};
+if(g.type==='hang')a=!g.word?{k:'word',w:rnd(WORDS)}:{k:'letter',l:pick([...ABC].filter(l=>!g.used.includes(l)))};
+}else if(g.type==='spy'){seat=g.in.find(s=>bots.has(s)&&!(s in g.votes));if(seat!==undefined)a={k:'vote',s:pick(g.in.filter(s=>s!==seat))};}
+else if(g.type==='croc'){seat=seats().find(s=>bots.has(s)&&s!==g.lead);if(seat!==undefined)a={k:'guess',w:Math.random()<.25?g.word:rnd(WORDS)};else if(bots.has(g.lead)){seat=g.lead;a={k:'lines',ls:[[100,100,200,200]]};if(g.lines.length>0)return;}}
+else if(g.type==='alias'&&bots.has(g.lead)){seat=g.lead;if(g.until>Date.now())a={k:'got',s:seats().find(s=>s!==seat)};else return;}
+if(a&&seat!==undefined){act(seat,a);sync();}}
+function send(a) {
+  if (owner) {
+    act(0, a);
+    if (a.k === 'lines') { emit('draw', {ls: a.ls, from: cid}); save(); } else sync();
+  } else emit('act', {cid, a});
+}
+function fail(text) { note = text; ready = false; view = null; render(); }
+function leave(s) {
+  delete spectators[s];delete profiles[s];delete flags[s];delete players[s]; delete scores[s]; delete avatars[s];
+  if (G) {
+    if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
+    else if (seats().length < (G.type === 'spy' ? 3 : 2) || (G.type === 'spy' && s === G.spy && G.win === null)) G = null;
+    else if (G.type === 'spy') countVotes();
+    else if (G.lead === s) { G.lead = seats()[0]; if (G.type === 'alias') G.until = 0; else G.lines = []; }
+  }
+  sync();
+}
+function watch(id, gone) {                  // отложенная реакция на уход
+  if (present.has(id)) { clearTimeout(timers[id]); delete timers[id]; }
+  else timers[id] ||= setTimeout(() => { delete timers[id]; gone(); }, GRACE);
+}
+function onDraw(ls) {
+  if (view?.type !== 'croc') return;
+  view.lines.push(...ls); ls.forEach(stroke);
+}
+const hello = () => emit('join', {cid, n: myName, a: myAvatar});
+
+function connect() {
+  if(room&&!validRoom(room))return fail('Проверь код комнаты.');
+  if (dev) { roomId='TEST'; ready=true; note='Локальная тестовая комната'; sync(); return; }
+  if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');
+  if (!room) { if (!dev) restore(); if(myName)players[0]=myName;if(myAvatar)avatars[0]=myAvatar; roomId ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''); }
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storageKey:'mg35-user',detectSessionInUrl:false}});
+  initFriends(client);
+  channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
+
+  channel.on('broadcast',{event:'emoji45'},({payload:m})=>reaction(m));
+  channel.on('broadcast',{event:'offer45'},({payload:m})=>receiveOffer(m));
+  channel.on('broadcast',{event:'reply45'},({payload:m})=>acceptTransfer(m));
+  channel.on('broadcast',{event:'handover45'},({payload:m})=>becomeHost(m));
+  {
+    channel.on('broadcast', {event: 'join'}, ({payload: m}) => {
+      if(!owner||!m||typeof m.cid!=='string'||!/^[a-z0-9]{1,16}$/.test(m.cid)||m.cid===cid)return;
+      let seat = Object.hasOwn(cids,m.cid)?cids[m.cid]:null;
+      if (!seat) {
+        seat = [1,2,3,4,5,6,7].find(s => !Object.hasOwn(players,s));
+        if (!seat) return emit('full', {to: m.cid});
+        cids[m.cid] = seat; players[seat] = 'Игрок ' + (seat + 1);
+      }
+      if(m.n) act(seat,{k:'name',n:m.n});
+      if(m.a) act(seat,{k:'avatar',a:m.a});
+      sync();
+    });
+    channel.on('broadcast', {event: 'act'}, ({payload: m}) => {
+      if(!owner||!m||!Object.hasOwn(cids,m.cid))return;
+      const seat = cids[m.cid];
+      if (!seat || !m.a || typeof m.a !== 'object') return;
+      act(seat, m.a);
+      if (m.a.k !== 'lines') return sync();
+      if (G?.type === 'croc' && seat === G.lead && Array.isArray(m.a.ls)) { save(); }   // остальные уже получили штрихи от художника
+    });
+  }
+  {
+    channel.on('broadcast', {event: 'view'}, ({payload: m}) => {
+      if (owner||m.to !== cid) return;
+      view = m.v; me = view.you;if(!myName&&page!=='Профиль')nameInput.value=view.players[me]; ready = true; note = ''; render();
+    });
+    channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid) fail('Комната заполнена (8 игроков).'); });
+  }
+  channel.on('broadcast', {event: 'draw'}, ({payload: m}) => { if (m.from !== cid && Array.isArray(m.ls)) onDraw(m.ls); });
+
+  channel.on('presence', {event: 'sync'}, () => {
+    const state = channel.presenceState();
+    present = new Set(Object.keys(state));
+    if (owner) {
+      Object.entries(cids).forEach(([id, seat]) => watch(id, () => { delete cids[id]; leave(seat); }));
+      return;
+    }
+    const host = Object.entries(state).find(([, m]) => m.some(x => x.host));
+    if (host) { clearTimeout(timers.host); delete timers.host; if (!ready) hello(); }
+    else timers.host ||= setTimeout(() => { delete timers.host; fail('Хоста нет в комнате. Попроси его открыть свою вкладку: ты подключишься сам.'); }, ready ? GRACE : 8000);
+  });
+
+  channel.subscribe(async status => {
+    if (status === 'SUBSCRIBED') {
+      online = true;
+      await channel.track({host: owner});
+      if (!owner) return hello();
+      note = location.origin + location.pathname + '?room=' + roomId; ready = true; sync();
+    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      online = false;
+      fail('Связь прервалась. Пробуем подключиться снова…');
+    }
+  });
+}
