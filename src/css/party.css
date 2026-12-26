@@ -1,0 +1,53 @@
+/* Панель комнаты */
+.party5,.header5{margin:16px 0;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow-wrap:anywhere}
+.modes5{display:flex;flex-wrap:wrap;padding:5px;gap:4px}
+.party5 .modes5 button{flex:1 1 auto;background:transparent;border:1px solid transparent;white-space:nowrap;color:var(--mut);padding:9px 11px}
+.party5 button,.opts5 button{font-size:13px;font-weight:650;padding:8px 13px;border-radius:11px;min-height:36px}
+.party5 .modes5 button:hover,.party5 .modes5 .on5,.opts5 button.on5,.current5{background:color-mix(in srgb,#9173ff 16%,var(--card));border-color:#9479ff63;color:var(--fg)}
+.current5{padding:9px 14px;border-radius:12px;font-weight:700}
+.pane5{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:13px;padding:16px}
+.modes5+.pane5{border-top:1px solid var(--line)}
+.eventTitle5,.opts5,.spin5,.header5{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.eventTitle5{width:100%;justify-content:space-between}
+.rank5{display:flex;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.rank5>div{padding:9px 14px;background:var(--bg);border-radius:12px}
+.rank5>div:first-child{box-shadow:inset 0 0 0 1px #eab65c90}
+.party5 small,.header5 small,.opts5 small{color:var(--mut);font-size:13px}
+.spin5{gap:22px;margin:6px 0}
+.spin5 .opts5{flex:1 1 200px;font-size:13px}
+.spin5 span{padding:2px 7px}
+.pointer5{position:relative;margin:6px}
+.pointer5:after{content:"";position:absolute;top:-9px;left:calc(50% - 9px);border:9px solid transparent;border-top:17px solid var(--fg);filter:drop-shadow(0 3px 2px #0004)}
+.wheel5{width:116px;height:116px;border-radius:50%;box-shadow:0 0 0 4px var(--line);animation:rotate5 3s cubic-bezier(.12,.65,.12,1) both;transform:rotate(var(--end))}
+.wheel5:before{content:"✦";display:grid;place-items:center;background:var(--card);position:absolute;inset:32%;border-radius:50%;font-size:22px}
+@keyframes rotate5{from{transform:rotate(0)}to{transform:rotate(var(--end))}}
+/* Игровые столы */
+.header5{padding:16px;gap:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card) 74%)}
+.header5 h2{font-size:clamp(18px,3vw,23px);margin:0;letter-spacing:-.6px}
+.header5 .art{width:56px;margin:0}
+.header5 .art+div{flex:1 1 180px}
+.metric5{font-size:13px;font-weight:700;background:var(--bg);padding:8px 12px;border-radius:12px;font-variant-numeric:tabular-nums}
+#app>.opts5{justify-content:center;margin:15px auto}
+#app>.opts5 input{width:min(230px,100%)}
+#app .ttt .last5{box-shadow:inset 0 0 0 2px #9780fa}
+.four-board{overflow:hidden}
+.four-board button{position:relative}
+.four-board button:enabled:is(:hover,:focus-visible):before{content:"";position:absolute;inset:-500px 0;background:#ffb85b1c;pointer-events:none}
+#app[data-game=sea] .fleet-panel{background:linear-gradient(160deg,#48bdea18,transparent),var(--card)}
+#app[data-game=hang] .letter-tiles span.revealed{border-bottom:3px solid #dba65b}
+#app[data-game=alias] .word{width:fit-content;max-width:100%;margin:20px auto;padding:20px 28px;background:linear-gradient(125deg,#41d1c825,#28b69909);border:1px solid #37b6a456;border-radius:22px;overflow-wrap:anywhere}
+#app[data-game=croc] canvas{box-shadow:0 12px 34px #05081824;touch-action:none}
+#app[data-game=spy] .role-card{border-top:3px solid #ad88f8}
+#app[data-game=rps] .choice-grid button{background:linear-gradient(155deg,#ffaf5029,transparent),var(--card)}
+#app[data-game=memory] .memory-grid button:not(.matched,.flipped){background:linear-gradient(145deg,#8176eb,#5b55bb);color:#e0dfff}
+#app[data-game=precision] .precision-clock{font-variant-numeric:tabular-nums;letter-spacing:-.045em;background:radial-gradient(ellipse,#3ac8ac1c,transparent 70%)}
+#app[data-game=identity] .arena p:nth-of-type(n+4){text-align:left;background:var(--bg);padding:10px 15px;border-radius:12px;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .header5{gap:9px;padding:12px}
+ .header5 .art{width:42px}
+ .header5 .art+div{flex-basis:100%}
+ .party5 .modes5 button{padding:7px;font-size:12px}
+ .pane5{padding:12px}
+ .spin5{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.wheel5{animation:none}}

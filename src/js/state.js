@@ -4,7 +4,7 @@ const NAMES = {ttt:'Крестики-нолики', four:'4 в ряд', sea:'М�
 const INFO = {ttt:['❌','Три в ряд'], four:['🔴','Собери четыре'], sea:['🚢','Потопи флот'], hang:['🔤','Угадай слово'],
   alias:['🗣️','Объясни словами'], croc:['🎨','Нарисуй и угадай'], spy:['🕵️','Найди шпиона']};
 Object.assign(NAMES,{rps:'Камень, ножницы, бумага',memory:'Мемори',precision:'Точный таймер',identity:'Кто я?'});
-Object.assign(INFO,{rps:['✊','Выбери жест · до 3 побед'],memory:['🃏','Найди пары карточек'],precision:['⏱️','Останови таймер точно'],identity:['🎭','Угадай своего персонажа']});
+Object.assign(INFO,{rps:['✊','До 3 или 5 побед'],memory:['🃏','Найди пары карточек'],precision:['⏱️','Останови таймер точно'],identity:['🎭','Угадай своего персонажа']});
 const DUEL = ['ttt', 'four', 'sea', 'hang','rps','memory','precision','identity'];
 const EXTRA=['rps','memory','precision','identity'];
 const CHARACTERS=['Шрек','Марио','Бэтмен','Гарри Поттер','Соник','Санта','Пикачу','Губка Боб','Дарт Вейдер','Человек-паук'];

@@ -36,11 +36,11 @@ function reactBar(){
 function member45(v,s,edit){
  const myself=s===me;
  const role=[s===0?'Хост':'',v.spectators?.[s]?'Зритель':v.flags?.[s]?'Готов':''].filter(Boolean).join(' · ')||'Игрок';
- const canTransfer=owner&&online&&!myself&&!v.type&&!dev;
+ const canTransfer=owner&&online&&!myself&&!v.type&&!v.evening?.event&&!dev;
  return node('member',framed(v.avatars[s],v.profiles?.[s]?.rim),node('who',el('b',{},v.players[s]+(myself?' (ты)':'')),el('small',{className:v.flags?.[s]?'available':''},role)),el('strong',{title:'Очки'},String(v.scores[s]||0)),myself?action('Изменить профиль','edit',edit,'',true):canTransfer?action('Передать хоста','crown',()=>askTransfer(s),'',true):null)
 }
 function askTransfer(s){
- if(!owner||G||transfer||!players[s])return;
+ if(!owner||G||evening.event||transfer||!players[s])return;
  const to=Object.keys(cids).find(id=>cids[id]===s);
  if(!to||!present.has(to))return notifyUser('Игрок не в сети');
  if(!confirm('Предложить роль хоста игроку '+players[s]+'?'))return;
@@ -62,7 +62,7 @@ function acceptTransfer(m){
  if(!m.ok||cids[to]!==s||!present.has(to))return notifyUser('Хост не изменился');
  const ids={...cids,[cid]:s};delete ids[to];
  const swap=map=>{const out={...map};delete out[s];delete out[0];if(Object.hasOwn(map,s))out[0]=map[s];if(Object.hasOwn(map,0))out[s]=map[0];return out};
- const packet={from:cid,to,id,ids,topics,history,players:swap(players),scores:swap(scores),avatars:swap(avatars),flags:swap(flags),spectators:swap(spectators),profiles:swap(profiles)};
+ const packet={evening,from:cid,to,id,ids,topics,history,players:swap(players),scores:swap(scores),avatars:swap(avatars),flags:swap(flags),spectators:swap(spectators),profiles:swap(profiles)};
  owner=false;me=s;tab('host',null);lastMeta='';
  for(const t of Object.values(timers))clearTimeout(t);replaceMap(timers,{});
  window.history.replaceState(null,'',location.pathname+'?room='+roomId);
@@ -75,7 +75,7 @@ function becomeHost(m){
  approvedId='';owner=true;me=0;G=null;lastSeats=null;lastMeta='';
  clearTimeout(timers.host);delete timers.host;
  for(const [dest,src] of [[players,m.players],[avatars,m.avatars],[scores,m.scores],[cids,m.ids],[flags,m.flags],[profiles,m.profiles],[spectators,m.spectators]])replaceMap(dest,src);
- topics=m.topics;history=m.history;window.history.replaceState(null,'',location.pathname);
+ evening=m.evening||evening;topics=m.topics;history=m.history;window.history.replaceState(null,'',location.pathname);
  channel.track({host:true});sync();notifyUser('Теперь ты хост')
 }
 function watchScreen(v){

@@ -15,7 +15,7 @@ function friendCode(){
 function settingsPage(){
  return node('subpage',el('h2',{},'Настройки'),node('sheet',
   node('option','Игровой курсор',btn(pref('cursor4')==='on'?'Включён':'Выключен',()=>{pref('cursor4',pref('cursor4')==='on'?'off':'on');render()})),
-  node('option','Что нового',btn('Версия 4.5',updates)),
+  node('option','Что нового',btn('Версия 5.0',updates)),
   node('option','Анимации',btn(motion?'Включены':'Выключены',()=>{motion=!motion;pref('motion',motion?'on':'off');render()})),
   node('option','Зимнее оформление',btn(document.documentElement.classList.contains('winter-on')?'Включено':'Выключено',()=>{pref('winter',document.documentElement.classList.contains('winter-on')?'off':'on');render()})),
   node('option','Смена по календарю',btn(pref('winter')==='on'||pref('winter')==='off'?'Вернуть авто':'Авто',()=>{pref('winter','auto');render()})),

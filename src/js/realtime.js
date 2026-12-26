@@ -12,17 +12,18 @@ let channel = null, online = false, roomId = room, present = new Set();
 
 const emit = (event, payload) => { if (online) channel.send({type: 'broadcast', event, payload}); };
 function save() {
-  if(owner&&!dev) tab('host', {id:roomId,spectators,profiles,G, players, avatars, scores, topics, cids});
+  if(owner&&!dev) tab('host', {id:roomId,evening,spectators,profiles,G, players, avatars, scores, topics, cids});
 }
 function restore() {
   const d = tab('host');
   if (!d) return;
-  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(d.id)) return; roomId = d.id; G = d.G; if(G && G.win!==null) G.awarded=true; topics = d.topics;
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(d.id)) return; roomId = d.id; evening=d.evening||evening; G = d.G;if(G?.pending){G.pending=false;G.open=[];G.turn=1-G.turn} if(G && G.win!==null) G.awarded=true; topics = d.topics;
   Object.assign(spectators,d.spectators);Object.assign(profiles,d.profiles);Object.assign(players, d.players); Object.assign(avatars, d.avatars); Object.assign(scores, d.scores); Object.assign(cids, d.cids);
   if (G?.type === 'alias' && G.until > Date.now()) setTimeout(sync, G.until - Date.now() + 100);
 }
 function sync() {
   if(!owner)return;
+  settle5();
   if(G&&!G.id)G.id=uid()+uid();
   if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? s === G.spy : s !== G.spy).forEach(award); }
   view = viewFor(0); if (dev) scheduleBot();
@@ -49,6 +50,7 @@ function send(a) {
 }
 function fail(text) { note = text; ready = false; view = null; render(); }
 function leave(s) {
+  if(evening.event?.ids.includes(s))evening.event=null;
   delete spectators[s];delete profiles[s];delete flags[s];delete players[s]; delete scores[s]; delete avatars[s];
   if (G) {
     if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
