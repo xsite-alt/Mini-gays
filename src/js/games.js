@@ -2,8 +2,7 @@
 /* ---------- Правила (считает только хост) ---------- */
 function newGame(type, start = 0) {
   const g = {type, turn: start, start, win: null};
-  if (type === 'ttt') g.b = Array(9).fill(null);
-  if (type === 'four') g.b = Array(42).fill(null);
+  if(isBoard55(type))return board55(type,options55(type),start);
   if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
   if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, hint: '', turn: start});
   if(type==='rps') Object.assign(g,{choices:[null,null],points:[0,0],last:null,round:1});
@@ -81,6 +80,7 @@ function act(seat, a) {
     return;
   }
   if (a.k === 'menu') {
+    if(a.round&&a.round!==G?.id)return;
     if(G?.delta) log5(Object.entries(G.delta).map(([i,n])=>players[i]+' '+(n>0?'+':'')+n).join(', '));
     if(G&&G.win===null)evening.event=null;
      for(const s in flags)delete flags[s];G = null; return; }
@@ -89,20 +89,11 @@ function act(seat, a) {
   if (!DUEL.includes(G.type)) return party(seat, a);
   const p = G.pl.indexOf(seat);
   if (p < 0) return;                            // зрители не ходят
+  if(isBoard55(G.type))return act55(p,a);
   if(a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=shuffleCards(a.size);return;}
   if (a.k === 'again') { if (G.win !== null) {seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl});if(size)G.cards=shuffleCards(size); } }
   else if (G.win !== null) return;
   else if(EXTRA.includes(G.type)) extraAct(p,a);
-  else if (G.type === 'ttt' && a.k === 'move') {
-    if (p !== G.turn || !Number.isInteger(a.i) || G.b[a.i] !== null) return;
-    G.lastCell=a.i; G.b[a.i] = p; G.win = lineWin(G.b, 3, 3, 3); G.turn = 1 - p;
-  }
-  else if (G.type === 'four' && a.k === 'move') {
-    if (p !== G.turn || !Number.isInteger(a.i) || !(a.i >= 0 && a.i < 7)) return;
-    for (let y = 5; y >= 0; y--) if (G.b[y*7 + a.i] === null) {
-      G.drop = {i:y*7+a.i, from:Number.isInteger(a.row)?Math.max(0,Math.min(y,a.row)):0}; G.b[y*7 + a.i] = p; G.win = lineWin(G.b, 7, 6, 4); G.turn = 1 - p; break;
-    }
-  }
   else if (G.type === 'sea') {
     if (a.k === 'shuffle' && !G.ready[p]) G.fleet[p] = makeFleet();
     if (!G.ready[p]) {
@@ -212,7 +203,10 @@ function viewFor(seat) {
   if(G.type==='memory')Object.assign(v,{cards:G.cards.map((c,i)=>G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
   if(G.type==='identity')Object.assign(v,{other:p>=0?G.characters[1-p]:'',own:G.win!==null&&p>=0?G.characters[p]:'',guesses:G.guesses,questions:G.questions});
-  if (G.b) { v.b = G.b; v.lastCell=G.lastCell; v.drop = G.drop; v.winning = winningCells(G.b,G.type==='ttt'?3:7,G.type==='ttt'?3:6,G.type==='ttt'?3:4); }
+  if(isBoard55(G.type)){
+    const {o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped}=G;
+    Object.assign(v,{legacyBoard:G.legacyBoard,o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped,remaining:G.deadline?Math.max(0,G.deadline-Date.now()):0});
+  }
   if (G.type === 'sea') {
     Object.assign(v, {shot:G.shot,ready: G.ready, mine: [], incoming: [], shots: [], hits: []});
     if(p<0)v.publicBoards=[0,1].map(i=>Array.from({length:100},(_,c)=>!G.shots[1-i].includes(c)?'':G.fleet[i].flat().includes(c)?'×':'•'));

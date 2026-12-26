@@ -46,7 +46,7 @@ function record(v){
  journal.unshift({id:v.roundId,type:v.type,result,name,code,opponent:v.pl?(code||roomId+'-'+s+'-'+name):'',time:Date.now()});
  pref(journalKey,JSON.stringify(journal));
  const unlocked=milestones.filter((m,i)=>!before[i]&&m[2]());
- if(unlocked.length)notifyUser('Новая рамка · '+unlocked.map(m=>m[0]).join(', '))
+ if(unlocked.length)reward55(unlocked,v)
 }
 function summary45(){
  const total=journal.length,wins=journal.filter(x=>x.result==='win').length,draws=journal.filter(x=>x.result==='draw').length;

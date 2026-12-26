@@ -1,0 +1,155 @@
+/* The stage shares geometry, each board has its own material and palette. */
+.village,#flakes,.strand{transition:opacity .45s}
+.duel55 :is(.village,#flakes,.strand,.signature .insignia:after){opacity:0;pointer-events:none}
+.duel55 .village *{pointer-events:none!important}
+html.duel55 main#app{padding:0 16px 8px}
+html.duel55 #app .top{margin:0 auto 6px;padding:7px 0}
+html.duel55 #app .dev{padding:4px 12px;margin:0 auto 6px}
+.duel55 #app .dev button{font-size:12px;padding:6px 9px}
+.duel55 #app .dev .row{margin:4px 0;gap:5px}
+.stage55{--space:320px;--a:#ab94ff;--b:#59e6c6;--ink:#ffffff0c;display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto;isolation:isolate}
+.drop55{--a:#ffbf42;--b:#ff536b}
+.stage55[data-colors="1"].drop55{--a:#629dfa;--b:#f476bf}
+.stage55[data-colors="2"].drop55{--a:#32ddbe;--b:#ac89ff}
+.stage55:has(.event55){--event:40px}
+#app:has(.dev[open]) .stage55{--admin:64px}
+.stage55 .side0{--tone:var(--a)}
+.stage55 .side1{--tone:var(--b)}
+.decor55{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 15% 50%,color-mix(in srgb,var(--a) 8%,transparent),transparent 52%),radial-gradient(ellipse at 85% 50%,color-mix(in srgb,var(--b) 8%,transparent),transparent 52%)}
+.decor55 span{position:absolute;left:10%;top:26%;font:bold 21vw/1 system-ui;transform:rotate(-14deg);color:var(--a);opacity:.045;animation:float55 12s ease-in-out infinite alternate}
+.decor55 span+span{left:auto;right:9%;top:39%;color:var(--b);animation-delay:-8s}
+.drop55 .decor55 span{text-shadow:0 12vw,0 -12vw;transform:none;font-size:12vw}
+.bar55,.line55,.status55,.controls55,.player55,.recent55,.reward55{display:flex;align-items:center;gap:8px}
+.bar55{width:min(100%,720px);padding:6px 8px;border-bottom:1px solid var(--line)}
+.bar55 button,.line55 button,.controls55 button{padding:8px 13px;font-size:13px;border-radius:11px;box-shadow:none}
+.bar55 .action{padding:8px;background:none;border-color:transparent;color:var(--mut)}
+.bar55 .action:hover{color:var(--fg);background:var(--card)}
+.title55{display:grid;flex:1;text-align:left;padding-left:6px}
+.title55 b{font-size:17px;letter-spacing:-.4px}
+.stage55 small,.dialog55 small,.reward55 small{font-size:12px;color:var(--mut)}
+.score55{width:min(100%,570px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:13px}
+.player55{background:var(--card);padding:9px 14px;border-radius:17px;border:1px solid var(--line);min-width:0;font-size:14px}
+.player55:last-child{flex-direction:row-reverse}
+.player55 b{flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.player55:last-child b{text-align:right}
+.player55 .face{height:33px;width:33px;flex:none}
+.player55.active55{border-color:color-mix(in srgb,var(--tone) 60%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 15%,transparent),transparent),var(--card);box-shadow:0 4px 24px color-mix(in srgb,var(--tone) 12%,transparent)}
+.digits55{display:grid;text-align:center;font-variant-numeric:tabular-nums;min-width:72px}
+.digits55 b{font-size:26px;line-height:1.12;letter-spacing:1px}
+.scored55 b{animation:bump55 .4s ease-out}
+.status55{justify-content:center;min-height:26px;font-size:14px;color:var(--tone,var(--fg))}
+.status55 small{padding-left:10px;border-left:1px solid var(--line)}
+.clock55{font-variant-numeric:tabular-nums}
+.clock55:empty{display:none}
+.won55{color:#25b590}.lost55{color:#e97082}.tie55{color:var(--mut)}
+.stage55 .event55{font-size:12px;padding:5px 12px}
+.shell55{width:min(100%,calc(540px * var(--ratio)),720px,calc(max(245px,100dvh - var(--space) - var(--admin,0px) - var(--event,0px)) * var(--ratio)));aspect-ratio:var(--ratio);position:relative;container-type:inline-size}
+.grid55{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));grid-template-rows:repeat(var(--h),minmax(0,1fr));isolation:isolate}
+.grid55:before{content:'';position:absolute;inset:-5px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 13%,var(--card)),var(--card),color-mix(in srgb,var(--b) 10%,var(--card)));border:1px solid var(--line);border-radius:6cqw;z-index:-1;box-shadow:0 15px 48px #09092120}
+.shell55{margin:6px 0}
+#app .grid55 .square55{display:grid;place-items:center;position:relative;padding:0;width:94%;height:94%;min-height:0;min-width:0;align-self:center;justify-self:center;border-radius:17%;background:var(--card);border:1px solid var(--line);opacity:1;box-shadow:inset 0 1px 1px #ffffff0f;filter:none;transform:none;transition:background .15s,opacity .25s}
+#app .neon55 .square55:enabled:hover{background:var(--card2)}
+#app .neon55 .last55:not(.winner55){border-color:var(--a)}
+#app .grid55 .oldest55{border:2px dashed var(--mut)}
+#app .grid55 .dim55{opacity:.39}
+#app .grid55 .winner55{animation:glint55 .64s var(--delay) both}
+.sign55{width:68%;height:68%;stroke:var(--tone);stroke-width:11;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tone) 38%,transparent))}
+[data-marks="1"] .sign55{stroke-width:6;filter:none}
+[data-marks="2"] .sign55{stroke-width:16;stroke-linecap:square;filter:none;transform:rotate(-8deg)}
+.fresh55 .sign55>*{stroke-dasharray:240;animation:ink55 .36s ease-out both}
+.fresh55 .sign55 path+path{animation-delay:.12s}
+.hint55{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none}
+.neon55 .square55:enabled:is(:hover,:focus-visible) .hint55,.ghost55 .hint55{opacity:.32}
+.strike55{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:var(--tone);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;animation:line55 .48s .26s ease-out both;filter:drop-shadow(0 0 4px var(--tone))}
+.drop55 .strike55{stroke:var(--fg);stroke-width:2.5;opacity:.72}
+.drop55 .grid55{overflow:hidden;border-radius:4cqw}
+.drop55 .shell55:before{content:'';position:absolute;inset:-6px;background:linear-gradient(155deg,#464b73,#292e50 48%,#1c203b);border:1px solid #969bc96e;border-radius:5cqw;box-shadow:0 5px 0 #11142d,0 16px 36px #12153c35,inset 0 2px 1px #ffffff45}
+.drop55 .grid55:before{display:none}
+#app .drop55 .grid55 .square55{width:87%;height:87%;border-radius:50%;border:none;background:#14172b;box-shadow:inset 0 4px 9px #04061a90,0 2px 1px #afbdf435}
+#app .drop55 .grid55 .square55.lit55{background:#505579}
+.coin55{width:92%;height:92%;border-radius:50%;position:relative;background:radial-gradient(ellipse at 35% 15%,#fff9,transparent 33%),radial-gradient(ellipse at 50% 32%,var(--tone) 38%,color-mix(in srgb,var(--tone) 68%,#2b1020));box-shadow:inset 0 2px 1px #fff5,inset 0 -3px 2px #21091a40,0 2px 3px #0004}
+.coin55:before{content:'';position:absolute;inset:12%;border-radius:50%;box-shadow:inset 0 1px 2px #34051f45,0 1px 1px #fff5}
+[data-pattern="1"] .coin55.side0:before{background:repeating-linear-gradient(45deg,#270c2250 0 2px,transparent 2px 6px)}
+[data-pattern="1"] .coin55.side1:before{background:radial-gradient(#fff9 22%,transparent 25%) 0 0/8px 8px}
+.player55 :is(.coin55,.sign55){width:24px;height:24px;flex:none}
+.last55 .coin55:after{content:'';position:absolute;inset:43%;border-radius:50%;background:white}
+.fresh55:not(.flip55,.sink55) .coin55{animation:fall55 var(--fall) both;z-index:2}
+.flip55 .coin55{animation:shift55 .4s both}.sink55 .coin55{animation:sink55 .3s both}
+.bounce55 .coin55{animation:tap55 .2s .26s}
+#app [data-skin="1"] .grid55 .square55{background:color-mix(in srgb,var(--card) 54%,transparent);box-shadow:inset 0 2px 6px #848fd849}
+#app [data-skin="2"] .grid55 .square55{background:none;border:2px solid #8786a877;box-shadow:none}
+.controls55{min-height:44px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.stage55 .react45{padding:4px 12px;gap:6px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+.dialog55{width:min(420px,94vw);max-height:88dvh;padding:22px;border:1px solid var(--line);border-radius:22px;color:var(--fg);background:var(--card);box-shadow:0 20px 70px #0004;overflow:auto}
+.dialog55[open],.form55,.history55{display:grid;gap:12px}
+.dialog55::backdrop{background:#08092175;backdrop-filter:blur(6px)}
+.line55{justify-content:space-between}
+.dialog55 :is(h2,h3,p){margin:0}
+.dialog55 h2{font-size:20px}.dialog55 h3{font-size:16px}
+.dialog55 p,.dialog55 label,.dialog55 button{font-size:14px}
+.form55 label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.form55 select{width:55%;padding:9px;border-radius:10px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.history55{max-height:32vh;overflow:auto;gap:5px}
+.recent55>div{padding:2px 6px;border-radius:6px;background:var(--bg)}
+.reward55{position:fixed;bottom:16px;right:16px;z-index:100;padding:14px 18px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #10132828;animation:slideUp .3s;pointer-events:none}
+.reward55 strong{display:block}
+.spark55{pointer-events:none;position:absolute;width:6px;height:6px;background:var(--tone);border-radius:2px;animation:spark55 .7s both}
+.light55.neon55{--a:#6941da;--b:#008672}
+.light55.drop55 .shell55:before{background:linear-gradient(145deg,#aeb7ee,#838fdb);box-shadow:0 5px 0 #606cb8,0 14px 34px #31337828}
+#app .light55.drop55 .grid55 .square55{background:#eef0ff;box-shadow:inset 0 4px 7px #42477a63,0 1px 1px #fff8}
+#app .light55.drop55 .grid55 .lit55{background:#d9ddff}
+.light55.drop55 .status55{color:var(--fg)}
+.light55 .lost55{color:#b52950}.light55 .won55{color:#04755e}
+@keyframes float55{to{translate:0 20px;rotate:7deg}}
+@keyframes bump55{50%{transform:scale(1.15)}}
+@keyframes glint55{50%{box-shadow:0 0 17px var(--a)}to{outline:2px solid var(--fg);outline-offset:-2px}}
+@keyframes line55{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ink55{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@keyframes fall55{0%{transform:translateY(var(--from));animation-timing-function:ease-in}74%{transform:translateY(0) scaleY(.96)}87%{transform:translateY(-11%)}100%{transform:none}}
+@keyframes shift55{from{transform:translateY(var(--from));opacity:.3}to{transform:none}}
+@keyframes sink55{from{transform:translateY(-122%)}}
+@keyframes tap55{50%{transform:translateY(4%)}}
+@keyframes spark55{from{opacity:0}25%{opacity:1}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(180deg)}}
+@keyframes draw55{50%{filter:brightness(1.2) saturate(.3)}}
+.shell55.tie55{animation:draw55 .7s}
+#app .still55 *{animation:none!important;transition:none!important}
+html.focus55 #app :is(.top,.dev){display:none}
+html.focus55 .stage55{--space:232px;--admin:0px;padding-top:8px}
+@media(max-width:760px){
+ html.duel55 main#app{padding:0 12px 8px}
+ html.duel55 #app .top .nav{display:none}
+ .stage55{gap:8px;--space:300px}
+ #app:has(.dev[open]) .stage55{--admin:112px}
+ .bar55{gap:1px;padding:4px 0}
+ .bar55 .action{padding:6px}
+ .bar55 button{font-size:12px;padding:6px}
+ .title55 b{font-size:14px}.title55 small{font-size:10px}
+ .score55{gap:5px}.digits55{min-width:50px}.digits55 b{font-size:20px}
+ .player55{gap:5px;padding:8px;font-size:12px;border-radius:13px}
+ .player55 .face{width:26px;height:26px}
+ .player55 :is(.sign55,.coin55){width:18px;height:18px}
+ .controls55{gap:4px}.controls55 button{padding:8px}
+ .stage55 .react45{gap:2px;padding:4px 6px}
+ .decor55 span{top:15%}.decor55 span+span{top:66%}
+}
+@media(max-height:620px){
+ html.duel55 #app .top,html.duel55 #app .dev:not([open]){display:none}
+ html.duel55 .stage55{--space:180px;gap:3px;padding-top:0}
+ .player55{padding:3px 8px}.player55 .face{width:24px;height:24px}
+ .digits55 b{font-size:18px}.digits55 small,.title55 small{display:none}
+ .bar55{padding:2px}.controls55{margin-top:1px;min-height:30px}
+}
+#app .square55,.hint55{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#app .square55:disabled{cursor:default}
+#app .grid55 .square55>*{pointer-events:none}
+#app .grid55 .square55:focus-visible{outline-offset:0}
+.drop55 .grid55 .winner55 .coin55{animation:bump55 .38s var(--delay)}
+#app .stage55 .player55 .face{min-width:0}
+html.duel55 .dialog55 button{overflow-wrap:anywhere}
+@media(max-width:420px){
+ .title55 b{font-size:12px}.bar55 button{font-size:11px;padding:5px}
+ .bar55 .action svg{width:16px;height:16px}
+ .score55 .player55 b{font-size:11px}
+ .controls55 button{font-size:12px}
+ .status55 small{font-size:11px}
+}

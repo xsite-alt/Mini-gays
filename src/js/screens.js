@@ -13,7 +13,10 @@ function render() {
   const add = (...n) => $app.append(...n);
   const winter=winterDates();
   const festive=pref('winter')==='on'||(winter&&pref('winter')!=='off');
-  weather(festive);
+  const immersive=page==='Игры'&&ready&&isBoard55(view?.type);
+  document.documentElement.classList.toggle('duel55',!!immersive);
+  if(!immersive)exit55();
+  weather(festive&&!immersive);
   if(view?.type && $app.dataset.screen!==view.type)page='Игры';
   document.documentElement.classList.toggle('winter-on',festive);
   add(node('top',brand4(),navigation(),garland(),node('row',
@@ -29,11 +32,11 @@ function render() {
   }
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
-  if(dev) add(el('details',{className:'game-panel dev',open:devOpen,ontoggle:e=>{if(e.target.isConnected)devOpen=e.target.open}},el('summary',{},'Панель тестирования'),el('h2',{textContent:'Developer Mode · локальный тест'}),el('div',{className:'row'},btn('+ Бот',()=>{if(G)return;const i=[1,2,3,4,5,6,7].find(i=>!players[i]);if(i){bots.add(i);players[i]='Test Bot '+i;avatars[i]='🤖';sync();}}),btn(autoBot?'Автоход: вкл':'Автоход: выкл',()=>{autoBot=!autoBot;sync();}),btn('Ход бота',botStep),btn('Сброс матча',()=>{evening.event=null;G=null;sync();}),btn('Удалить ботов',()=>{evening.event=null;G=null;for(const i of bots){delete players[i];delete scores[i];delete avatars[i];delete flags[i];delete spectators[i];delete profiles[i];}bots.clear();sync();}))));
+  if(dev) add(el('details',{className:'game-panel dev',open:devOpen,ontoggle:e=>{if(e.target.isConnected)devOpen=e.target.open}},el('summary',{},'Панель тестирования'),el('h2',{textContent:'Developer Mode · локальный тест'}),el('div',{className:'row'},btn('+ Бот',()=>{if(G)return;const i=[1,2,3,4,5,6,7].find(i=>!players[i]);if(i){bots.add(i);players[i]='Test Bot '+i;avatars[i]='🤖';sync();}}),btn(autoBot?'Автоход: вкл':'Автоход: выкл',()=>{autoBot=!autoBot;sync();}),btn('Ход бота',botStep),btn('Скорость · '+(Number(pref('botMs55'))||800)+' мс',()=>{pref('botMs55',({800:1600,1600:300,300:800})[Number(pref('botMs55'))||800]);sync()}),btn('Сброс матча',()=>{evening.event=null;G=null;sync();}),btn('Удалить ботов',()=>{evening.event=null;G=null;for(const i of bots){delete players[i];delete scores[i];delete avatars[i];delete flags[i];delete spectators[i];delete profiles[i];}bots.clear();sync();}))));
   const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score = () => add(el('div',{className:'game-score'},...Object.keys(v.players).map(s=>el('div',{},el('span',{className:'scoreName4'},avatar4(v.avatars[s]),v.players[s]),el('strong',{textContent:String(v.scores[s]||0)})))));
 
-  sounds(v);
+  if(!isBoard55(v.type))sounds(v);
   if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
   const changed = $app.dataset.screen !== String(v.type); $app.dataset.screen = v.type; $app.dataset.game=v.type||'home';
   $app.className = changed ? 'screen' : freshRoute?'enter4':'';
@@ -42,6 +45,7 @@ function render() {
     return;
   }
   const event=v.evening?.event;
+  if(isBoard55(v.type)&&v.o)return render55(v,changed);
   add(gameHeader5(v));
   if(event)add(eventCard(v,event));
 
@@ -111,16 +115,6 @@ function render() {
     if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:v.done[v.p]?(v.results[v.p]/1000).toFixed(3):'0.000'});if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null;}const tick=()=>clock.textContent=((performance.now()-precisionStart)/1000).toFixed(3);const key=btn(precisionStart===null?'Старт':'Стоп',()=>{if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп';timer=setInterval(tick,16);}else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms:Math.min(ms,60000)});}},'primary',v.p<0||v.done[v.p]||v.win!==null);if(precisionStart!==null&&!v.done[v.p]){tick();timer=setInterval(tick,16);}add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
-  }
-  if (v.type === 'ttt') {
-    add(el('p', {className: 'status', textContent: status + (v.p < 0 ? '' : ' · ты играешь ' + (v.p ? '«○»' : '«×»'))}));
-    add(el('div', {className: 'grid ttt', style: 'grid-template-columns:repeat(3,1fr);max-width:320px'},
-      ...v.b.map((c,i)=>{const b=btn('',()=>send({k:'move',i}),'cell'+(v.lastCell===i?' last5':'')+fresh('t'+i,c!==null)+(v.winning?.includes(i)?' winner':''),!mine||c!==null);if(c!==null)b.append(mark(c));return b;})));
-  }
-  if (v.type === 'four') {
-    add(el('p', {className: 'status', textContent: status + (v.p < 0 ? '' : ' · твой цвет ' + (v.p ? 'красный' : 'синий'))}));
-    add(el('div', {className: 'grid four-board', style: 'grid-template-columns:repeat(7,1fr)'},
-      ...v.b.map((c,i)=>{const b=btn('',()=>send({k:'move',i:i%7,row:Math.floor(i/7)}),'cell disc'+(v.winning?.includes(i)?' winner':''),!mine||v.b[i%7]!==null);b.title='Столбец '+(i%7+1);if(c!==null){const f=fresh('f'+i,true);b.append(el('span',{className:'chip p'+c+(f&&v.drop?.i===i?' fall':''),style:'--drop:'+Math.max(0,Math.floor(i/7)-(v.drop?.from??0))}));}return b;})));
   }
   if (v.type === 'sea') {
     const playing = v.ready[0] && v.ready[1];

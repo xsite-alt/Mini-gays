@@ -44,7 +44,7 @@ function weather(on){
  }else if(frame){cancelAnimationFrame(frame);frame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
 }
 addEventListener('resize',()=>{if(frame)resizeSnow()});
-document.addEventListener('visibilitychange',()=>weather(document.documentElement.classList.contains('winter-on')));
+document.addEventListener('visibilitychange',()=>weather(document.documentElement.classList.contains('winter-on')&&!document.documentElement.classList.contains('duel55')));
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!reduced())light.style.transform='translate3d('+(e.clientX-210)+'px,'+(e.clientY-210)+'px,0)'});
 // Лампы и провод используют одну и ту же кривую, в координатах панели.
 function drawLights(w){
