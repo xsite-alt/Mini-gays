@@ -103,7 +103,7 @@ document.body.append(winterScene());
 function navigation(){
  const nav=node('nav');
  for(const key of ['Игры','Друзья','Профиль']){
- const b=btn(key,()=>go(key),key==='Друзья'?'friendTab'+(pendingRequests?' pending':''):'');b.setAttribute('aria-pressed',key===page);nav.append(b)
+ const b=btn(key,()=>key==='Игры'?resume552():go(key),key==='Друзья'?'friendTab'+(pendingRequests?' pending':''):'');b.setAttribute('aria-pressed',key===page);nav.append(b)
  }return nav
 }
 Object.assign(glyphs,{crown:'M3 6l5 5 4-8 4 8 5-5-2 12H5zM6 21h12',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M10 2h4l1 3 3-1 2 3-1 3 3 1v3l-3 1 1 3-3 2-3-1-1 3h-3l-1-3-3 1-2-3 1-3-3-1v-3l3-1-1-3 3-2 2 1z',heart:'M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z'});

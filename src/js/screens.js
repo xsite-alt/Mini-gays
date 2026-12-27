@@ -2,7 +2,15 @@
 function winterDates(date=new Date()){
  return date.getMonth()===11&&date.getDate()>=15||date.getMonth()===0&&date.getDate()<=15
 }
+let catalog552=null;
+function home552(){
+ catalog552=view?.roundId||null;catalogFilter='all';catalogQuery='';mode5='';
+ go('Игры')
+}
+function resume552(){catalog552=null;go('Игры')}
 function render() {
+  if(!view?.type||catalog552!==view.roundId)catalog552=null;
+  if(view?.type&&$app.dataset.screen!==view.type&&!catalog552)page='Игры';
 
   document.documentElement.classList.toggle('playCursor',pref('cursor4')==='on');
   const route=page+'-'+(view?.type||'home')+'-'+ready;
@@ -13,14 +21,14 @@ function render() {
   const add = (...n) => $app.append(...n);
   const winter=winterDates();
   const festive=pref('winter')==='on'||(winter&&pref('winter')!=='off');
-  const immersive=page==='Игры'&&ready&&isBoard55(view?.type);
+  const immersive=!catalog552&&page==='Игры'&&ready&&isBoard55(view?.type);
   document.documentElement.classList.toggle('duel55',!!immersive);
   if(!immersive)exit55();
   weather(festive&&!immersive);
-  if(view?.type && $app.dataset.screen!==view.type)page='Игры';
+
   document.documentElement.classList.toggle('winter-on',festive);
   add(node('top',brand4(),navigation(),garland(),node('row',
-    action('Настройки','gear',()=>go('Настройки'),page==='Настройки'?'on':'',true),
+    action('Настройки сайта','gear',()=>go('Настройки'),page==='Настройки'?'on':'',true),
     action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('winter',festive?'off':'on');render()},festive?'on':'',true),
     action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true),
     action(isDark()?'Светлая тема':'Тёмная тема',isDark()?'sun':'moon',switchTheme,'',true))));
@@ -32,7 +40,7 @@ function render() {
   }
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
-  if(dev) add(el('details',{className:'game-panel dev',open:devOpen,ontoggle:e=>{if(e.target.isConnected)devOpen=e.target.open}},el('summary',{},'Панель тестирования'),el('h2',{textContent:'Developer Mode · локальный тест'}),el('div',{className:'row'},btn('+ Бот',()=>{if(G)return;const i=[1,2,3,4,5,6,7].find(i=>!players[i]);if(i){bots.add(i);players[i]='Test Bot '+i;avatars[i]='🤖';sync();}}),btn(autoBot?'Автоход: вкл':'Автоход: выкл',()=>{autoBot=!autoBot;sync();}),btn('Ход бота',botStep),btn('Скорость · '+(Number(pref('botMs55'))||800)+' мс',()=>{pref('botMs55',({800:1600,1600:300,300:800})[Number(pref('botMs55'))||800]);sync()}),btn('Сброс матча',()=>{evening.event=null;G=null;sync();}),btn('Удалить ботов',()=>{evening.event=null;G=null;for(const i of bots){delete players[i];delete scores[i];delete avatars[i];delete flags[i];delete spectators[i];delete profiles[i];}bots.clear();sync();}))));
+  if(dev) add(el('details',{className:'game-panel dev',open:devOpen,ontoggle:e=>{if(e.target.isConnected)devOpen=e.target.open}},el('summary',{},'Панель тестирования'),el('h2',{textContent:'Developer Mode · локальный тест'}),el('div',{className:'row'},btn('+ Бот',()=>{if(G)return;const i=[1,2,3,4,5,6,7].find(i=>!players[i]);if(i){bots.add(i);players[i]='Test Bot '+i;avatars[i]='🤖';sync();}}),btn(autoBot?'Автоход: вкл':'Автоход: выкл',()=>{autoBot=!autoBot;sync();}),btn('Ход бота',botStep),...testing552(view),btn('Скорость · '+(Number(pref('botMs55'))||800)+' мс',()=>{pref('botMs55',({800:1600,1600:300,300:800})[Number(pref('botMs55'))||800]);sync()}),btn('Сброс матча',()=>{evening.event=null;G=null;sync();}),btn('Удалить ботов',()=>{evening.event=null;G=null;for(const i of bots){delete players[i];delete scores[i];delete avatars[i];delete flags[i];delete spectators[i];delete profiles[i];}bots.clear();sync();}))));
   const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score = () => add(el('div',{className:'game-score'},...Object.keys(v.players).map(s=>el('div',{},el('span',{className:'scoreName4'},avatar4(v.avatars[s]),v.players[s]),el('strong',{textContent:String(v.scores[s]||0)})))));
 
@@ -40,7 +48,8 @@ function render() {
   if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
   const changed = $app.dataset.screen !== String(v.type); $app.dataset.screen = v.type; $app.dataset.game=v.type||'home';
   $app.className = changed ? 'screen' : freshRoute?'enter4':'';
-  if (!v.type) {
+  if (!v.type||catalog552) {
+    $app.dataset.game='home';
     lobby(v,count,focused);
     return;
   }

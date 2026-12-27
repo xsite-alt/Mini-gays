@@ -2,7 +2,7 @@
 /* ---------- Правила (считает только хост) ---------- */
 function newGame(type, start = 0) {
   const g = {type, turn: start, start, win: null};
-  if(isBoard55(type))return board55(type,options55(type),start);
+  if(isBoard55(type))return board55(type,options55(type,dev?{level:level552()}:{}),start);
   if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
   if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, hint: '', turn: start});
   if(type==='rps') Object.assign(g,{choices:[null,null],points:[0,0],last:null,round:1});
@@ -188,7 +188,7 @@ function countVotes() {
 function viewFor(seat) {
   const base = {evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
   if (!G) return base;
-  const v = {...base, win: G.win};
+  const v = {...base, win: G.win, simulated:G.simulated};
   if (G.type === 'alias') Object.assign(v, {lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
   if (G.type === 'croc') Object.assign(v, {lead: G.lead, lines: [...G.lines], last: G.last, word: seat === G.lead ? G.word : ''});
   if (G.type === 'spy') {

@@ -87,6 +87,11 @@ function clock55(){
 function act55(p,a){
  const g=G;
  if(a.round&&a.round!==g.id)return;
+ if(a.k==='rules55'&&(!g.ply||g.win!==null||dev&&a.restart)&&p===0&&!evening.event&&a.rules&&typeof a.rules==='object'){
+  const o=options55(g.type,a.rules);
+  if(dev)pref('level552',o.level);
+  G={...board55(g.type,o,o.first===2?rnd([0,1]):o.first),pl:g.pl};return
+ }
  if(g.win!==null){
   if(evening.event)return;
   if(a.k==='decline'){g.rematch=[];return}
@@ -100,10 +105,6 @@ function act55(p,a){
   return
  }
  if(g.deadline&&g.deadline<=Date.now()){clock55();return}
- if(a.k==='rules55'&&!g.ply&&p===0&&!evening.event&&a.rules&&typeof a.rules==='object'){
-  const o=options55(g.type,a.rules);
-  G={...board55(g.type,o,o.first===2?rnd([0,1]):o.first),pl:g.pl};return
- }
  if(a.k==='resign'){g.win=1-p;g.reason='Сдача';return}
  if(a.k==='decline'){g.offer=null;return}
  if(a.k==='draw'){
@@ -119,6 +120,10 @@ function act55(p,a){
 function bot55(g){
  const {level,w,h,k,mode}=g.o,moves=legal55(g);
  if(level===0)return rnd(moves);
+ if(level===1&&Math.random()<.27){
+  const instant=moves.filter(m=>advance55(g,m).win===g.turn);
+  return rnd(instant.length?instant:moves)
+ }
  const exact=level===3&&w===3&&h===3&&g.type==='ttt'&&mode!=='fade';
  const memo=new Map(),dirs=[[1,0],[0,1],[1,1],[1,-1]];
  function estimate(s){
