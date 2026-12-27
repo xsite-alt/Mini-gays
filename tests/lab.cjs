@@ -45,7 +45,7 @@ for(const k of ['spin','vote','series','cup','recap']){
 run('checks65()');assert(run("lab65.checks.every(s=>s.startsWith('✓'))"),run("lab65.checks.join(' ')"));
 assert(run("!journal.length&&history.length===1"));
 run("online=true");assert(run("!local65()&&!labPanel65()"));
-console.log('6.5 · all results, undo, quick play, private scan, arcade, party, local isolation OK')
+console.log('7.0 · all results, undo, quick play, private scan, arcade, party, local isolation OK')
 run("online=false;lab65.open=false");
 for(const t of run("DUEL")){
  const steps=run(`(()=>{launch65('${t}');sync();lab65.fast=lab65.auto=true;let n=0;while(G.win===null&&n<650){botStep();n++}return n})()`);

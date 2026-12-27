@@ -22,7 +22,7 @@ function restore() {
    const old=G;G={...board55(old.type,options55(old.type),old.start),...old,ply:old.b.filter(x=>x!==null).length,legacyBoard:true};
    G.winning=winningCells(G.b,G.o.w,G.o.h,G.o.k)
   }else if(modes6[G?.type]&&!G.o){const old=G;G={...fresh6(old.type,old.start),...old};if(old.type==="hang"){G.tries[1-G.setter]=G.used;G.fails[1-G.setter]=G.errors}if(old.word||old.ready?.every(Boolean))G.began=Date.now();
-  }if(G?.pending){G.pending=false;G.open=[];G.turn=1-G.turn} if(G && G.win!==null) G.awarded=true; topics = d.topics;
+  }if(G?.type==='spy'){if(!G.cfg)G={...spyGame7(G.in,G.in[0]),...G,phase:'vote'};if(G.phase==='talk')setTimeout(sync,Math.max(0,G.until-Date.now()+20))}if(G?.pending){G.pending=false;G.open=[];G.turn=1-G.turn} if(G && G.win!==null) G.awarded=true; topics = d.topics;
   Object.assign(spectators,d.spectators);Object.assign(profiles,d.profiles);Object.assign(players, d.players); Object.assign(avatars, d.avatars); Object.assign(scores, d.scores); Object.assign(cids, d.cids);
   if (G?.type === 'alias' && G.until > Date.now()) setTimeout(sync, G.until - Date.now() + 100);
 }
@@ -37,15 +37,18 @@ function sync() {
    evening.streak65={seat:s,total:G.streak};
    if(G.o.arcade&&G.risk===G.win&&!evening.event)scores[s]=(scores[s]||0)+1
   }
-  if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? s === G.spy : s !== G.spy).forEach(award); }
+  if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
   view = viewFor(0); if (dev) scheduleBot();
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
 }
-function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G) botTimer=setTimeout(botStep,Math.max(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?1450/(lab65.speed||1):0)); }
+function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G) botTimer=setTimeout(botStep,Math.max(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?duration7(G.shot.power):0)); }
 function botStep(){ if(!G || G.win!==null)return; const g=G;
  const plays=s=>bots.has(s)||(lab65.auto&&s===0);
- if(g.preview65||g.paused65)return;
+ if(g.prep){if(lab65.auto)g.prep=false;else return}
+ if(!lab65.auto&&g.type==='rps'&&g.choices.every(x=>x===null)&&autoBot)return;
+ if(!lab65.auto&&g.type==='precision'&&g.results.every(x=>x===null)&&autoBot)return;
+ if(g.preview65||g.paused65||g.type==='spy'&&g.phase!=='vote')return;
  if(local65()&&(!g.pl||lab65.auto||bots.has(g.pl[g.turn])||g.type==='sea'&&!g.ready[1]))save65(); let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
 if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>plays(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>plays(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!plays(seat))return;if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='memory'&&lab65.auto&&lab65.fast&&g.open.length===1)a={k:'flip',i:g.cards.findIndex((c,i)=>c===g.cards[g.open[0]]&&i!==g.open[0]&&!g.matched.includes(i))};if(g.type==='precision')a={k:'stop',ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:lab65.auto&&lab65.fast?g.characters[p]:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
 if(DUEL.includes(g.type)){ let p=g.turn;if(g.type==="hang"&&g.word&&g.o.mode==="race")p=lab65.auto?(g.tries[0].length<=g.tries[1].length?0:1):g.pl.findIndex(s=>plays(s)); if(g.type==='sea'){p=g.pl.findIndex((s,i)=>plays(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!plays(seat))return;
@@ -63,17 +66,18 @@ function send(a) {
   if (owner) {
     if(dev&&G?.paused65)return notifyUser('Сначала продолжи таймер');
     act(0, a);
-    if (a.k === 'lines') { emit('draw', {ls: a.ls, from: cid}); save(); } else sync();
+    if (a.k === 'lines') { emit('draw', {ls: a.ls, from: cid,paper:a.paper}); save(); } else sync();
   } else emit('act', {cid, a});
 }
 function fail(text) { note = text; ready = false; view = null; render(); }
 function leave(s) {
   if(evening.event?.ids.includes(s))evening.event=null;
+  if(G?.type==='alias'&&!spectators[s]&&seats().length<=4)G.team=false;
   delete spectators[s];delete profiles[s];delete flags[s];delete players[s]; delete scores[s]; delete avatars[s];
   if (G) {
     if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
-    else if (seats().length < (G.type === 'spy' ? 3 : 2) || (G.type === 'spy' && s === G.spy && G.win === null)) G = null;
-    else if (G.type === 'spy') countVotes();
+    else if (seats().length < (G.type === 'spy' ? 3 : 2) || (G.type === 'spy' && isSpy7(G,s) && G.win === null)) G = null;
+    else if (G.type === 'spy'){G.in=G.in.filter(i=>i!==s);G.votes={};if(G.by===s)G.by=G.in[0];advance7(G)}
     else if (G.lead === s) { G.lead = seats()[0]; if (G.type === 'alias') G.until = 0; else G.lines = []; }
   }
   sync();
@@ -84,7 +88,7 @@ function watch(id, gone) {                  // отложенная реакци
 }
 function onDraw(ls) {
   if (view?.type !== 'croc') return;
-  view.lines.push(...ls); ls.forEach(stroke);
+  const valid=ls.filter(valid7);view.lines.push(...valid); valid.forEach(l=>stroke(l));
 }
 const hello = () => emit('join', {cid, n: myName, a: myAvatar});
 
@@ -118,9 +122,13 @@ function connect() {
       if(!owner||!m||!Object.hasOwn(cids,m.cid))return;
       const seat = cids[m.cid];
       if (!seat || !m.a || typeof m.a !== 'object') return;
+      const before=G?.lines?.length||0;
       act(seat, m.a);
       if (m.a.k !== 'lines') return sync();
-      if (G?.type === 'croc' && seat === G.lead && Array.isArray(m.a.ls)) { save(); }   // остальные уже получили штрихи от художника
+      if(G?.type==='croc'&&seat===G.lead&&G.lines.length>before){
+       const ls=G.lines.slice(before);
+       onDraw(ls);emit('draw',{ls,paper:G.paper,from:cid,artist:m.cid});save()
+      }
     });
   }
   {
@@ -130,7 +138,7 @@ function connect() {
     });
     channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid) fail('Комната заполнена (8 игроков).'); });
   }
-  channel.on('broadcast', {event: 'draw'}, ({payload: m}) => { if (m.from !== cid && Array.isArray(m.ls)) onDraw(m.ls); });
+  channel.on('broadcast', {event: 'draw'}, ({payload: m}) => { if (!owner && m.from===view?.hostId && m.artist!==cid && m.paper===view?.paper && Array.isArray(m.ls)) onDraw(m.ls); });
 
   channel.on('presence', {event: 'sync'}, () => {
     const state = channel.presenceState();

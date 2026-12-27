@@ -22,11 +22,12 @@ function bank6(o){
 }
 function check6(w,o){
  const phrase=o.mode==='phrase',a=abc6(o.lang);
+ if(!o.strict&&w.length>=3&&w.length<=(phrase?60:20)&&(/^[A-Z]+(?:[ '-][A-Z]+)*$/.test(w)||new RegExp("^["+a+"]+(?:[ '-]["+a+"]+)*$").test(w)))return '';
  if(w.length<(phrase?5:3)||w.length>(phrase?60:20)||!new RegExp('^['+a+']+(?:['+(phrase?' ':'')+(o.lang?"'":"-")+']['+a+']+)*$').test(w)||(!phrase&&w.includes('-'))||phrase&&!w.includes(' '))return phrase?'Введи фразу из нескольких слов, 5–60 знаков.':'Нужно 3–20 букв выбранного языка.';
  if(!length6(w,o.length))return 'Проверь длину слова в настройках.';
  const miss=w.split(' ').filter(s=>!dictionary6[o.lang].has(s));
- if(o.strict&&miss.length)return 'Нет в словаре. Проверь написание или отключи проверку в «Матче».';
- if(o.cat&&!lex6[o.lang][o.cat].includes(w))return 'Выбери слово из категории или поставь «Любая».';
+ if(o.strict&&miss.length)return 'Нет в словаре. Проверь написание или выбери свободный ввод.';
+ if(o.strict&&o.cat&&!lex6[o.lang][o.cat].includes(w))return 'Выбери слово из категории или поставь «Любая».';
  return ''
 }
 let recent6=[];
@@ -43,6 +44,7 @@ function set6(g,w,h){
 function guess6(g,p,a){
  const o=g.o,race=o.mode==='race',play=race||o.mode==='run';
  if(!g.word){
+  if(a.k==='free7'&&p===g.setter&&!play){o.strict=!o.strict;return}
   if(dev&&a.k==='swap6'&&p===g.setter&&bots.has(g.pl[1-p])&&!play){
    g.setter=g.turn=1-p;return
   }
@@ -53,7 +55,7 @@ function guess6(g,p,a){
  }
  if(a.k==='hint'&&o.hints&&!play&&p===g.setter){g.hint=String(a.h||'').trim().slice(0,100);return}
  if(!race&&p===g.setter)return;
- const arr=g.tries[p],abc=abc6(o.lang),before=g.fails[p];
+ const arr=g.tries[p],abc=letters7(g),before=g.fails[p];
  if(o.arcade&&a.k==='letter'&&g.excluded[p].includes(clean6(a.l)))return;
  if(o.arcade&&g.lastChance?.[p]&&a.k!=='solve')return;
  if(a.k==='clue6'&&o.hints&&!arr.includes('*')){
@@ -89,12 +91,12 @@ function guess6(g,p,a){
 }
 function hangView6(g,p){
  const race=g.o.mode==='race',i=race?Math.max(0,p):1-g.setter,used=race&&p<0?[]:g.tries[i];
- const abc=abc6(g.o.lang),opened=[...g.word].map(c=>!abc.includes(c)||used.includes(c));
- return {excluded:g.o.arcade&&p>=0?g.excluded?.[i]||[]:[],risk:g.risk,category:Object.keys(lex6[g.o.lang]).find(k=>k!=="География · эксперт"&&lex6[g.o.lang][k].includes(g.word)),combo:g.combo?.[i],reward:g.reward?.[i],lastChance:g.o.arcade&&g.lastChance?.[i],setter:g.setter,has:!!g.word,used,errors:g.fails[i],fails:g.fails,solved:g.solved,hint:g.hint,correct:used.filter(c=>g.word.includes(c)),opened,mask:[...g.word].map((c,j)=>opened[j]||(!race&&g.o.mode!=='run'&&p===g.setter)||g.win!==null?c:'_').join('')}
+ const abc=letters7(g),opened=[...g.word].map(c=>!abc.includes(c)||used.includes(c));
+ return {latin:abc===latin7,excluded:g.o.arcade&&p>=0?g.excluded?.[i]||[]:[],risk:g.risk,category:Object.keys(lex6[g.o.lang]).find(k=>k!=="География · эксперт"&&lex6[g.o.lang][k].includes(g.word)),combo:g.combo?.[i],reward:g.reward?.[i],lastChance:g.o.arcade&&g.lastChance?.[i],setter:g.setter,has:!!g.word,used,errors:g.fails[i],fails:g.fails,solved:g.solved,hint:g.hint,correct:used.filter(c=>g.word.includes(c)),opened,mask:[...g.word].map((c,j)=>opened[j]||(!race&&g.o.mode!=='run'&&p===g.setter)||g.win!==null?c:'_').join('')}
 }
 function think6(v){
  if(v.lastChance)return {k:'solve',w:rnd(bank6(v.o).filter(w=>w.length===v.mask.length))||'—'};
- const {o,used,mask}=v,a=[...abc6(o.lang)].filter(c=>!used.includes(c));
+ const {o,used,mask}=v,a=[...(v.latin?latin7:abc6(o.lang))].filter(c=>!used.includes(c));
  const pool=bank6(o).filter(w=>w.length===mask.length&&[...w].every((c,i)=>mask[i]==='_'?!used.includes(c):c===mask[i]));
  if(pool.length===1&&o.level>=2&&mask.split('_').length<=3)return {k:'solve',w:pool[0]};
  const freq=c=>pool.reduce((n,w)=>n+Number(w.includes(c)),0)+('ОАИЕІНТСРВЛКМД'.includes(c)?.1:0);

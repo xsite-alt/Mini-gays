@@ -17,6 +17,7 @@ function render() {
   const freshRoute=route!==lastRoute;lastRoute=route;
   const focused = document.activeElement;
   clearInterval(timer);
+  document.documentElement.classList.toggle('motionless7',reduced());
   $app.replaceChildren();
   const add = (...n) => $app.append(...n);
   const winter=winterDates();
@@ -42,7 +43,7 @@ function render() {
   clearTimeout(loadLimit);
   if(local65())add(labPanel65());
   const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
-  const score=()=>add(node('game-score',...Object.keys(v.players).map(s=>{
+  const score=()=>add(node('game-score',...(v.pl?v.pl.map(String):Object.keys(v.players).filter(s=>!v.spectators?.[s])).map(s=>{
     const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;
     return node('',el('span',{className:'scoreName4'},face,v.players[s]),el('strong',{},String(v.scores[s]||0)))
   })));
@@ -59,7 +60,7 @@ function render() {
   const event=v.evening?.event;
   if(isBoard55(v.type)&&v.o)return render55(v,changed);
   if(modes6[v.type]){
-   render6(v,changed);
+   render6(v.type==='sea'?navalFrame7(v):v,changed);
    if(focused?.dataset?.answer&&!changed&&!d55.popup){
     const field=document.querySelector('[data-answer]');
     if(field){field.focus({preventScroll:true});field.setSelectionRange(focused.selectionStart,focused.selectionEnd)}
@@ -74,16 +75,19 @@ function render() {
 
   add(reactBar());
   if(isWatching(v)&&!['ttt','four','hang','memory'].includes(v.type)){add(watchScreen(v));return score()}
-  if (['alias','croc'].includes(v.type)) add(el('div',{className:'game-panel'},el('strong',{textContent:'Категории слов'}),el('div',{className:'row'},...Object.keys(THEMES).map(t=>btn(t,()=>send({k:'topic',t}),v.topics.includes(t)?'primary':'',v.lead!==me || (v.type==='alias' && v.left>0))))));
+  if(v.prep){add(prepare7(v));return score()}
+  if(v.type==='spy')return spyUI7(v,add);
+  if(['alias','croc'].includes(v.type)&&!v.left)add(topics7(v));
   if (v.type === 'alias') {
     const lead = v.lead === me;
+    alias7(v,add);
     if (v.left > 0) {
-      const end = Date.now() + v.left, clock = el('p');
+      const end = Date.now() + v.left, clock = el('p',{className:'aliasClock7'});
       const tick = () => clock.textContent = 'Осталось ' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с · объясняет ' + name(v.lead);
       tick(); timer = setInterval(tick, 250); add(clock);
       if (lead) {
-        add(el('div', {className: 'word', textContent: v.word, style: 'letter-spacing:normal'}), el('p', {textContent: 'Кто угадал?'}),
-          el('div', {className: 'row'}, ...Object.keys(v.players).map(Number).filter(s => s !== me&&!v.spectators?.[s]).map(s => btn(name(s), () => send({k: 'got', s}), 'primary')),
+        add(el('div', {className: 'word heroWord7', textContent: v.word, style: 'letter-spacing:normal'}), el('p', {textContent: 'Кто угадал?'}),
+          el('div', {className: 'row'}, ...Object.keys(v.players).map(Number).filter(s => s !== me&&!v.spectators?.[s]&&(!v.team||team7(s,v)===team7(me,v))).map(s => btn(name(s), () => send({k: 'got', s}), 'primary')),
             btn('Пропустить (−1)', () => send({k: 'skip'}))));
       } else add(el('p', {textContent: 'Угадывай вслух!'}));
     } else {
@@ -94,11 +98,11 @@ function render() {
   }
   if (v.type === 'croc') {
     const lead = v.lead === me;
-    add(el('p', {textContent: lead ? 'Нарисуй: ' + v.word : 'Рисует ' + name(v.lead) + '. Угадывай!'}), canvas);
+    add(el('p', {textContent: lead ? 'Нарисуй: ' + v.word : 'Рисует ' + name(v.lead) + '. Угадывай!'}));
     canvas.getContext('2d').clearRect(0, 0, 640, 480);
-    v.lines.forEach(stroke);
-    if (lead) add(el('div', {className: 'row'}, btn('Отменить штрих',()=>{flush();send({k:'undo'})}),btn('Очистить', () => {flush();send({k: 'clear'})}), btn('Другое слово', () => {flush();send({k:'newword'})})));
-    else {
+    v.lines.forEach(l=>stroke(l));
+    if(lead)add(node("studio7",canvas,tools7()));
+    else {add(canvas);
       add(el('form', {className: 'row', onsubmit: e => {
         e.preventDefault();
         const w = guessInput.value.trim(); guessInput.value = '';
@@ -109,22 +113,6 @@ function render() {
     if (v.last) add(el('p', {textContent: v.last}));
     return score();
   }
-  if (v.type === 'spy') {
-    if (!v.playing) return add(el('p', {textContent: 'Ты зашёл посреди партии. Подожди следующую.'}));
-    if (v.win !== null) {
-      add(el('h2', {textContent: v.win === 'spy' ? 'Победил шпион' : 'Победили мирные'}),
-        el('p', {textContent: 'Шпион: ' + name(v.spy) + '. Локация: ' + v.place}),
-        el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));
-      return;
-    }
-    if(v.revotes)add(node('current5','Голоса разделились · голосуем заново · круг '+(v.revotes+1)));
-    add(el('section',{className:'role-card '+(v.isSpy?'spy-role':'town-role')},el('h2',{textContent:v.isSpy?'🕵️ Ты — шпион':'📍 '+v.place}),el('p',{textContent:v.isSpy?'Вычисли локацию и не выдай себя.':'Ты мирный игрок. Найдите шпиона.'})),
-      el('p', {className: 'mut', textContent: 'Задавайте друг другу вопросы голосом, потом голосуйте. Проголосовало: ' + v.voted}),
-      el('div', {className: 'row'}, ...v.in.filter(s => s !== me && v.players[s]).map(s => btn(name(s), () => send({k: 'vote', s}), v.myVote === s ? 'primary' : ''))));
-    if (v.isSpy) add(el('p', {textContent: 'Или назови локацию (одна попытка):'}), el('div', {className: 'row'}, ...PLACES.map(w => btn(w, () => send({k: 'guess', w})))));
-    return;
-  }
-
   const mine = v.p >= 0 && v.turn === v.p && v.win === null;
   const who = i => name(v.pl[i]);
   let status = v.win === 'draw' ? 'Ничья' : v.win !== null ? (v.win === v.p ? 'Ты победил!' : 'Победил ' + who(v.win))
@@ -133,9 +121,7 @@ function render() {
 
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
-    if(v.type==='rps'){add(node('opts5',...[3,5].map(goal=>btn('До '+goal+' побед',()=>send({k:'goal',goal}),v.goal===goal?'on5':'',v.p!==0||v.locked||v.round>1))));const gestures=['✊ Камень','✋ Бумага','✌️ Ножницы'];add(el('section',{className:'arena'},el('h2',{textContent:'Раунд '+v.round+' · '+v.points.join(' : ')}),el('div',{className:'choice-grid'},...gestures.map((x,i)=>btn(x,()=>send({k:'choose',i}),'',v.p<0||v.chosen||v.win!==null))),el('p',{className:v.last?'rps-reveal':'',textContent:v.chosen?'Ждём соперника':v.last?gestures[v.last.choices[0]]+' — '+gestures[v.last.choices[1]]:'До '+v.goal+' побед'})));}
-    if(v.type==='memory')add(el('section',{className:'arena'},el('h2',{textContent:'Пары · '+v.points.join(' : ')}),el('div',{className:'row'},...[4,6,8,10].map(size=>btn(size+' × '+size,()=>send({k:'memorySize',size}),v.cards.length===size*size?'primary':'',v.p!==0||v.moves>0||v.matched.length>0||v.open.length>0))),el('div',{className:'memory-grid',style:'--cols:'+Math.sqrt(v.cards.length)+';grid-template-columns:repeat('+Math.sqrt(v.cards.length)+',minmax(0,1fr))'},...v.cards.map((c,i)=>btn(c||'✦',()=>send({k:'flip',i}),v.matched.includes(i)?'matched':c?'flipped':'',!mine||v.pending||v.matched.includes(i)||v.open.includes(i))))));
-    if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:v.done[v.p]?(v.results[v.p]/1000).toFixed(3):'0.000'});if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null;}const tick=()=>clock.textContent=((performance.now()-precisionStart)/1000).toFixed(3);const key=btn(precisionStart===null?'Старт':'Стоп',()=>{if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп';timer=setInterval(tick,16);}else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms:Math.min(ms,60000)});}},'primary',v.p<0||v.done[v.p]||v.win!==null);if(precisionStart!==null&&!v.done[v.p]){tick();timer=setInterval(tick,16);}add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
+    if(v.type!=='identity')add(extraUI7(v,mine));
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
   }

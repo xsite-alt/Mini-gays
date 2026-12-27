@@ -5,7 +5,7 @@ function newGame(type, start = 0) {
   if(isBoard55(type))return board55(type,options55(type,dev?{level:level552()}:{}),start);
   if(modes6[type])return fresh6(type,start,{level:dev?level552():1});
   if(type==='rps') Object.assign(g,{choices:[null,null],points:[0,0],last:null,round:1});
-  if(type==='memory') Object.assign(g,{cards:shuffleCards(4),matched:[],open:[],points:[0,0],pending:false});
+  if(type==='memory') Object.assign(g,{cards:deck7(4),matched:[],open:[],points:[0,0],pending:false});
   if(type==='precision') Object.assign(g,{roundKey:crypto.randomUUID(),target:rnd([1001,3021,5000,2345,4321]),results:[null,null],round:1});
   if(type==='identity') Object.assign(g,{characters:[rnd(CHARACTERS),rnd(CHARACTERS)],questions:[],guesses:[0,0]});
   return g;
@@ -22,7 +22,7 @@ function lineWin(b, w, h, n) {
 function winningCells(b,w,h,n){for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const p=b[y*w+x];if(p===null)continue;const a=[];for(let k=0;k<n;k++){const xx=x+dx*k,yy=y+dy*k;if(xx>=w||yy<0||yy>=h||b[yy*w+xx]!==p)break;a.push(yy*w+xx)}if(a.length===n)return a}return []}
 const seats = () => Object.keys(players).map(Number).filter(s=>!spectators[s]);
 const nextSeat = s => { const all = seats(); return all[(all.indexOf(s) + 1) % all.length]; };
-function freshWord(g) { let w; const list = topics.flatMap(t => THEMES[t]); do w = rnd(list); while (w === g.word); g.word = w; }
+function freshWord(g) { g.word=sample7(topics.flatMap(t=>THEMES[t]));if(g.lines){g.lines=[];g.redo=[];g.paper=uid()} }
 function startGame(type, by, start = 0) {
   const all = seats();
   if (all.length < (type === 'spy' ? 3 : 2)) return;
@@ -31,12 +31,14 @@ function startGame(type, by, start = 0) {
     G = Object.assign(newGame(type, start), {pl});
   } else if (type === 'alias') G = {type, win: null, lead: by, word: '', until: 0};
   else if (type === 'croc') { G = {type, win: null, lead: by, word: '', lines: [], last: ''}; freshWord(G); }
-  else G = {type, win: null, in: all, spy: rnd(all), place: rnd(PLACES), votes: {}, out: null};
+  else G = spyGame7(all,by);
+  G.prep=['rps','precision','memory','croc'].includes(type);
 }
 function act(seat, a) {
   if(a.k==='party5'){event5(seat,a);return}
   if(evening.event&&(['start','again','watch'].includes(a.k)||(a.k==='menu'&&seat!==0)))return;
   if(roleAction(seat,a))return;
+  if(G&&special7(G,seat,a))return;
   if(a.k==='lobbyReady'&&!G){flags[seat]=!flags[seat];return}
   if (a.k === 'avatar') { if (AVATARS.includes(a.a)) avatars[seat] = a.a; return; }
   if (a.k === 'topic') {
@@ -63,35 +65,31 @@ function act(seat, a) {
   if (p < 0) return;                            // зрители не ходят
   if(modes6[G.type])return act6(G,p,a);
   if(isBoard55(G.type))return act55(p,a);
-  if(a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=shuffleCards(a.size);return;}
-  if (a.k === 'again') { if (G.win !== null) {seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl});if(size)G.cards=shuffleCards(size); } }
+  if(G.win===null&&a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=deck7(a.size,G.deck);return;}
+  if (a.k === 'again') { if (G.win !== null) {seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
   else if (G.win !== null) return;
   else if(EXTRA.includes(G.type)) extraAct(p,a);
 }
 function extraAct(p,a){const g=G;
  if(g.type==='rps'&&p===0&&a.k==='goal'&&[3,5].includes(a.goal)&&g.round===1&&g.choices.every(x=>x===null))g.goal=a.goal;
- if(g.type==='rps'&&a.k==='choose'&&[0,1,2].includes(a.i)&&g.choices[p]===null){g.choices[p]=a.i;if(g.choices.every(x=>x!==null)){const [x,y]=g.choices;const w=x===y?-1:(x-y+3)%3===1?0:1;g.last={choices:[x,y],w};if(w>=0&&++g.points[w]>=(g.goal||3))g.win=w;g.choices=[null,null];g.round++;}}
- if(g.type==='memory'&&a.k==='flip'&&p===g.turn&&!g.pending&&Number.isInteger(a.i)&&a.i>=0&&a.i<g.cards.length&&!g.matched.includes(a.i)&&!g.open.includes(a.i)){g.open.push(a.i);if(g.open.length===2){g.moves=(g.moves||0)+1;const [x,y]=g.open;if(g.cards[x]===g.cards[y]){g.matched.push(x,y);g.points[p]++;g.open=[];if(g.matched.length===g.cards.length)g.win=g.points[0]===g.points[1]?'draw':g.points[0]>g.points[1]?0:1;}else{g.pending=true;setTimeout(()=>{if(G!==g)return;g.open=[];g.pending=false;g.turn=1-p;sync();},1100);}}}
+ if(g.type==='rps'&&a.k==='choose'&&[0,1,2].includes(a.i)&&g.choices[p]===null){g.choices[p]=a.i;if(g.choices.every(x=>x!==null)){const [x,y]=g.choices;const w=x===y?-1:(x-y+3)%3===1?0:1;g.last={choices:[x,y],w};(g.log7??=[]).push(g.last);if(w>=0&&++g.points[w]>=(g.goal||3))g.win=w;g.choices=[null,null];g.round++;}}
+ if(g.type==='memory'&&a.k==='flip'&&p===g.turn&&!g.pending&&Number.isInteger(a.i)&&a.i>=0&&a.i<g.cards.length&&!g.matched.includes(a.i)&&!g.open.includes(a.i)){g.open.push(a.i);if(g.open.length===2){g.moves=(g.moves||0)+1;const [x,y]=g.open;if(g.cards[x]===g.cards[y]){g.matched.push(x,y);g.owners??={};g.owners[x]=g.owners[y]=p;g.points[p]++;g.open=[];if(g.matched.length===g.cards.length)g.win=g.points[0]===g.points[1]?'draw':g.points[0]>g.points[1]?0:1;}else{g.pending=true;setTimeout(()=>{if(G!==g)return;g.open=[];g.pending=false;g.turn=1-p;sync();},1100);}}}
  if(g.type==='precision'&&a.k==='stop'&&g.results[p]===null&&Number.isFinite(a.ms)&&a.ms>=0&&a.ms<=60000){g.results[p]=Math.round(a.ms);if(g.results.every(x=>x!==null)){const d=g.results.map(x=>Math.abs(x-g.target));g.win=d[0]===d[1]?'draw':d[0]<d[1]?0:1;}}
  if(g.type==='identity'){if(a.k==='ask'&&p===g.turn&&!g.questions.some(q=>q.answer===null)&&String(a.text||'').trim())g.questions.push({p,text:String(a.text).trim().slice(0,120),answer:null});if(a.k==='answer'&&['Да','Нет','Не знаю'].includes(a.text)){const q=g.questions.at(-1);if(q&&q.p!==p&&q.answer===null){q.answer=a.text;g.turn=1-p;}}if(a.k==='guess'&&String(a.w||'').trim()&&p===g.turn&&!g.questions.some(q=>q.answer===null)){g.guesses[p]++;if(String(a.w).trim().toLowerCase()===g.characters[p].toLowerCase())g.win=p;else{g.questions.push({p,text:'Попытка: '+String(a.w).slice(0,60),answer:'Нет'});g.turn=1-p;}}}
 }
 function party(seat, a) {
   const point = (s,n)=>{scores[s]=(scores[s]||0)+n;G.delta??={};G.delta[s]=(G.delta[s]||0)+n};
+  if (spectators[seat])return;
   if (G.type === 'alias') {
     const running = G.until > Date.now();
     if (a.k === 'take' && !running) G.lead = seat;
     if (seat !== G.lead) return;
-    if (a.k === 'go' && !running) { const ms=[30,60,90].includes(a.seconds)?a.seconds*1000:60000;G.until=Date.now()+ms; freshWord(G); setTimeout(sync,ms+100); }
-    if (running && a.k === 'got' && a.s !== seat && players[a.s] && !spectators[a.s]) { point(seat, 1); point(a.s, 1); freshWord(G); }
-    if (running && a.k === 'skip') { point(seat, -1); freshWord(G); }
+    if (a.k === 'go' && !running) { const ms=[30,60,90].includes(a.seconds)?a.seconds*1000:60000;G.summary=[];G.until=Date.now()+ms; freshWord(G); setTimeout(sync,ms+100); }
+    if (running && a.k === 'got' && a.s !== seat && players[a.s] && !spectators[a.s]) { if(G.team&&team7(a.s)!==team7(seat))return; (G.summary??=[]).push({word:G.word,s:a.s}); point(seat, 1); point(a.s, 1); freshWord(G); }
+    if (running && a.k === 'skip') { (G.summary??=[]).push({word:G.word,s:null});point(seat, -1); freshWord(G); }
   }
   if (G.type === 'croc') {
-    if (a.k === 'lines' && seat === G.lead && Array.isArray(a.ls) && G.lines.length + a.ls.length <= 3100) G.lines.push(...a.ls.filter(l => Array.isArray(l) && l.length === 4 && l.every(Number.isFinite)));
-    if(a.k==='undo'&&seat===G.lead){
-      let line=G.lines.pop();
-      while(line&&G.lines.length&&G.lines.at(-1)[2]===line[0]&&G.lines.at(-1)[3]===line[1])line=G.lines.pop();
-    }
-    if (a.k === 'clear' && seat === G.lead) G.lines = [];
+    if(seat===G.lead)inkAction7(G,a);
     if (a.k === 'newword' && seat === G.lead) { G.lines = []; freshWord(G); }
     if (a.k === 'guess' && seat !== G.lead) {
       const norm = w => String(w).trim().toLowerCase().replaceAll('ё', 'е');
@@ -105,7 +103,7 @@ function party(seat, a) {
   if (G.type === 'spy') {
     if (a.k === 'again' && G.win !== null) return startGame('spy', seat);
     if (G.win !== null || !G.in.includes(seat)) return;
-    if (a.k === 'guess' && seat === G.spy) G.win = a.w === G.place ? 'spy' : 'town';
+    if (a.k === 'guess' && isSpy7(G,seat)) G.win = clean6(a.w) === clean6(G.place) ? 'spy' : 'town';
     if (a.k === 'vote' && G.in.includes(a.s) && a.s !== seat) G.votes[seat] = a.s;
     countVotes();
   }
@@ -117,26 +115,26 @@ function countVotes() {
   voters.forEach(s => n[G.votes[s]] = (n[G.votes[s]] || 0) + 1);
   const max = Math.max(...Object.values(n)), top = Object.keys(n).filter(s => n[s] === max);
   if (top.length > 1) { G.revotes=(G.revotes||0)+1;G.votes = {}; return; }   // ничья — голосуем заново
-  G.out = +top[0]; G.win = G.out === G.spy ? 'town' : 'spy';
+  G.out = +top[0]; G.win = isSpy7(G,G.out) ? 'town' : 'spy';
 }
 /* Что видит игрок: чужие секреты ему не отправляются */
 function viewFor(seat) {
   const base = {evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
   if (!G) return base;
-  const v = {...base, win: G.win, simulated:G.simulated,streak:G.streak};
-  if (G.type === 'alias') Object.assign(v, {lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
-  if (G.type === 'croc') Object.assign(v, {lead: G.lead, lines: [...G.lines], last: G.last, word: seat === G.lead ? G.word : ''});
+  const v = {...base, prep:G.prep&&G.win===null,win: G.win, simulated:G.simulated,streak:G.streak};
+  if (G.type === 'alias') Object.assign(v, {team:G.team,summary:G.until>Date.now()?[]:G.summary||[],lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
+  if (G.type === 'croc') Object.assign(v, {paper:G.paper,redo:G.redo?.length,lead: G.lead, lines: [...G.lines], last: G.last, word: !G.prep&&seat === G.lead ? G.word : ''});
   if (G.type === 'spy') {
-    const playing = G.in.includes(seat), spy = seat === G.spy;
-    Object.assign(v, {in: G.in, playing, revotes:G.revotes||0, isSpy: spy, voted: Object.keys(G.votes).length, myVote: G.votes[seat],
-      place: G.win !== null || (playing && !spy) ? G.place : '', spy: G.win !== null ? G.spy : null, out: G.out});
+    const playing = G.in.includes(seat), spy = isSpy7(G,seat),visible=G.win!==null||G.opened.includes(seat);
+    Object.assign(v, {...spyView7(G,seat),in: G.in, playing, revotes:G.revotes||0, isSpy: visible&&spy, voted: Object.keys(G.votes).length, myVote: G.votes[seat],
+      place: G.win !== null || (playing && visible && !spy) ? G.place : '', spy: G.win !== null ? G.spy : null, out: G.out});
   }
   if (!DUEL.includes(G.type)) return v;
   const p = G.pl.indexOf(seat);
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
-  if(G.type==='rps')Object.assign(v,{goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
-  if(G.type==='memory')Object.assign(v,{cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
-  if(G.type==='precision')Object.assign(v,{roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
+  if(G.type==='rps')Object.assign(v,{log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
+  if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
+  if(G.type==='precision')Object.assign(v,{blind:G.blind,roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
   if(G.type==='identity')Object.assign(v,{other:p>=0?G.characters[1-p]:'',own:G.win!==null&&p>=0?G.characters[p]:'',guesses:G.guesses,questions:G.questions});
   if(isBoard55(G.type)){
     const {o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped}=G;

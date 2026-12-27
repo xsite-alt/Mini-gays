@@ -144,13 +144,13 @@ function eventCard(v,e){
 }
 function gameHeader5(v){
  const tip={
-  ttt:'Собери линию из трёх знаков',four:'Нажми на любую клетку столбца',sea:'Расставь флот и потопи корабли соперника',hang:'Открывай буквы или назови слово целиком',alias:'Объясняй без однокоренных слов',croc:'Рисуй без букв и цифр',spy:'Выясни, кто не знает локацию',rps:'Жесты откроются одновременно',memory:'Открой пару, чтобы ходить ещё раз',precision:'Чем меньше отклонение, тем лучше',identity:'Enter отправляет вопрос'
+  ttt:'Собери линию из трёх знаков',four:'Нажми на любую клетку столбца',sea:'Расставь флот и потопи корабли соперника',hang:'Открывай буквы или назови слово целиком',alias:'Объясняй без однокоренных слов',croc:'Рисуй без букв и цифр',spy:'Вычисли, кто не знает секрет',rps:'Жесты откроются одновременно',memory:'Открой пару, чтобы ходить ещё раз',precision:'Чем меньше отклонение, тем лучше',identity:'Enter отправляет вопрос'
  };
  const shot=v.shot;
  const stat=v.b?'Ходов · '+v.b.filter(x=>x!==null).length:
  v.type==='memory'?'Попыток · '+v.moves+'   /   Пар осталось · '+(v.cards.length-v.matched.length)/2:
  v.type==='sea'&&shot?(shot.p===v.p?'Твой выстрел':'Входящий')+' · '+'АБВГДЕЖЗИК'[shot.i%10]+(1+Math.floor(shot.i/10)):
- v.type==='identity'?'Попыток · '+v.guesses.join(' / '):v.type==='spy'?'Голосов · '+v.voted+'/'+v.in.length:
+ v.type==='identity'?'Попыток · '+v.guesses.join(' / '):v.type==='spy'&&v.phase==='vote'?'Голосов · '+v.voted+'/'+v.in.length:
  v.type==='hang'&&v.has?'Жизней · '+(7-v.errors):null;
  return node('header5',isWatching(v)&&!owner||v.evening?.event&&!owner?null:btn('← Игры',()=>send({k:'menu'})),art(v.type),node('',el('h2',{},NAMES[v.type]),el('small',{},tip[v.type])),stat?node('metric5',stat):null)
 }

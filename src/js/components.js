@@ -34,38 +34,13 @@ const btn = (text, onclick, cls = '', disabled = false) => el('button', {textCon
 /* эти элементы переживают перерисовку, чтобы не терять набранный текст и рисунок */
 function mark(c){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 100 100');n.setAttribute('fill','none');n.setAttribute('stroke',c?'#ff7898':'#817cff');n.setAttribute('stroke-width','12');n.setAttribute('stroke-linecap','round');n.innerHTML=c?'<circle cx="50" cy="50" r="34"/>':'<path d="M25 25L75 75M75 25L25 75"/>';return n}
 function hangArt(errors){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 180 200');n.setAttribute('class','hang-art');n.innerHTML='<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M15 185H155M40 185V15H120V35M40 50L75 15"/></g>';const parts=['<circle cx="120" cy="52" r="17"/>','<path d="M120 69V119"/>','<path d="M120 80L91 101"/>','<path d="M120 80L149 101"/>','<path d="M120 119L95 155"/>','<path d="M120 119L145 155"/>','<path d="M113 48l4 4m0-4l-4 4m10-4l4 4m0-4l-4 4"/>'];n.innerHTML+='<g class="part" fill="none" stroke-width="4" stroke-linecap="round">'+parts.slice(0,errors).join('')+'</g>';return n}
-const hangWord=el('input',{type:'password',placeholder:'Слово по-русски, 3–20 букв',maxLength:20,autocomplete:'off'}),hangHint=el('input',{placeholder:'Например: предмет на кухне',maxLength:120});
+const hangWord=el('input',{type:'text',placeholder:'Слово по-русски, 3–20 букв',maxLength:20,autocomplete:'off'}),hangHint=el('input',{placeholder:'Например: предмет на кухне',maxLength:120});
 let hintSent='';const hintInput=el('input',{placeholder:'Напиши подсказку сопернику',maxLength:120});
 const nameInput = el('input', {placeholder: 'Твоё имя', maxLength: 16, value: myName, ariaLabel: 'Твоё имя'});
 const guessInput = el('input', {placeholder: 'Твой вариант', maxLength: 30, autocomplete: 'off', ariaLabel: 'Твой вариант'});
 const canvas = el('canvas', {width: 640, height: 480});
 let precisionStart=null, precisionKey='', last = null, timer = null, flushTimer = null, batch = [];
 const point = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 640 / r.width), Math.round((e.clientY - r.top) * 480 / r.height)]; };
-function stroke([x1, y1, x2, y2]) {
-  const c = (document.querySelector('#spectatorCanvas')||canvas).getContext('2d');
-  c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#111';
-  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-}
-function draw(e) {
-  if (view?.type !== 'croc' || view.lead !== me || !last || !e.buttons) return;
-  const p = point(e);
-  if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 6) return;
-  const l = [...last, ...p];
-  last = p; stroke(l);
-  if (view.lines.length + batch.length < 3000) batch.push(l);
-  flushTimer ||= setTimeout(flush, 200);
-}
-function flush() {
-  flushTimer = null;
-  const ls = batch.splice(0);
-  if (!ls.length || view?.type !== 'croc') return;
-  if (me !== 0) { view.lines.push(...ls); emit('draw', {ls, from: cid}); }
-  send({k: 'lines', ls});
-}
-canvas.onpointerdown = e => { last = point(e); };
-canvas.onpointermove = draw;
-canvas.onpointerup = () => { last = null; };
-
 let catalogFilter = 'all', catalogQuery = '';
 const gameSearch = el('input', {placeholder:'Поиск игры…', ariaLabel:'Поиск игры', type:'search'});
 const glyphs={
