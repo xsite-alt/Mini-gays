@@ -36,7 +36,13 @@ function reaction(m){
  if(!view||!m||!reactionSet.includes(m.icon)||!Object.hasOwn(view.players,m.seat)||rate6(m.seat,Date.now(),true))return false;
  const n=node('reaction45',el('b',{},m.icon),view.players[m.seat]);
  n.role='status';n.dataset.icon=m.icon;document.querySelector('.reaction45')?.remove();document.body.append(n);
- setTimeout(()=>n.remove(),2200);return true
+ const anchor=document.querySelector('[data-seat="'+Number(m.seat)+'"]');
+ if(anchor?.getBoundingClientRect){
+  const r=anchor.getBoundingClientRect();n.classList.add('floating65');
+  n.style.left=Math.max(55,Math.min(innerWidth-55,r.left+r.width/2))+'px';
+  n.style.top=Math.max(4,r.top-85)+'px'
+ }else n.classList.add('center65');
+ setTimeout(()=>n.remove(),2500);return true
 }
 function reactBar(){
  const label=el('small',{role:'status'});

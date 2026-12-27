@@ -32,7 +32,7 @@ function render() {
     action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('winter',festive?'off':'on');render()},festive?'on':'',true),
     action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true),
     action(isDark()?'Светлая тема':'Тёмная тема',isDark()?'sun':'moon',switchTheme,'',true))));
-  if(view&&ready){changes(view);record(view);if(socialClient)queueMicrotask(publishSeat)}
+  if(view&&ready){changes(view);if(!dev)record(view);if(socialClient)queueMicrotask(publishSeat)}
   if(page!=='Игры'){
    $app.className=freshRoute?'enter4':'';
    $app.dataset.game='home';
@@ -40,9 +40,12 @@ function render() {
   }
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
-  if(dev) add(el('details',{className:'game-panel dev',open:devOpen,ontoggle:e=>{if(e.target.isConnected)devOpen=e.target.open}},el('summary',{},'Панель тестирования'),el('h2',{textContent:'Developer Mode · локальный тест'}),el('div',{className:'row'},btn('+ Бот',()=>{if(G)return;const i=[1,2,3,4,5,6,7].find(i=>!players[i]);if(i){bots.add(i);players[i]='Test Bot '+i;avatars[i]='🤖';sync();}}),btn(autoBot?'Автоход: вкл':'Автоход: выкл',()=>{autoBot=!autoBot;sync();}),btn('Ход бота',botStep),...testing552(view),btn('Скорость · '+(Number(pref('botMs55'))||800)+' мс',()=>{pref('botMs55',({800:1600,1600:300,300:800})[Number(pref('botMs55'))||800]);sync()}),btn('Сброс матча',()=>{evening.event=null;G=null;sync();}),btn('Удалить ботов',()=>{evening.event=null;G=null;for(const i of bots){delete players[i];delete scores[i];delete avatars[i];delete flags[i];delete spectators[i];delete profiles[i];}bots.clear();sync();}))));
+  if(local65())add(labPanel65());
   const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
-  const score = () => add(el('div',{className:'game-score'},...Object.keys(v.players).map(s=>el('div',{},el('span',{className:'scoreName4'},avatar4(v.avatars[s]),v.players[s]),el('strong',{textContent:String(v.scores[s]||0)})))));
+  const score=()=>add(node('game-score',...Object.keys(v.players).map(s=>{
+    const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;
+    return node('',el('span',{className:'scoreName4'},face,v.players[s]),el('strong',{},String(v.scores[s]||0)))
+  })));
 
   if(!isBoard55(v.type))sounds(v);
   if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
@@ -64,6 +67,9 @@ function render() {
    return
   }
   add(gameHeader5(v));
+  if(local65()&&G?.preview65){
+    add(node('game-panel',el('h2',{},G.preview65),el('p',{},'Тестовый итог · '+NAMES[G.type]),btn('Ещё раунд',()=>{launch65(G.type);sync()},'primary')));return score()
+  }
   if(event)add(eventCard(v,event));
 
   add(reactBar());
@@ -128,7 +134,7 @@ function render() {
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
     if(v.type==='rps'){add(node('opts5',...[3,5].map(goal=>btn('До '+goal+' побед',()=>send({k:'goal',goal}),v.goal===goal?'on5':'',v.p!==0||v.locked||v.round>1))));const gestures=['✊ Камень','✋ Бумага','✌️ Ножницы'];add(el('section',{className:'arena'},el('h2',{textContent:'Раунд '+v.round+' · '+v.points.join(' : ')}),el('div',{className:'choice-grid'},...gestures.map((x,i)=>btn(x,()=>send({k:'choose',i}),'',v.p<0||v.chosen||v.win!==null))),el('p',{className:v.last?'rps-reveal':'',textContent:v.chosen?'Ждём соперника':v.last?gestures[v.last.choices[0]]+' — '+gestures[v.last.choices[1]]:'До '+v.goal+' побед'})));}
-    if(v.type==='memory')add(el('section',{className:'arena'},el('h2',{textContent:'Пары · '+v.points.join(' : ')}),el('div',{className:'row'},...[4,6,8,10].map(size=>btn(size+' × '+size,()=>send({k:'memorySize',size}),v.cards.length===size*size?'primary':'',v.p!==0||v.moves>0||v.matched.length>0||v.open.length>0))),el('div',{className:'memory-grid',style:'--cols:'+Math.sqrt(v.cards.length)+';grid-template-columns:repeat('+Math.sqrt(v.cards.length)+',minmax(0,1fr))'},...v.cards.map((c,i)=>btn(c||'✦',()=>send({k:'flip',i}),v.matched.includes(i)?'matched':c?'flipped':'',!mine||v.pending||!!c)))));
+    if(v.type==='memory')add(el('section',{className:'arena'},el('h2',{textContent:'Пары · '+v.points.join(' : ')}),el('div',{className:'row'},...[4,6,8,10].map(size=>btn(size+' × '+size,()=>send({k:'memorySize',size}),v.cards.length===size*size?'primary':'',v.p!==0||v.moves>0||v.matched.length>0||v.open.length>0))),el('div',{className:'memory-grid',style:'--cols:'+Math.sqrt(v.cards.length)+';grid-template-columns:repeat('+Math.sqrt(v.cards.length)+',minmax(0,1fr))'},...v.cards.map((c,i)=>btn(c||'✦',()=>send({k:'flip',i}),v.matched.includes(i)?'matched':c?'flipped':'',!mine||v.pending||v.matched.includes(i)||v.open.includes(i))))));
     if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:v.done[v.p]?(v.results[v.p]/1000).toFixed(3):'0.000'});if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null;}const tick=()=>clock.textContent=((performance.now()-precisionStart)/1000).toFixed(3);const key=btn(precisionStart===null?'Старт':'Стоп',()=>{if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп';timer=setInterval(tick,16);}else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms:Math.min(ms,60000)});}},'primary',v.p<0||v.done[v.p]||v.win!==null);if(precisionStart!==null&&!v.done[v.p]){tick();timer=setInterval(tick,16);}add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;

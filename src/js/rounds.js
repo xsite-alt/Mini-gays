@@ -5,7 +5,7 @@ const pick6=(x,list,f)=>list.includes(x)?x:f;
 function rules6(t,r={}){
  const mode=pick6(r.mode,Object.keys(modes6[t]),'classic'),custom=mode==='custom';
  const o={mode,level:pick6(r.level,[0,1,2,3],1),seconds:mode==='blitz'?45:custom?pick6(r.seconds,[0,15,30,60,90],0):0};
- if(t==='hang')return {...o,lang:r.lang===1?1:0,cat:mode==='phrase'?'':pick6(r.cat,Object.keys(shelves6),''),length:mode==='phrase'?0:pick6(r.length,[0,1,2,3],0),lives:mode==='hard'?3:mode==='run'?10:custom?pick6(r.lives,[3,5,7,10],7):7,hints:mode!=='hard'&&r.hints!==false,strict:r.strict!==false};
+ if(t==='hang')return {...o,arcade:r.arcade===true,lang:r.lang===1?1:0,cat:mode==='phrase'?'':pick6(r.cat,Object.keys(shelves6),''),length:mode==='phrase'?0:pick6(r.length,[0,1,2,3],0),lives:mode==='hard'?3:mode==='run'?10:custom?pick6(r.lives,[3,5,7,10],7):7,hints:mode!=='hard'&&r.hints!==false,strict:r.strict!==false};
  const n=mode==='mini'?7:mode==='big'?15:custom?pick6(r.n,[7,8,10,12,15],10):10;
  const fleet=custom?pick6(r.fleet,[0,1,2],0):0;
  return {...o,n,fleet,ships:fleet===1?[3,2,2,1,1]:fleet===2?[4,3,2,1]:n<10?[3,2,2,1,1,1]:[4,3,3,2,2,2,1,1,1,1,...(n>10?[5,4,3,2,1]:[])],powers:['arsenal','chaos'].includes(mode)||custom&&!!r.powers}
@@ -18,7 +18,7 @@ function fresh6(t,start,r){
 const length6=(w,i)=>!i||(i===1?w.length<=5:i===2?w.length>=6&&w.length<=8:w.length>=9);
 function bank6(o){
  if(o.mode==='phrase')return clean6(phrases6[o.lang]).split('|');
- const d=lex6[o.lang];return (o.cat?d[o.cat]:Object.values(d).flat()).filter(w=>length6(w,o.length))
+ const d=lex6[o.lang];return [...new Set(o.cat?d[o.cat]:Object.entries(d).filter(([k])=>k!=='География · эксперт').flatMap(([,xs])=>xs))].filter(w=>length6(w,o.length))
 }
 function check6(w,o){
  const phrase=o.mode==='phrase',a=abc6(o.lang);
@@ -37,7 +37,7 @@ function draw6(g){
 function set6(g,w,h){
  recent6=[w,...recent6.filter(s=>s!==w)].slice(0,18);
  if(g.o.mode==='run'&&dev&&bots.has(g.pl[1-g.setter]))g.setter=1-g.setter;
- g.word=w;g.hint=g.o.hints?String(h||'').trim().slice(0,100):'';g.turn=1-g.setter;
+ g.excluded=[[],[]];g.lastChance=[false,false];g.combo=[0,0];g.reward=[false,false];g.word=w;g.hint=g.o.hints?String(h||'').trim().slice(0,100):'';g.turn=1-g.setter;
  g.began||=Date.now();g.tries=[[],[]];g.used=[];g.deadline=g.o.seconds?Date.now()+1000*g.o.seconds:0
 }
 function guess6(g,p,a){
@@ -53,7 +53,9 @@ function guess6(g,p,a){
  }
  if(a.k==='hint'&&o.hints&&!play&&p===g.setter){g.hint=String(a.h||'').trim().slice(0,100);return}
  if(!race&&p===g.setter)return;
- const arr=g.tries[p],abc=abc6(o.lang);
+ const arr=g.tries[p],abc=abc6(o.lang),before=g.fails[p];
+ if(o.arcade&&a.k==='letter'&&g.excluded[p].includes(clean6(a.l)))return;
+ if(o.arcade&&g.lastChance?.[p]&&a.k!=='solve')return;
  if(a.k==='clue6'&&o.hints&&!arr.includes('*')){
   const options=[...g.word].filter(c=>abc.includes(c)&&!arr.includes(c));if(!options.length)return;
   arr.push('*',rnd(options))
@@ -62,8 +64,22 @@ function guess6(g,p,a){
   arr.push(c);if(!g.word.includes(c))g.fails[p]++
  }else if(a.k==='solve'){
   const w=clean6(a.w);if(!w)return;
+  if(o.arcade&&w===g.word&&!g.lastChance[p]&&arr.length<=2&&o.mode!=='run')g.risk=p;
   if(w===g.word)arr.push(...[...new Set(w)].filter(c=>abc.includes(c)&&!arr.includes(c)));else g.fails[p]++
  }else return;
+ if(dev&&g.infinite&&g.pl[p]===0)g.fails[p]=before;
+ if(o.arcade){
+  const miss=g.fails[p]>before;
+  g.reward[p]=false;
+  if(miss){
+   g.combo[p]=0;
+   const options=[...abc].filter(c=>!arr.includes(c)&&!g.word.includes(c)&&!g.excluded[p].includes(c));
+   if(options.length)g.excluded[p].push(rnd(options));
+   if(g.fails[p]>=o.lives&&!g.lastChance[p]){g.lastChance[p]=true;g.fails[p]=o.lives-1}
+  }else if(a.k==='letter'&&g.word.includes(arr.at(-1))){
+   if(++g.combo[p]%3===0){g.fails[p]=Math.max(0,g.fails[p]-1);g.reward[p]=before>0}
+  }else if(a.k==='solve'&&g.lastChance[p])g.lastChance[p]=false;
+ }
  g.used=arr;g.errors=g.fails[p];
  if(g.fails[p]>=o.lives)g.win=1-p;
  else if([...g.word].every(c=>!abc.includes(c)||arr.includes(c))){
@@ -74,9 +90,10 @@ function guess6(g,p,a){
 function hangView6(g,p){
  const race=g.o.mode==='race',i=race?Math.max(0,p):1-g.setter,used=race&&p<0?[]:g.tries[i];
  const abc=abc6(g.o.lang),opened=[...g.word].map(c=>!abc.includes(c)||used.includes(c));
- return {setter:g.setter,has:!!g.word,used,errors:g.fails[i],fails:g.fails,solved:g.solved,hint:g.hint,correct:used.filter(c=>g.word.includes(c)),opened,mask:[...g.word].map((c,j)=>opened[j]||(!race&&g.o.mode!=='run'&&p===g.setter)||g.win!==null?c:'_').join('')}
+ return {excluded:g.o.arcade&&p>=0?g.excluded?.[i]||[]:[],risk:g.risk,category:Object.keys(lex6[g.o.lang]).find(k=>k!=="География · эксперт"&&lex6[g.o.lang][k].includes(g.word)),combo:g.combo?.[i],reward:g.reward?.[i],lastChance:g.o.arcade&&g.lastChance?.[i],setter:g.setter,has:!!g.word,used,errors:g.fails[i],fails:g.fails,solved:g.solved,hint:g.hint,correct:used.filter(c=>g.word.includes(c)),opened,mask:[...g.word].map((c,j)=>opened[j]||(!race&&g.o.mode!=='run'&&p===g.setter)||g.win!==null?c:'_').join('')}
 }
 function think6(v){
+ if(v.lastChance)return {k:'solve',w:rnd(bank6(v.o).filter(w=>w.length===v.mask.length))||'—'};
  const {o,used,mask}=v,a=[...abc6(o.lang)].filter(c=>!used.includes(c));
  const pool=bank6(o).filter(w=>w.length===mask.length&&[...w].every((c,i)=>mask[i]==='_'?!used.includes(c):c===mask[i]));
  if(pool.length===1&&o.level>=2&&mask.split('_').length<=3)return {k:'solve',w:pool[0]};
@@ -138,18 +155,25 @@ function battle6(g,p,a){
  if(cells.length&&cells.every(c=>shots.includes(c)))return;
  if(power)g.energy[p]-=price6({o:g.o,bonus:g.free[p]},power);
  if(power==='nuke')g.nuked[p]=true;
- if(intel)g.intel[p]=intel;
+ if(intel){
+  g.intel[p]=intel;g.scan??=[null,null];
+  g.scan[p]={power,i,turn:g.turns+1,count:area6(n,i).filter(intact).length,target:power==='plane'?targets.find(intact):null}
+  if(power==='plane')delete g.scan[p].count
+ }
  const fired=cells.filter(c=>!shots.includes(c)),blocked=fired.filter(c=>g.shield[q].includes(c));
  for(const c of fired)if(!blocked.includes(c)){shots.push(c);g.stats[p]++;if(enemy.includes(c))hit=true}
  const dead=sunk6(g,q);
  for(const s of dead)for(const c of s)for(const j of area6(n,c))if(!shots.includes(j))shots.push(j);
  g.shot={p,i,power,cells:fired,blocked,hit,id:++g.turns,sank:dead.some(s=>s.some(c=>fired.includes(c)))};
+ g.log65=[{turn:g.turns,p,power,i:power==='guard'?-1:i,hits:fired.filter(c=>!blocked.includes(c)&&enemy.includes(c)).length,sank:g.shot.sank,blocked:blocked.length},...(g.log65||[])].slice(0,8);
+ if(dev&&g.infinite&&g.pl?.[p]===0){g.energy[p]=10;g.nuked[p]=false}
  if(dead.length===ships.length){g.win=p;return}
  if(mode==='salvo'?--g.allow<=0:power||!hit){
   g.turn=q;g.shield[q]=[];g.allow=ships.length-sunk6(g,q).length;
   g.energy[p]=Math.min(10,g.energy[p]+1);
   if(mode==='chaos')g.free[p]=rnd(Object.keys(powers6).filter(k=>k!=='nuke'))
  }
+ if(dev&&g.repeat&&g.pl?.[p]===0)g.turn=p;
  if(g.o.seconds)g.deadline=Date.now()+g.o.seconds*1000
 }
 const coord6=(n,i)=>'АБВГДЕЖЗИКЛМНОП'[i%n]+(1+Math.floor(i/n));
@@ -157,7 +181,7 @@ function seaView6(g,p){
  const i=Math.max(0,p),q=1-i,show=p>=0||g.win!==null,dead=[sunk6(g,i),sunk6(g,q)];
  const publicBoards=[i,q].map(k=>Array.from({length:g.o.n**2},(_,c)=>!g.shots[1-k].includes(c)?'':g.fleet[k].flat().includes(c)?'×':'•'));
  const ships=show?g.fleet[i]:dead[0];
- return {ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
+ return {scan:p>=0?g.scan?.[i]:null,log65:g.log65||[],unlimited:dev&&g.infinite&&g.pl?.[p]===0,ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null||dev&&g.reveal&&g.pl?.[p]===0?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
 }
 function hunt6(v){
  const {o,shots,hits,sunk}=v,n=o.n,free=Array.from({length:n*n},(_,i)=>i).filter(c=>!shots.includes(c)),wounds=hits.filter(c=>!sunk.includes(c));

@@ -28,17 +28,27 @@ function restore() {
 }
 function sync() {
   if(!owner)return;
+  if(dev&&(!G||G.win!=null)){lab65.auto=false;if(!G)lab65.undo=[]}
   clock55();clock6();settle5();
   if(G&&!G.id)G.id=uid()+uid();
+  if(G?.type==='hang'&&G.win!==null&&!G.awarded&&G.win!=='draw'){
+   const s=G.pl[G.win];
+   G.streak=1+(evening.streak65?.seat===s?evening.streak65.total:0);
+   evening.streak65={seat:s,total:G.streak};
+   if(G.o.arcade&&G.risk===G.win&&!evening.event)scores[s]=(scores[s]||0)+1
+  }
   if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? s === G.spy : s !== G.spy).forEach(award); }
   view = viewFor(0); if (dev) scheduleBot();
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
 }
-function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G) botTimer=setTimeout(botStep,(isBoard55(G.type)||modes6[G.type])?Number(pref('botMs55'))||800:1100); }
-function botStep(){ if(!G || G.win!==null)return; const g=G; let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
-if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>bots.has(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>bots.has(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!bots.has(seat))return;if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='precision')a={k:'stop',ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
-if(DUEL.includes(g.type)){ let p=g.turn;if(g.type==="hang"&&g.word&&g.o.mode==="race")p=g.pl.findIndex(s=>bots.has(s)); if(g.type==='sea'){p=g.pl.findIndex((s,i)=>bots.has(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!bots.has(seat))return;
+function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G) botTimer=setTimeout(botStep,Math.max(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?1450/(lab65.speed||1):0)); }
+function botStep(){ if(!G || G.win!==null)return; const g=G;
+ const plays=s=>bots.has(s)||(lab65.auto&&s===0);
+ if(g.preview65||g.paused65)return;
+ if(local65()&&(!g.pl||lab65.auto||bots.has(g.pl[g.turn])||g.type==='sea'&&!g.ready[1]))save65(); let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
+if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>plays(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>plays(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!plays(seat))return;if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='memory'&&lab65.auto&&lab65.fast&&g.open.length===1)a={k:'flip',i:g.cards.findIndex((c,i)=>c===g.cards[g.open[0]]&&i!==g.open[0]&&!g.matched.includes(i))};if(g.type==='precision')a={k:'stop',ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:lab65.auto&&lab65.fast?g.characters[p]:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
+if(DUEL.includes(g.type)){ let p=g.turn;if(g.type==="hang"&&g.word&&g.o.mode==="race")p=lab65.auto?(g.tries[0].length<=g.tries[1].length?0:1):g.pl.findIndex(s=>plays(s)); if(g.type==='sea'){p=g.pl.findIndex((s,i)=>plays(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!plays(seat))return;
 if(isBoard55(g.type))return botTurn55(g,seat);
 if(g.type==="sea"&&g.ready.every(Boolean))a=hunt6(viewFor(seat));
 if(g.type==="hang")a=!g.word?{k:"random6"}:think6(viewFor(seat));
@@ -47,7 +57,11 @@ else if(g.type==='croc'){seat=seats().find(s=>bots.has(s)&&s!==g.lead);if(seat!=
 else if(g.type==='alias'&&bots.has(g.lead)){seat=g.lead;if(g.until>Date.now())a={k:'got',s:seats().find(s=>s!==seat)};else return;}
 if(a&&seat!==undefined){act(seat,a);sync();}}
 function send(a) {
+  if(local65()&&G&&a.k!=='lines'){
+   save65();trace65([a.k,a.power,a.i,a.l].filter(x=>x!=null).join(' '))
+  }
   if (owner) {
+    if(dev&&G?.paused65)return notifyUser('Сначала продолжи таймер');
     act(0, a);
     if (a.k === 'lines') { emit('draw', {ls: a.ls, from: cid}); save(); } else sync();
   } else emit('act', {cid, a});

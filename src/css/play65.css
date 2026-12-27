@@ -1,0 +1,76 @@
+/* 6.5 · reusable test drawer */
+#app .lab65{position:fixed;left:12px;bottom:12px;z-index:100;display:flex;align-items:flex-start;flex-direction:column-reverse;gap:8px;font-size:13px;text-align:left;line-height:1.4}
+#app .lab65 button,#app .lab65 select,#app .lab65 input{font-size:13px;padding:8px 10px;min-height:34px;border-radius:11px;margin:0;white-space:normal}
+#app .lab65 .labToggle{color:white;background:#4139af;border:1px solid #b6afff75;box-shadow:0 5px 18px #16104433;padding:8px 14px}
+.labBody{width:min(318px,94vw);border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 12px 54px #0707284a;padding:16px;max-height:calc(100dvh - 85px);overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(28px)}
+.labBody>b{font-size:18px}.labBody>small{display:block;margin:4px 0 12px}
+.labRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.labRow strong,.labRow label,.labRow input,.labRow pre{width:100%;min-width:0}
+.labRow strong{font-size:13px;padding:10px 0 2px;border-top:1px solid var(--line);margin-top:6px;overflow-wrap:anywhere}
+.labRow pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:12px/1.55 monospace}
+.labRow label{display:flex;align-items:center;justify-content:space-between}.labRow select{max-width:70%}
+html.duel55 #app>.top{position:relative;z-index:2;background:color-mix(in srgb,var(--card) 86%,transparent);border-radius:18px;padding:5px 14px}
+#app .play6.light55.navy6 .scene6{--sky:#a3dbff;--water:#6eb6d3;opacity:1;filter:none;background:radial-gradient(circle at 86% 21%,#fffde7 0 3vw,#fff5d6ab 3.2vw,transparent 13vw),linear-gradient(var(--sky),#f6faff 62%,var(--water) 62%,#caecf4)}
+#app .navy6.light55[data-theme="1"] .scene6{--sky:#d8e6f8;--water:#a4c6de}
+#app .navy6.light55[data-theme="2"] .scene6{--sky:#ffb893;--water:#cb989c}
+#app .navy6.light55[data-theme="3"] .scene6{--sky:#bac6d6;--water:#98adbf}
+#app .navy6.light55[data-theme="4"] .scene6{--sky:#acdedf;--water:#47b9ae}
+#app .navy6.light55[data-theme="5"] .scene6{background:#ecf3fa}
+.navy6.light55:not([data-theme="5"]) .scene6:after{content:"";position:absolute;inset:0;background:url(../../assets/art/coast65.svg) center/100% 100% no-repeat}
+.words6.light55:not([data-theme="2"]) .scene6{background:linear-gradient(90deg,transparent 9%,#f4858540 9% calc(9% + 2px),transparent 0),repeating-linear-gradient(#fcfaf2 0 31px,#ccdbe9 32px)}
+.light55 .sketch6{background-color:#f0e9d9;color:#364765}
+#app .navy6 .tools6 button:disabled{opacity:.64}
+#app .tools6{max-width:100%;gap:5px}
+.energy65{display:flex;align-items:center;gap:6px}.energy65 progress{width:60px;height:10px;accent-color:#15b898}
+#app .sea6 .scanned65{background:#22c9a342;box-shadow:inset 0 0 0 1.5px #1abb94}
+.pin65{z-index:6;display:grid;place-items:center;width:68%;height:68%;background:#006752;color:white;border-radius:50%;font-size:calc(39cqw / var(--n));font-weight:900}
+.read65{display:block;margin:9px 0 0 7px;padding:9px;border-radius:10px;text-align:center;background:#106b58;color:#fff;font-size:14px}
+.sweep65,.shieldFlash65{inset:0;background:linear-gradient(110deg,transparent 25%,#8effd7,transparent 75%);animation:scan65 1.15s both;z-index:5}
+@keyframes scan65{from{clip-path:inset(0 100% 0 0)}60%{clip-path:inset(0)}to{opacity:0}}
+#app .sea6 .shield65{background:#429ffa66;box-shadow:inset 0 0 9px #46e9ff;border-color:#75e3ff}
+.shieldFlash65{background:#8dcfff;border-radius:50%;animation-name:wave6}
+.log65{font-size:13px;line-height:1.7;padding:9px 16px;background:var(--glass);border-radius:14px}.log65 summary{cursor:pointer}
+#app .tile6 .wave6.nuke{animation:blast65 1.3s both}
+@keyframes blast65{0%,25%{scale:.6;background:#ff4343}45%{scale:1.45;background:#ffecab}100%{scale:2;opacity:0}}
+#app .wave6.triple{border:3px dashed #ff9f40}
+#app .wave6.fish{background:linear-gradient(90deg,transparent,#84d7ff);height:25%;top:37%}
+.smoke65:after{content:"";position:absolute;left:35%;width:28%;height:28%;background:#9998;filter:blur(3px);border-radius:50%;animation:steam65 1.9s 3 both;pointer-events:none;z-index:3}
+@keyframes steam65{to{translate:30% -280%;opacity:0}}
+#app .actor65{position:relative;overflow:visible}
+#app .player55 .actor65:is(.won6,.lost6){width:44px;height:44px}
+.badge65{position:absolute;top:-12px;right:-10px;font-size:22px;z-index:3;font-style:normal;filter:drop-shadow(0 2px 3px #19113766)}
+#app .actor65.lost6 .illustrated{animation:slump65 1.5s both}
+#app .actor65.won6 .illustrated,.cheer65,.words6 .good6{animation:hop65 .65s both}
+#app .actor65.won6{box-shadow:0 0 19px #ffbf36aa;border-radius:50%;animation:hop65 .7s 2}
+@keyframes slump65{20%,45%{transform:rotate(10deg)}32%,55%{transform:rotate(-12deg)}100%{transform:translateY(13%) rotate(-19deg);filter:grayscale(.88)}}
+@keyframes hop65{45%{transform:translateY(-16%) scale(1.12) rotate(6deg)}}
+body .reaction45:is(.floating65,.center65){transform:translateX(-50%);right:auto;bottom:auto;animation:pop65 2.5s both;max-width:110px;text-align:center}
+body .reaction45.center65{left:50%;top:18%}body .reaction45.floating65 b{font-size:42px}
+@keyframes pop65{from{scale:.5;opacity:0}12%,82%{opacity:1;scale:1}to{opacity:0;translate:0 -14px}}
+.ouch65,.shake65{animation:shake65 .43s}
+@keyframes shake65{20%,60%{translate:-5px}40%,80%{translate:5px}}
+.words6.danger65 .life6{animation:pulse65 1.4s infinite}
+@keyframes pulse65{50%{opacity:.5;filter:drop-shadow(0 0 5px #ff7575)}}
+.words6 .part>*:last-child{stroke-dasharray:160;animation:draw65 .58s both}
+@keyframes draw65{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
+.words6 .good6{transform-origin:center}
+@media(min-width:1500px){#app:has(.labBody) .stage55{max-width:calc(100vw - 714px)}#app:has(.labBody) .maps6{max-width:100%}}
+@media(max-width:640px){#app .lab65{bottom:6px;left:6px}#app .lab65 .labToggle{font-size:11px;min-height:27px;padding:4px 9px}#app:has(.lab65){padding-bottom:45px}.read65{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.actor65,.badge65,.reaction45,.smoke65:after{animation:none!important}}
+#app .still55 *,.still55 .smoke65:after{animation:none!important}.still55 :is(.sweep65,.shieldFlash65){display:none}
+.radarArm65{pointer-events:none;inset:-103%;border-radius:50%;background:conic-gradient(transparent 65%,#16d68885 99%,#ccffe8);animation:arm65 1.3s both;z-index:5}
+@keyframes arm65{from{rotate:-90deg;opacity:.85}80%{opacity:1}to{rotate:270deg;opacity:0}}
+.still55 .radarArm65{display:none}
+#app .lab65 .labBody{background:color-mix(in srgb,var(--card) 96%,var(--bg))}
+#app .lab65 button.primary{font-weight:800}
+#app .actor65 .badge65{line-height:1}
+#app .scoreName4 .face{width:32px;height:32px;flex:none}
+#app .words6 .good6{animation:tileFlip65 .42s both}
+@keyframes tileFlip65{from{transform:perspective(300px) rotateX(80deg)}to{transform:none}}
+#app .words6 .rescue6{animation:hop65 .6s 2}
+#app .words6 .part>path:last-child{stroke-linejoin:round}
+#app .play6 .read65{overflow-wrap:anywhere}
+#app .words6 .keyrow6 button.out65{opacity:.24;text-decoration:line-through}
+#app .navy6 .tools6 button.primary{outline:2px solid var(--a)}
+@media(max-width:700px){.lab65 .labBody{max-height:64dvh}#app .stage55 .tools6{max-width:calc(100vw - 35px)}}
+@media(prefers-reduced-motion:reduce){.radarArm65,.sweep65,.shieldFlash65{display:none}}

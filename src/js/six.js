@@ -3,6 +3,10 @@ const ui6={id:null,power:'',targets:[],letter:null,drag:null};
 function face6(v,p,replay=false){
  const s=v.pl[p],face=framed(v.avatars[s],v.profiles[s]?.rim);
  if(!replay&&v.win!=null)face.classList.add(v.win==='draw'?'draw6':p===v.win?'won6':'lost6');
+ face.dataset.seat=s;face.classList.add('actor65');
+ if(!replay&&v.win!=null)face.append(el('i',{className:'badge65'},v.win==='draw'?'🤝':p===v.win?'👑':'😵'));
+ else if(v.type==='sea'&&v.shot?.hit)face.classList.add(v.shot.p===p?'cheer65':'ouch65');
+ else if(v.type==='hang'&&v.fails?.[p]===v.o.lives-1)face.classList.add('ouch65');
  return face
 }
 function confirm6(title,copy,yes,fn){
@@ -26,6 +30,7 @@ function guide6(v){
   n.append(el('p',{},'Корабли не касаются даже углами. Клик ставит или убирает корабль, перетаскивание перемещает. Поворот — R или правая кнопка.'),el('p',{},'Стреляй по полю соперника. × — попадание, точка — вода. '+(o.mode==='salvo'?'После залпа ход переходит сопернику.':'Попал обычным выстрелом — стреляй ещё.')));
   if(o.powers)for(const [label,cost,hint] of Object.values(powers6))n.append(el('small',{},label+' · '+cost+' ⚡ — '+hint))
  }else n.append(el('p',{},'Выбирай буквы на экране или клавиатуре. Можно ввести ответ целиком. Любая ошибка стоит одной жизни.'),el('small',{},(o.lang?'Апострофы открыты сразу.':'Е и Ё считаются одной буквой.')+(o.hints?' Один раз за слово можно открыть букву.':'')));
+ if(o.arcade)n.append(el('small',{},'Три правильные буквы подряд возвращают одну потерянную жизнь. При ошибке исключается неверная буква. После последней ошибки останется одна попытка назвать ответ целиком. Реши за первые три действия и получи дополнительное очко комнаты вне соревнований и выживания.'));
  if(o.seconds)n.append(el('small',{},'Время вышло — соперник побеждает.'))
 }
 function settings6(v){
@@ -38,7 +43,7 @@ function settings6(v){
   const nums=xs=>xs.map(x=>[x,String(x)]),yn=[[true,'Да'],[false,'Нет']];
   field('Режим','mode',Object.entries(modes6[v.type]));box.append(el('small',{},summary6(v.type,o)));
   if(!sea){
-   field('Словарь','lang',[[0,'Русский'],[1,'Українська']]);
+   field('Комбо и последний шанс','arcade',yn);field('Словарь','lang',[[0,'Русский'],[1,'Українська']]);
    if(o.mode!=='phrase'){
     field('Категория','cat',[['','Любая'],...Object.keys(shelves6).map(c=>[c,c])]);
     field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])
@@ -46,7 +51,7 @@ function settings6(v){
    if(!['race','run'].includes(o.mode))field('Проверять слова','strict',yn);
    if(o.mode!=='hard')field('Подсказки','hints',yn);
    if(o.mode==='custom')field('Жизни','lives',nums([3,5,7,10]));
-   box.append(el('small',{},bank6(o).length?'В подборке — '+bank6(o).length:'Нет подходящих слов. Измени длину или категорию.'))
+   box.append(el('small',{},bank6(o).length?count65(o):'Нет подходящих слов. Измени длину или категорию.'))
   }else if(o.mode==='custom'){
    field('Сторона поля','n',nums([7,8,10,12,15]));field('Флот','fleet',[[0,'Полный'],[1,'Лёгкий'],[2,'По одному']]);field('Способности','powers',yn)
   }
@@ -87,6 +92,10 @@ function rescue6(){
  const svg=svg55('0 0 180 200','<g stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round"><path d="M22 182H158M90 75V128L63 172M90 128L117 172M90 99L42 54M90 99L138 54"/><circle cx="90" cy="50" r="24"/><path d="M82 45v1M98 45v1M82 55Q90 65 98 55"/></g><path stroke="#ffbe55" stroke-width="5" d="M30 25l9 10m-22 6 13 4m119-20-9 10m23 6-13 4"/>');
  svg.setAttribute('class','hang-art rescue6');return svg
 }
+function count65(o){
+ const n=bank6(o).length,k=n%100>=11&&n%100<=14?2:n%10===1?0:n%10>=2&&n%10<=4?1:2;
+ return n+' '+(o.mode==='phrase'?['фраза','фразы','фраз']:['слово','слова','слов'])[k]+' в подборке'
+}
 function words6(v,shell){
  const {o,p,mask,used,errors}=v,race=o.mode==='race',auto=race||o.mode==='run',setter=p===v.setter&&!auto,done=v.win!==null;
  const title=o.mode==='phrase'?'фразу':'слово';
@@ -110,7 +119,7 @@ function words6(v,shell){
   }else box.append(el('p',{},dev&&!autoBot?'Нажми «Ход бота» или включи автоход.':'Скоро откроется поле с буквами…'));
   if(dev&&p===v.setter&&!auto&&bots.has(v.pl[1-p]))box.append(btn('Угадывать самому',()=>send55(v,'swap6')));
   if(p===0)box.append(btn('Режим и словарь',()=>settings6(v)));
-  shell.append(node('desk6',node('sketch6',sample,el('small',{},o.lang?'Українська':'Русский'),el('strong',{},bank6(o).length+' в подборке')),box));return
+  shell.append(node('desk6',node('sketch6',sample,el('small',{},o.lang?'Українська':'Русский'),el('strong',{},count65(o))),box));return
  }
  const opened=v.opened.filter((ok,i)=>ok&&abc6(o.lang).includes(mask[i])).length;
  const letters=node('letters6');for(const word of mask.split(' ')){
@@ -123,20 +132,28 @@ function words6(v,shell){
  const panel=node('sheet6',tag,el('h2',{},done?(v.solved>=(o.mode==='run'?5:1)?'Ответ найден':'Загаданное '+title):setter||!race&&p===v.setter?'Соперник угадывает':p<0?'Идёт партия':'Открой '+title),letters,
  node('life6',...Array.from({length:o.lives},(_,i)=>el('i',{className:i<errors?'spent6':''}))),
  el('small',{},'Открыто букв · '+opened+'   /   Ошибки · '+errors+' из '+o.lives));
+ if(v.o.arcade&&done&&v.risk===v.win&&v.win!==null&&!v.evening.event)panel.append(el('strong',{},'Слово с ходу · +1 очко'));
+ if(v.streak>1&&done)panel.append(el('b',{},'Серия побед · '+v.streak));
+ if(v.category&&!o.cat)panel.append(el('small',{},'Тема · '+v.category));
+ if(!done&&o.arcade)panel.append(el('b',{className:'tag6'},v.lastChance?'Последний шанс · назови ответ целиком':v.reward?'Серия ×'+v.combo+' · жизнь восстановлена':'Серия ×'+v.combo+' · каждые 3 верные буквы возвращают жизнь'));
+ if(!done&&errors>=o.lives-1)shell.classList.add('danger65');
+ if(!done&&errors>(ui6.prevErrors||0))letters.classList.add('shake65');
+ ui6.prevErrors=errors;
+ 
  if(v.hint)panel.append(el('p',{},'Подсказка — '+v.hint));
  shell.append(node('desk6',node('sketch6',done&&v.solved>=(o.mode==='run'?5:1)?rescue6():hangArt(Math.round(7*errors/o.lives)),el('b',{},(o.lives-errors)+' ♥')),panel));
  if(done){shell.append(el('small',{className:'report6'},'Верные буквы · '+(v.correct.join(' ')||'—')+'   /   Промахи · '+(used.filter(c=>!v.correct.includes(c)&&c!=='*').join(' ')||'—')));return}
  if(setter&&o.hints){const hint=input('hint','Подсказка',100);shell.append(node('field6',hint,btn('Подсказать',()=>send55(v,'hint',{h:hint.value}))))}
  if(playing){
-  const field=input('answer','Ответ целиком',60),solve=()=>{const w=field.value.trim();if(w){ui6.answer='';send55(v,'solve',{w})}};
+  const field=input('answer',v.lastChance?'Последняя попытка':'Ответ целиком',60),solve=()=>{const w=field.value.trim();if(w){ui6.answer='';send55(v,'solve',{w})}};
   field.onkeydown=e=>{if(e.key==='Enter')solve()};
   field.dataset.answer='true';
-  shell.append(node('field6',field,btn('Угадать',solve,'primary'),o.hints&&!used.includes('*')?btn('+ Буква',()=>send55(v,'clue6')):null));
-  ui6.letter=l=>{if(abc6(o.lang).includes(l)&&!used.includes(l))send55(v,'letter',{l})}
+  shell.append(node('field6',field,btn('Угадать',solve,'primary'),!v.lastChance&&o.hints&&!used.includes('*')?btn('+ Буква',()=>send55(v,'clue6')):null));
+  if(!v.lastChance)ui6.letter=l=>{if(abc6(o.lang).includes(l)&&!used.includes(l)&&!v.excluded.includes(l))send55(v,'letter',{l})}
  }
  const keys=node('keys6');
- for(const row of (o.lang?['ЙЦУКЕНГШЩЗХЇҐ','ФІВАПРОЛДЖЄ','ЯЧСМИТЬБЮ']:['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ']))keys.append(node('keyrow6',...[...row].map(c=>btn(c,()=>ui6.letter?.(c),used.includes(c)?v.correct.includes(c)?'yes6':'no6':'',!playing||used.includes(c)))));
- shell.append(keys)
+ for(const row of (o.lang?['ЙЦУКЕНГШЩЗХЇҐ','ФІВАПРОЛДЖЄ','ЯЧСМИТЬБЮ']:['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ']))keys.append(node('keyrow6',...[...row].map(c=>btn(c,()=>ui6.letter?.(c),used.includes(c)?v.correct.includes(c)?'yes6':'no6':v.excluded.includes(c)?'out65':'',!playing||used.includes(c)||v.excluded.includes(c)))));
+ if(!v.lastChance)shell.append(keys)
 }
 addEventListener('keydown',e=>{
  if(!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
@@ -160,15 +177,17 @@ function navy6(v,shell){
   const last=shot?(shot.power?powers6[shot.power][0]:coord6(n,shot.i))+' · '+(shot.sank?'Потоплен':shot.hit?'Попадание':shot.blocked.length?'Щит':shot.cells.length?'Мимо':'Активировано'):'';
   shell.append(node('wake6',el('b',{},done?'Итоги боя':(turn?'Твой ход':'Ходит '+v.players[v.pl[v.turn]])+(o.mode==='salvo'?' · '+v.allow:'')),el('small',{},last)));
   if(o.powers&&p>=0&&!done){
-   const tools=node('tools6',el('strong',{},v.energy+' ⚡'));
+   const tools=node('tools6',node('energy65',el('strong',{},v.unlimited?'∞ ⚡':v.energy+' ⚡'),el('progress',{max:10,value:v.energy})));
+   const icons={radar:'◎',plane:'✈',bomb:'✥',triple:'⁝',fish:'➤',guard:'⬡',nuke:'☢'};
    for(const [k,[label,,tip]] of Object.entries(powers6)){
-    const cost=price6(v,k),b=btn(label+' · '+cost,()=>{ui6.power=power===k?'':k;ui6.targets=[];render()},power===k?'primary':'',!turn||cost>v.energy||k==='nuke'&&v.nuked);
-    b.title=tip;tools.append(b)
+    const cost=price6(v,k),b=btn(icons[k]+' '+label+' · '+cost,()=>{ui6.power=power===k?'':k;ui6.targets=[];render()},power===k?'primary':'',!turn||cost>v.energy||k==='nuke'&&v.nuked);
+    b.title=tip+(cost>v.energy?' · нужно ещё '+(cost-v.energy)+' ⚡':'');tools.append(b)
    }
-   shell.append(tools,el('small',{},power?powers6[power][2]+(power==='triple'?' · '+ui6.targets.length+' выбрано':''):v.intel||'Выбери способность или стреляй по одной клетке'))
+   shell.append(tools,el('small',{},power?powers6[power][2]+(power==='triple'?' · '+ui6.targets.length+' выбрано':''):'Выбери способность или стреляй по одной клетке'))
   }
  }
  function map(k){
+  const scan=k&&v.scan,zone=scan?.power==='radar'?area6(n,scan.i):[];
   const sea=node('sea6'),tiles=[],fleet=k?v.enemy:ships,board=v.publicBoards[k],can=turn&&(k?power!=='guard':power==='guard');
   sea.style.setProperty('--n',n);
   const mark=c=>sea.append(el('small',{},c));mark('');
@@ -204,14 +223,36 @@ function navy6(v,shell){
     if(ship){b.draggable=true;b.ondragstart=e=>{ui6.drag={from:i,len:ship.length};e.dataTransfer.setData('text',String(i))};b.ondragend=()=>{clear();ui6.drag=null}}
     b.ondragover=e=>{e.preventDefault();preview()};b.ondrop=e=>{e.preventDefault();if(ui6.drag)place();ui6.drag=null}
    }
+   if(zone.includes(i)||scan?.target===i){
+    b.classList.add('scanned65');
+    if(scan.target===i||scan.i===i&&zone.length)b.append(el('span',{className:'pin65'},scan.target===i?'◎':String(scan.count)));
+    if(fresh&&scan.turn===shot.id&&zone.length)b.append(node('sweep65'))
+   }
+   if(k&&ui6.targets.includes(i))b.append(el('span',{className:'pin65'},String(1+ui6.targets.indexOf(i))));
+   if(!k&&v.shield.includes(i))b.classList.add('shield65');
+   if(state==='×'&&!(k?v.sunk.includes(i):ship?.every(c=>board[c]==='×')))b.classList.add('smoke65');
    if(fresh&&k===Number((shot.p===Math.max(p,0))!==(shot.power==='guard'))){
-    if(shot.cells.includes(i)||shot.i===i)b.append(node('wave6 '+(shot.sank?'sink6':shot.power||'')));
+    if(shot.power==='radar'&&shot.i===i)b.append(node('radarArm65'));
+    if(shot.cells.includes(i)||shot.i===i){
+     const wave=node('wave6 '+(shot.power||'')+(shot.sank?' sink6':''));
+     if(shot.power==='fish'||shot.power==='bomb')wave.style.animationDelay=(Math.max(0,shot.cells.indexOf(i))*(shot.power==='fish'?45:95))+'ms';
+     b.append(wave)
+    }
+    if(shot.blocked.includes(i))b.append(node('shieldFlash65'));
     if(i===shot.i&&shot.power==='plane')b.append(el('i',{className:'jet6'},'✈'))
    }
    tiles.push(b);sea.append(b)
   }
   const label=p<0?v.players[v.pl[k]]:k?'Поле соперника':'Твой флот';
   const box=node('chart6',node('wake6',el('b',{},label),el('small',{},setup?ships.length+' / '+o.ships.length:'На плаву · '+(o.ships.length-v.lost[k].length))),sea);
+  if(scan&&!done){
+   const status=scan.power==='radar'?'Радар · '+coord6(n,scan.i)+' · '+(scan.count?'целых палуб: '+scan.count:'чисто'):v.intel;
+   box.append(el('strong',{className:'read65',role:'status'},status+' · ход '+scan.turn))
+  }
+  if(!setup&&!done){
+   const left=o.ships.slice();for(const l of v.lost[k])left.splice(left.indexOf(l),1);
+   box.append(el('small',{},'Палубы · '+[...new Set(left)].map(l=>l+'×'+left.filter(x=>x===l).length).join('   ')))
+  }
   if(done){
    const shots=v.stats[k?Math.max(0,p):1-Math.max(0,p)],hits=board.filter(x=>x==='×').length;
    box.append(el('small',{},'По этому полю · '+shots+' выстр. · '+hits+' попад. · '+Math.round(hits*100/(shots||1))+'%'))
@@ -227,5 +268,6 @@ function navy6(v,shell){
   }else panel.append(el('p',{},dev&&!autoBot?'Нажми «Ход бота».':'Бой начнётся, когда оба флота будут готовы.'));
   grid.append(panel)
  }else grid.append(map(1));
- shell.append(grid)
+ shell.append(grid);
+ if(v.log65?.length)shell.append(el('details',{className:'log65'},el('summary',{},'Последние действия'),...v.log65.map(a=>el('div',{},a.turn+' · '+v.players[v.pl[a.p]]+' · '+(a.power?powers6[a.power][0]:'Выстрел')+' '+(a.i<0?'':coord6(n,a.i))+(a.sank?' · потоплен':a.hits?' · попаданий '+a.hits:a.blocked?' · заблокировано':'')))))
 }

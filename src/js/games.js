@@ -123,7 +123,7 @@ function countVotes() {
 function viewFor(seat) {
   const base = {evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
   if (!G) return base;
-  const v = {...base, win: G.win, simulated:G.simulated};
+  const v = {...base, win: G.win, simulated:G.simulated,streak:G.streak};
   if (G.type === 'alias') Object.assign(v, {lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
   if (G.type === 'croc') Object.assign(v, {lead: G.lead, lines: [...G.lines], last: G.last, word: seat === G.lead ? G.word : ''});
   if (G.type === 'spy') {
@@ -135,7 +135,7 @@ function viewFor(seat) {
   const p = G.pl.indexOf(seat);
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
   if(G.type==='rps')Object.assign(v,{goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
-  if(G.type==='memory')Object.assign(v,{cards:G.cards.map((c,i)=>G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
+  if(G.type==='memory')Object.assign(v,{cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
   if(G.type==='identity')Object.assign(v,{other:p>=0?G.characters[1-p]:'',own:G.win!==null&&p>=0?G.characters[p]:'',guesses:G.guesses,questions:G.questions});
   if(isBoard55(G.type)){

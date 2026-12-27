@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+<defs><pattern id="water" width="205" height="42" patternUnits="userSpaceOnUse"><path d="M5 4h38m30 25h62m15-15h23" stroke="white" opacity=".3" stroke-width="2" stroke-linecap="round"/></pattern></defs>
+<path fill="#5388a8" opacity=".32" d="M0 558V355l85 48 68 69 44-20 155 86 121 20zm1600 0V416l-115 64-44-20-89 78-164 20z"/>
+<path fill="#347086" opacity=".55" d="M0 572V460l120 65 182 47zm1600 0V501l-180 71z"/>
+<path d="M0 562h1600v338H0z" fill="url(#water)"/>
+<g transform="translate(123 411)"><path d="M-22 136l10-125h24l10 125z" fill="#fff9ec"/><path fill="#c96252" d="M-19 97l2-23h34l2 23zm4-49l2-24h26l2 24zM-19 0L0-15 19 0z"/><path d="M-16 1h32v15h-32z" fill="#365978"/><path d="M-9 3h18v10H-9z" fill="#ffdb82"/><path d="M-123 168v-51l95 12 46-6 62 26 43 19z" fill="#356278"/></g>
+<g transform="translate(1430 626)" fill="#2c5773"><path d="M-94 0H84L66 16H-71zM-43 0v-11h23v-20H7v20h32V0zM-10-30v-33h3v33zM-26-47h35v2h-35z"/><path d="M-115 23H73" stroke="white" stroke-width="3"/></g>
+<path d="M1290 287q12-4 21 5 6-12 20-12m32 30q10-4 17 3 5-8 14-9" stroke="#355c7b" fill="none" stroke-width="3"/></svg>
