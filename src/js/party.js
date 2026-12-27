@@ -152,5 +152,5 @@ function gameHeader5(v){
  v.type==='sea'&&shot?(shot.p===v.p?'Твой выстрел':'Входящий')+' · '+'АБВГДЕЖЗИК'[shot.i%10]+(1+Math.floor(shot.i/10)):
  v.type==='identity'?'Попыток · '+v.guesses.join(' / '):v.type==='spy'&&v.phase==='vote'?'Голосов · '+v.voted+'/'+v.in.length:
  v.type==='hang'&&v.has?'Жизней · '+(7-v.errors):null;
- return node('header5',isWatching(v)&&!owner||v.evening?.event&&!owner?null:btn('← Игры',()=>send({k:'menu'})),art(v.type),node('',el('h2',{},NAMES[v.type]),el('small',{},tip[v.type])),stat?node('metric5',stat):null)
+ return node('header5',isWatching(v)&&!owner||v.evening?.event&&!owner?null:btn('← Игры',()=>leave6(v,true)),art(v.type),node('',el('h2',{},NAMES[v.type]),el('small',{},tip[v.type])),stat?node('metric5',stat):null)
 }

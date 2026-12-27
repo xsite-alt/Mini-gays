@@ -71,7 +71,7 @@ function word65(w){
  const g=G;g.setter=1;g.fails=[0,0];g.errors=0;g.solved=0;g.combo=[0,0];g.lastChance=[false,false];set6(g,w||draw6(g),'')
 }
 function report65(){
- return ['MiniGays 7.0 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
+ return ['MiniGays 8.0 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
  innerWidth+'×'+innerHeight+' · '+(isDark()?'тёмная':'светлая')+' · эффекты '+(reduced()||pref('eco6')==='1'?'снижены':'вкл'),
  'Бот '+(autoBot?'авто':'вручную')+' · '+(pref('botMs55')||800)+' мс',
  JSON.stringify({turn:G?.turn,win:G?.win,errors:G?.fails,energy:G?.energy,shot:G?.shot,phase:G?.phase,topics:G?.cfg?.cats||topics,deck:G?.deck,lines:G?.lines?.length,blind:G?.blind,round:G?.round,mode:evening.event?.kind}),
@@ -106,7 +106,7 @@ function labPanel65(){
  });
  if(!L.open)return box;
  const panel=node('labBody'),row=node('labRow');
- box.append(panel);panel.append(el('b',{},'Лаборатория · 7.0'),el('small',{},'Локально · без записи в профиль'),
+ box.append(panel);panel.append(el('b',{},'Лаборатория · 8.0'),el('small',{},'Локально · без записи в профиль'),
  node('labRow',...['Матч','Игры','Отчёт'].map(x=>btn(x,()=>{L.page=x;L.scroll=0;render()},x===L.page?'primary':''))),row);
  panel.onscroll=()=>L.scroll=panel.scrollTop;
  requestAnimationFrame(()=>panel.scrollTop=L.scroll);
@@ -120,6 +120,8 @@ function labPanel65(){
   row.append(el('label',{},title,sel))
  }
  if(L.page==='Игры'){
+  label('Новая партия · '+seats().length+' из 8');
+  if(!g&&!e)add('+ Бот',addBot65);
   label('Начать заново с ботами');
   for(const k in NAMES)add(NAMES[k],()=>launch65(k),k===t);
   label('Вечер игр');
@@ -134,7 +136,7 @@ function labPanel65(){
  if(L.page==='Отчёт'){
   add('Проверить игры',checks65,true);
   row.append(btn('Копировать отчёт',()=>copyValue(report65(),'Отчёт скопирован')));
-  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-7.0.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
+  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-8.0.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
   add('Очистить',()=>{L.log=[];L.checks=[]});
   row.append(el('pre',{},report65()));return box
  }
@@ -174,7 +176,7 @@ function labPanel65(){
     flip('reveal','Видеть флот');flip('repeat','Мой ход всегда');
     change('Одна палуба',()=>{fleet65();g.shots[p]=g.fleet[1-p].flat().slice(1);g.stats[p]=g.shots[p].length;g.turn=p;g.reveal=true});
     for(const hit of [true,false])change(hit?'Бот попал':'Бот мимо',()=>{fleet65();const i=Array.from({length:g.o.n**2},(_,i)=>i).find(i=>!g.shots[1-p].includes(i)&&g.fleet[p].flat().includes(i)===hit);if(i!=null){g.turn=1-p;battle6(g,1-p,{k:'move',i})}});
-    if(g.shot)add('Повтор эффекта',()=>{ui6.last=null;playback7.frame=null});
+    if(g.shot)add('Повтор эффекта',()=>{ui6.last=null;playback7.frame=null;if(playback7.old?.roundId===g.id){playback7.key=null;playback7.current=playback7.old}});
     label('Способность · выбрать и прицелиться');
     for(const k in powers6)add(powers6[k][0],()=>{fleet65();g.turn=p;g.o.powers=true;g.energy[p]=10;g.nuked[p]=false;ui6.id=g.id;ui6.power=k;ui6.targets=[]},ui6.power===k)
    }else if(t==='hang'){
@@ -202,9 +204,16 @@ function labPanel65(){
    }else if(t==='rps'){
     change('Матчбол',()=>g.points=[(g.goal||3)-1,(g.goal||3)-1]);for(let i=0;i<3;i++)change(['Камень','Бумага','Ножницы'][i]+' бота',()=>{g.choices[1-p]=i})
    }else if(t==='spy'){
+    if(g.phase==='setup'&&Object.keys(players).length<8)add('+ Бот в партию',()=>{addBot65();g.in=seats()});
     label(g.phase==='setup'?'Подготовка':'Шпион · '+players[g.spy]+' / '+g.place);change('Раздать роли',()=>deal7(g));change('Сразу к голосованию',()=>{if(!g.place)deal7(g);g.phase='vote'});
     change('Я шпион',()=>{if(!g.place)deal7(g);g.second=null;g.spy=0;g.votes={}});change('Я мирный',()=>{if(!g.place)deal7(g);g.second=null;g.spy=g.in.find(i=>i);g.votes={}});change('Переголосовать',()=>{g.votes={};g.revotes=(g.revotes||0)+1})
    }else if(['alias','croc'].includes(t)){
+    label('Роль для проверки');
+    for(const title of ['Я ведущий','Я угадываю'])change(title,()=>{
+     g.prep=false;g.lead=title==='Я ведущий'?0:nextSeat(0);
+     if(t==='alias'){g.until=0;g.summary=[];g.word='';if(g.lead!==0)party(g.lead,{k:'go',seconds:60})}
+     else{freshWord(g);g.last=''}
+    });
     label('Ответ · '+(g.word||'—'));change('Смена ведущего',()=>{g.lead=nextSeat(g.lead);if(g.lines)g.lines=[];freshWord(g)});
     change('Другое слово',()=>freshWord(g));
     if(t==='alias')change('Быстрый раунд',()=>{g.lead=0;party(0,{k:'go',seconds:30});party(0,{k:'got',s:nextSeat(0)});party(0,{k:'skip'});g.until=1});

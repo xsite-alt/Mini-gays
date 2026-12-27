@@ -239,7 +239,7 @@ function symbol7(code){
  const path=deck==='Ботаника'?flower+'<circle cx="50" cy="50" r="11" fill="#ffe291"/>':deck==='Космос'&&j<5?'<g transform="rotate('+j*36+' 50 50)"><circle r="27" cx="50" cy="50"/><ellipse cx="50" cy="50" rx="45" ry="11" stroke="#fff" stroke-width="4" fill="none"/><circle cx="42" cy="35" r="5" fill="#fff9"/></g>':'<polygon points="'+poly(j<5?j+3:(j-2)*2,39,j>=5)+'"/><circle cx="50" cy="50" r="9" fill="#151933"/>';
  return svg55('0 0 100 100','<g fill="hsl('+hue+' 84% 69%)" stroke="#ffffff70" stroke-width="1.5">'+path+'</g>')
 }
-let lastFlip7='',lastRound7='';
+let lastFlip7='';
 function extraUI7(v,mine){
  const box=node('panel7 arena7'),finished=v.win!==null;
  if(v.type==='memory'){
@@ -270,9 +270,10 @@ function extraUI7(v,mine){
   })
  }else{
   const labels=['Камень','Бумага','Ножницы'],sign=['✊','✋','✌️'],id=v.roundId+':'+v.round;
-  const fresh=id!==lastRound7&&v.last&&!reduced();lastRound7=id;
-  const hands=node('hands7'+(fresh?' clash7':''),...[0,1].map(i=>node('',el('small',{},v.players[v.pl[i]]),el('b',{},v.last?sign[v.last.choices[i]]:'✊'))));
+  const fresh=v.count8;
+  const hands=node('hands7'+(fresh?' clash7':''),...[0,1].map(i=>node('',el('small',{},v.players[v.pl[i]]),el('b',{ariaLabel:labels[v.last?.choices[i]??0]},hand8(v.last?.choices[i]??0,i)))));
   box.append(el('strong',{},'Раунд '+(v.round-Number(finished))+' · '+v.points.join(' : ')),hands);
+  if(v.last)box.append(el('strong',{className:'verdict8'},v.last.w<0?'Ничья':'+1 · '+v.players[v.pl[v.last.w]]));
   if(!finished&&!v.locked&&v.round===1&&v.p===0)box.append(choices7(['До 3 побед','До 5 побед'],x=>send({k:'goal',goal:+x[3]}),x=>+x[3]===v.goal));
   if(!finished)box.append(node('chips7',...labels.map((s,i)=>btn(sign[i]+'  '+s,()=>send({k:'choose',i}),'',v.p<0||v.chosen))));
   if(v.log7.length)box.append(el('details',{},el('summary',{},'История · '+v.log7.length),...v.log7.map((r,i)=>el('p',{},(i+1)+' · '+r.choices.map(j=>sign[j]).join(' / ')+' · '+(r.w===-1?'Ничья':v.players[v.pl[r.w]])))))
@@ -281,7 +282,7 @@ function extraUI7(v,mine){
 }
 const duration7=k=>({radar:1200,plane:1600,guard:1600,bomb:2000,triple:2000,fish:2500,nuke:4000}[k]||0)/(lab65.speed||1);
 function sail7(ship,edit,i){
- const svg=vessel6(ship);
+ const svg=wake8(vessel6(ship),ship);
  if(edit&&!reduced()&&pref('eco6')!=='1'&&!ui6.berths?.includes(ship.join())){
   svg.dataset.entering='1';svg.classList.add('arrive7');svg.style.animationDelay=(i*55)+'ms'
  }
@@ -295,12 +296,20 @@ function effects7(sea,tiles,k,v,zone,fresh){
  }
  if(!fresh||!shot?.power||shot.i<0||k!==Number((shot.p===Math.max(p,0))!==(shot.power==='guard'))||reduced()||pref('eco6')==='1')return;
  const power=shot.power,ms=duration7(power)*(lab65.speed||1),idx=shot.i;
- const cells=power==='radar'||power==='guard'?area6(n,idx):power==='plane'?line6(n,idx-idx%n,n,true):shot.cells;
+ const cells=power==='radar'||power==='guard'?area6(n,idx):power==='plane'?line6(n,idx-idx%n,n,true):shot.cells.slice();
  const icon={radar:'◎',guard:'⬡',plane:'✈',bomb:'●',fish:'➤',nuke:'☢',triple:'⌖'}[power];
- const target=tiles[power==='fish'?(cells.at(-1)??idx):idx],fx=el('i',{className:'cast7 '+power+'7'},icon);
+ const target=tiles[power==='fish'?(cells.at(-1)??idx):idx],fx=['fish','nuke'].includes(power)?missile8(power==='nuke'):el('i',{className:'cast7 '+power+'7'},icon);
+ if(power==='nuke'){
+  const blast=node('blast8',node('ring8'),node('cloud8'));
+  blast.style.setProperty('--ms',ms+'ms');target.append(blast);
+  const distance=c=>distance8(c,idx,n);
+  cells.sort((a,b)=>distance(a)-distance(b))
+ }
+ sea.style.setProperty("--ms",ms+"ms");
+ fx.style.setProperty('--path',-(tiles.indexOf(target)%n+1)*100+'%');
  fx.style.setProperty('--ms',ms+'ms');fx.style.setProperty('--start',-(idx%n+1)*100+'%');target.append(fx);
  for(const [j,c] of cells.entries()){
-  const t=tiles[c],at=ms*(.38+.43*j/Math.max(1,cells.length-1));
+  const t=tiles[c],at=ms*(power==='fish' ? .78*(c%n+1)/(cells.at(-1)%n+1):power==='nuke' ? .6+.17*distance8(c,idx,n):.38+.43*j/Math.max(1,cells.length-1));
   t.append(el('i',{className:'pulse7 '+power+'Pulse',style:'animation-delay:'+at+'ms'}));
   if(t.querySelectorAll)for(const el of t.querySelectorAll('b,.pin65'))el.style.animation='unveil7 '+at+'ms step-end'
  }
@@ -312,7 +321,7 @@ function navalFrame7(v){
  const key=v.roundId+'/'+v.shot?.id,fx=playback7;
  if(fx.key!==key){
   clearTimeout(fx.timer);
-  const old=fx.current;fx.key=key;fx.frame=null;
+  const old=fx.current;fx.key=key;fx.frame=null;fx.old=old;
   if(old?.roundId===v.roundId&&old?.ready?.every(Boolean)&&old.win===null&&v.shot?.power&&v.shot.i>=0&&!reduced()&&pref('eco6')!=='1'&&!(lab65.fast&&lab65.auto)&&v.shot.id>(old.shot?.id||0)){
    fx.frame={...old,casting:true,turn:-1,shot:{...v.shot,hit:false,sank:false,blocked:[]}};
    fx.timer=setTimeout(()=>{if(fx.key!==key)return;fx.frame=null;if(view?.roundId===v.roundId&&page==='Игры'&&!catalog552)render()},duration7(v.shot.power))

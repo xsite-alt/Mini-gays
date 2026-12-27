@@ -59,7 +59,11 @@ function summary45(){
  }
  const rivalsUI=[...rivals.values()].slice(0,10).map(x=>node('option',x.name,el('b',{},x.win+' : '+x.loss+' · ничьих '+x.draw)));
  const log=journal.slice(0,15).map(x=>node('option',node('who',NAMES[x.type],el('small',{},x.name+' · '+new Date(x.time).toLocaleDateString('ru-RU'))),el('b',{className:x.result},({win:'Победа',draw:'Ничья',loss:'Поражение'})[x.result])));
- return node('sheet',el('h3',{},dev?'Тренировки с ботами':'Мои результаты'),stats,el('small',{},'Завершённые дуэли и «Шпион» на этом устройстве.'),total?el('details',{},el('summary',{},'Соперники · мой счёт'),...rivalsUI,rivalsUI.length?null:'Пока нет дуэлей'):null,total?el('details',{},el('summary',{},'Последние матчи'),...log):null)
+ return node('sheet',el('h3',{},dev?'Тренировки с ботами':'Мои результаты'),stats,total?node('option','Доля побед',el('strong',{},Math.round(wins*100/total)+'%')):null,
+  dev&&total?btn('Сбросить тренировки',()=>{
+    if(!confirm('Удалить результаты тренировок на этом устройстве? Полученные за них рамки снова станут закрыты.'))return;
+    journal.length=0;pref(journalKey,'[]');rim=0;pref(journalKey+'-rim','0');render()
+  }):null,el('small',{},'Завершённые дуэли и «Шпион» на этом устройстве.'),total?el('details',{},el('summary',{},'Соперники · мой счёт'),...rivalsUI,rivalsUI.length?null:'Пока нет дуэлей'):null,total?el('details',{},el('summary',{},'Последние матчи'),...log):null)
 }
 function profilePage(){
  const portrait=framed(draftFace,rim,'portrait'),picker=avatars4(portrait);

@@ -18,6 +18,7 @@ function render() {
   const focused = document.activeElement;
   clearInterval(timer);
   document.documentElement.classList.toggle('motionless7',reduced());
+  if(!view?.type||view.win!=null||catalog552||page!=='Игры')introState8.card?.remove();
   $app.replaceChildren();
   const add = (...n) => $app.append(...n);
   const winter=winterDates();
@@ -42,7 +43,7 @@ function render() {
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
   if(local65())add(labPanel65());
-  const v = view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
+  const v = view.type==='rps'?frame8(view):view.type==='sea'?navalFrame7(view):view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score=()=>add(node('game-score',...(v.pl?v.pl.map(String):Object.keys(v.players).filter(s=>!v.spectators?.[s])).map(s=>{
     const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;
     return node('',el('span',{className:'scoreName4'},face,v.players[s]),el('strong',{},String(v.scores[s]||0)))
@@ -57,10 +58,11 @@ function render() {
     lobby(v,count,focused);
     return;
   }
+  intro8(v);
   const event=v.evening?.event;
   if(isBoard55(v.type)&&v.o)return render55(v,changed);
   if(modes6[v.type]){
-   render6(v.type==='sea'?navalFrame7(v):v,changed);
+   render6(v,changed);
    if(focused?.dataset?.answer&&!changed&&!d55.popup){
     const field=document.querySelector('[data-answer]');
     if(field){field.focus({preventScroll:true});field.setSelectionRange(focused.selectionStart,focused.selectionEnd)}
@@ -120,7 +122,7 @@ function render() {
   if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель: играют ' + who(0) + ' и ' + who(1)}));
 
   if(EXTRA.includes(v.type)){
-    add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
+    add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
     if(v.type!=='identity')add(extraUI7(v,mine));
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;

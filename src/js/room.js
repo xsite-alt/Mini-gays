@@ -37,7 +37,7 @@ function reaction(m){
  const n=node('reaction45',el('b',{},m.icon),view.players[m.seat]);
  n.role='status';n.dataset.icon=m.icon;document.querySelector('.reaction45')?.remove();document.body.append(n);
  const anchor=document.querySelector('[data-seat="'+Number(m.seat)+'"]');
- if(anchor?.getBoundingClientRect){
+ if(view.type!=='sea'&&anchor?.getBoundingClientRect){
   const r=anchor.getBoundingClientRect();n.classList.add('floating65');
   n.style.left=Math.max(55,Math.min(innerWidth-55,r.left+r.width/2))+'px';
   n.style.top=Math.max(4,r.top-85)+'px'
@@ -60,7 +60,7 @@ function reactBar(){
 }
 function member45(v,s,edit){
  const myself=s===me;
- const role=[s===0?'Хост':'',v.spectators?.[s]?'Зритель':v.flags?.[s]?'Готов':''].filter(Boolean).join(' · ')||'Игрок';
+ const role=[v.scores[s]>0&&v.scores[s]===Math.max(...Object.values(v.scores))?'★ Лидер':'',s===0?'Хост':'',v.spectators?.[s]?'Зритель':v.flags?.[s]?'Готов':''].filter(Boolean).join(' · ')||'Игрок';
  const canTransfer=owner&&online&&!myself&&!v.type&&!v.evening?.event&&!dev;
  return node('member',framed(v.avatars[s],v.profiles?.[s]?.rim),node('who',el('b',{},v.players[s]+(myself?' (ты)':'')),el('small',{className:v.flags?.[s]?'available':''},role)),el('strong',{title:'Очки'},String(v.scores[s]||0)),myself?action('Изменить профиль','edit',edit,'',true):canTransfer?action('Передать хоста','crown',()=>askTransfer(s),'',true):null)
 }

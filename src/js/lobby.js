@@ -11,7 +11,10 @@ function lobby(v,count,focused){
  panel.append(...[node('roomlabel',dev?'Тестовая комната':'Твоя комната'),node('pin',roomId,dev?null:copy),dev?null:action('Скопировать ссылку','copy',invite,'primary'),dev?null:join,me===0&&!dev?el('small',{},'Оставь вкладку открытой, пока играете.'):null,node('membersTitle','Игроки',el('small',{},Object.keys(v.players).length+' / 8')),list,v.type||v.spectators?.[me]?null:btn(v.flags?.[me]?'✓ Готов · отменить':'Я готов',()=>send({k:'lobbyReady'}),'readyBtn')].filter(Boolean));
  panel.append(btn(v.spectators?.[me]?'Вернуться в игру':'Стать зрителем',()=>send({k:'watch'}),'watchBtn',!!v.evening?.event||!!v.type),reactBar());
  if(history.length)panel.append(el('details',{},el('summary',{},'История матчей'),...history.slice(0,10).map(h=>el('p',{},h.time+' · '+h.game+' · '+h.result))));
- const start=t=>{if(v.type){if(t===v.type)return resume552();return notifyUser("Заверши текущую партию, чтобы выбрать другую игру")} if(v.evening?.event)return notifyUser('Сначала заверши выбранный режим');if(v.spectators?.[me]&&!dev)return notifyUser('Зритель ждёт запуска игры');const min=t==='spy'?3:2;if(count<min){notifyUser(dev?'Добавь бота в панели тестирования':min===3?'Для «Шпиона» нужны хотя бы трое':'Пригласи друга по ссылке или коду');return}if(dev&&v.spectators?.[me]){startGame(t,seats()[0]);sync()}else send({k:'start',type:t})};
+ const start=t=>{if(v.type){if(t===v.type)return resume552();return notifyUser("Заверши текущую партию, чтобы выбрать другую игру")} if(v.evening?.event)return notifyUser('Сначала заверши выбранный режим');if(v.spectators?.[me]&&!dev)return notifyUser('Зритель ждёт запуска игры');const min=t==='spy'?3:2;if(local65()&&count<min&&!v.spectators?.[me]&&Object.keys(players).length+min-count<=8){
+  while(seats().length<min)addBot65();
+  startGame(t,me);sync();return
+ }if(count<min){notifyUser(dev?'Добавь бота в панели тестирования':min===3?'Для «Шпиона» нужны хотя бы трое':'Пригласи друга по ссылке или коду');return}if(dev&&v.spectators?.[me]){startGame(t,seats()[0]);sync()}else send({k:'start',type:t})};
  const random=()=>{if(v.type)return resume552();if(v.evening?.event)return notifyUser('Выбор игры уже идёт');mode5='spin';render();document.querySelector('.party5')?.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'})};
  
  const banner=node('cover');
@@ -39,7 +42,7 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 7.0',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 8.0',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
  $app.append(node('layout',panel,content));draw();if(focused===gameSearch)gameSearch.focus()
