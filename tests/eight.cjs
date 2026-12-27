@@ -30,7 +30,7 @@ for(const power of ['fish','nuke']){
  run(`launch65('sea','arsenal');fleet65();G.energy[0]=10;G.turn=0;sync();
  send({k:'move',power:'${power}',i:44})`);
  assert(run('playback7.frame?.casting'));
- assert(run("visit65(app).some(n=>n?.className?.includes('rocket8'))"));
+ assert(run("visit65(app).some(n=>n?.className?.includes('flight10'))"));
  assert(run('view.shot.cells.join()===G.shot.cells.join()'))
 }
 run("launch65('rps');sync();act(0,{k:'choose',i:0});act(1,{k:'choose',i:2});sync()");
@@ -51,5 +51,5 @@ for(const game of ['alias','croc']){
  assert(run("G.lead===0"))
 }
 run("lab65.open=false;for(const t of Object.keys(NAMES)){launch65(t);sync()}");
-assert(run("document.body.children.filter(x=>x.className==='intro8').length>=11"));
-console.log('8.0 · remaining fleets, public view, casts, delayed score, words, roles and intros OK')
+assert(run("document.body.children.filter(x=>x.className==='intro8').length===0"));
+console.log('8.0 · remaining fleets, public view, casts, delayed score, words, roles and no intros OK')

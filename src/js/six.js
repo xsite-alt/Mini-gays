@@ -4,9 +4,17 @@ function face6(v,p,replay=false){
  const s=v.pl[p],face=framed(v.avatars[s],v.profiles[s]?.rim);
  if(!replay&&v.win!=null)face.classList.add(v.win==='draw'?'draw6':p===v.win?'won6':'lost6');
  face.dataset.seat=s;face.classList.add('actor65');
+ if(pref('emotes10')==='off')return face;
  if(!replay&&v.win!=null)face.append(el('i',{className:'badge65'},v.win==='draw'?'🤝':p===v.win?'👑':'😵'));
  else if(v.type==='sea'&&v.shot?.hit)face.classList.add(v.shot.p===p?'cheer65':'ouch65');
  else if(v.type==='hang'&&v.fails?.[p]===v.o.lives-1)face.classList.add('ouch65');
+ if(!replay&&v.win==null&&!v.casting){
+  const shot=v.shot;
+  const emoji=v.type==='sea'&&shot?.hit?(p===shot.p?(shot.sank?'🔥':'🎯'):(shot.sank?'😱':'💥')):
+   v.type==='hang'&&v.fails?.[p]===v.o.lives-1?'😰':
+   isBoard55(v.type)&&v.turn===p&&v.ply>0?'💭':'';
+  if(emoji)face.append(el('i',{className:'badge65 mood10'},emoji))
+ }
  return face
 }
 function confirm6(title,copy,yes,fn){
@@ -75,7 +83,7 @@ function render6(v,changed){
  if(ui6.id!==v.roundId){ui6.berths=[];Object.assign(ui6,{id:v.roundId,power:'',targets:[],drag:null,word:'',hint:'',answer:'',last:null});d55.popup?.close()}
  d55.visible=true;ui6.letter=null;clearInterval(d55.clock);
  const shell=node('stage55 play6 '+(sea?'navy6':'words6')+(reduced()||pref('eco6')==='1'?' still55':'')+(isDark()?'':' light55'));
- if(sea&&pref('waves8')==='on'&&!reduced()&&pref('eco6')!=='1')shell.classList.add('tide8');
+ if(sea&&pref('art10')!=='off'&&pref('live10')!=='off'&&pref('waves8')!=='off'&&!reduced()&&pref('eco6')!=='1')shell.classList.add('tide8');
  shell.dataset.done=String(done);shell.dataset.theme=pref(sea?'water6':'paper6')||'0';
  const mode=modes6[v.type][o.mode];
  const header=node('bar55',p<0&&!owner?btn('← Игры',home552):btn('← Игры',()=>leave6(v,v.began||v.ships?.length)),node('title55',el('b',{},NAMES[v.type]),el('small',{},mode+' · '+(sea?o.n+'×'+o.n:o.lang?'Українська':'Русский'))),action('Правила','help55',()=>guide6(v),'',true),action('Матч','sliders552',()=>settings6(v),'match552'),action('На весь экран','expand55',full55,'',true));
@@ -162,9 +170,10 @@ function words6(v,shell){
  if(!v.lastChance)shell.append(keys)
 }
 addEventListener('keydown',e=>{
+ if(view?.setup9||document.querySelector('dialog[open]'))return;
  if(!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(view?.type==='hang'&&e.key.length===1)ui6.letter?.(clean6(e.key));
- if(view?.type==='sea'&&e.code==='KeyR'&&!view.ready[view.p]){horizontal=!horizontal;render()}
+ if(view?.type==='sea'&&e.code===(pref('rotate9')||'KeyR')&&!view.ready[view.p]){horizontal=!horizontal;render()}
 });
 function vessel6(s){
  const w=100*s.length,h=s.length===1||s[1]===s[0]+1;

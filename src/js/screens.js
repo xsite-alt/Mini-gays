@@ -9,6 +9,7 @@ function home552(){
 }
 function resume552(){catalog552=null;go('Игры')}
 function render() {
+  update9();
   if(!view?.type||catalog552!==view.roundId)catalog552=null;
   if(view?.type&&$app.dataset.screen!==view.type&&!catalog552)page='Игры';
 
@@ -18,21 +19,21 @@ function render() {
   const focused = document.activeElement;
   clearInterval(timer);
   document.documentElement.classList.toggle('motionless7',reduced());
-  if(!view?.type||view.win!=null||catalog552||page!=='Игры')introState8.card?.remove();
+
   $app.replaceChildren();
   const add = (...n) => $app.append(...n);
-  const winter=winterDates();
-  const festive=pref('winter')==='on'||(winter&&pref('winter')!=='off');
-  const immersive=!catalog552&&page==='Игры'&&ready&&(isBoard55(view?.type)||!!modes6[view?.type]);
+  const season=season10(),festive=season==='winter';
+  scene10(ready&&!catalog552&&page==='Игры'&&!view?.setup9?view?.type:null,season);
+  const immersive=!view?.setup9&&!catalog552&&page==='Игры'&&ready&&(isBoard55(view?.type)||!!modes6[view?.type]);
   document.documentElement.classList.toggle('duel55',!!immersive);
   if(!immersive)exit55();
   weather(festive&&!immersive);
 
   document.documentElement.classList.toggle('winter-on',festive);
   add(node('top',brand4(),navigation(),garland(),node('row',
-    action('Настройки сайта','gear',()=>go('Настройки'),page==='Настройки'?'on':'',true),
-    action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('winter',festive?'off':'on');render()},festive?'on':'',true),
-    action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true),
+    action('Настройки сайта','gear',open9,page==='Настройки'?'on':'',true),
+    action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('season10',festive?'none':'winter');render()},festive?'on':'',true),
+    volume9(action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true)),
     action(isDark()?'Светлая тема':'Тёмная тема',isDark()?'sun':'moon',switchTheme,'',true))));
   if(view&&ready){changes(view);if(!dev)record(view);if(socialClient)queueMicrotask(publishSeat)}
   if(page!=='Игры'){
@@ -43,22 +44,31 @@ function render() {
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
   if(local65())add(labPanel65());
-  const v = view.type==='rps'?frame8(view):view.type==='sea'?navalFrame7(view):view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
+  const v = view.setup9?view:view.type==='rps'?frame8(view):view.type==='sea'?navalFrame7(view):view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score=()=>add(node('game-score',...(v.pl?v.pl.map(String):Object.keys(v.players).filter(s=>!v.spectators?.[s])).map(s=>{
     const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;
     return node('',el('span',{className:'scoreName4'},face,v.players[s]),el('strong',{},String(v.scores[s]||0)))
   })));
 
-  if(!isBoard55(v.type))sounds(v);
+  if(!v.setup9&&!isBoard55(v.type))sounds(v);
   if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
-  const changed = $app.dataset.screen !== String(v.type); $app.dataset.screen = v.type; $app.dataset.game=v.type||'home';
+  const phase9=v.setup9?(v.setup9.until?'count':'setup'):'game';
+  const changed = $app.dataset.screen !== String(v.type)||$app.dataset.phase9!==phase9;
+  $app.dataset.phase9=phase9; $app.dataset.screen = v.type; $app.dataset.game=v.type||'home';
   $app.className = changed ? 'screen' : freshRoute?'enter4':'';
   if (!v.type||catalog552) {
     $app.dataset.game='home';
     lobby(v,count,focused);
     return;
   }
-  intro8(v);
+  if(v.setup9){
+    add(prepare9(v));if(changed)window.scrollTo({top:0});
+    else if(focused?.className==='words9'){
+     const words=document.querySelector('.words9');words?.focus({preventScroll:true});words?.setSelectionRange(focused.selectionStart,focused.selectionEnd)
+    }
+    return
+  }
+  if(v.training9)add(node('training9','Тренировка · без очков'));
   const event=v.evening?.event;
   if(isBoard55(v.type)&&v.o)return render55(v,changed);
   if(modes6[v.type]){
@@ -94,7 +104,7 @@ function render() {
       } else add(el('p', {textContent: 'Угадывай вслух!'}));
     } else {
       add(el('p', {textContent: 'Объясняет ' + name(v.lead) + '. Общайтесь голосом (Discord, звонок).'}),
-        el('div', {className: 'row'}, lead ? node('opts5',...[30,60,90].map(seconds=>btn('Старт · '+seconds+' с',()=>send({k:'go',seconds}),seconds===60?'primary':''))) : btn('Объяснять буду я', () => send({k: 'take'}))));
+        el('div', {className: 'row'}, lead ? node('opts5',...(v.duration9?[v.duration9]:[30,60,90]).map(seconds=>btn('Старт · '+seconds+' с',()=>send({k:'go',seconds}),seconds===60?'primary':''))) : btn('Объяснять буду я', () => send({k: 'take'}))));
     }
     return score();
   }
@@ -122,7 +132,7 @@ function render() {
   if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель: играют ' + who(0) + ' и ' + who(1)}));
 
   if(EXTRA.includes(v.type)){
-    add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
+    add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
     if(v.type!=='identity')add(extraUI7(v,mine));
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;

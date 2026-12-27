@@ -44,12 +44,14 @@ function chime(which){
  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
  o.type='sine';o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len*.75);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
- o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len+.02)
+ if(pref('pack9')==='soft')o.detune.value=-420;else if(pref('pack9')==='bright')o.type='triangle';o.connect(g).connect(bus9(['join','invite'].includes(which)?'notice':which==='win'?'game':'ui'));o.start(t);o.stop(t+len+.02)
 }
 function updates(){
  const popup=el('dialog',{className:'news'});
  popup.append(node('newsTop',el('h2',{},'Что нового'),btn('Закрыть',()=>popup.close())));
  for(const [title,copy] of [
+ ["10.0 · В движении","Тематические сцены, столкновения жестов и семь эффектов морских способностей. В оформлении можно настроить движение и сезон."],
+ ["9.0 · Перед стартом","Выбирай правила вместе с друзьями, тренируйся без очков и настрой звук по каналам."],
  ["8.0 · На плаву","Проверяй состав флотов по силуэтам, следи за траекторией торпеды и ракеты. В дуэли жестов руки раскрываются на третий такт. Для Виселицы добавлены разговорные слова, традиции, кино и игровой чат."],
  ["7.0 · За одним столом","Настрой темы в Шпионе, рисуй цветом в Крокодиле и пробуй новые колоды. В Морском бою появились анимации способностей, в Виселице — свободный ввод и новые словари."],
  ["6.5 · Живые дуэли","Радар отмечает зону, разведчик — цель. В Виселице можно включить комбо и последний шанс. Реакции появляются у игроков."],

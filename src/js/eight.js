@@ -48,7 +48,7 @@ function navalSound8(shot,cast){
   const osc=ac.createOscillator(),amp=ac.createGain(),s=base+t;
   osc.type=type;osc.frequency.setValueAtTime(from,s);osc.frequency.exponentialRampToValueAtTime(to,s+len);
   amp.gain.setValueAtTime(.0001,s);amp.gain.linearRampToValueAtTime(vol,s+Math.min(.04,len/4));amp.gain.exponentialRampToValueAtTime(.0001,s+len);
-  osc.connect(amp).connect(ac.destination);osc.start(s);osc.stop(s+len+.01)
+  osc.connect(amp).connect(bus9(p?'powers':'game',shot.p===view?.p?1:-1));osc.start(s);osc.stop(s+len+.01)
  }
  if(p==='nuke'&&T){
   for(let j=0;j<3;j++)slide(j*T*.12,T*.19,340,780,.047,'triangle');
@@ -66,7 +66,7 @@ function navalSound8(shot,cast){
  for(let i=0;i<out.length;i++)out[i]=(Math.random()*2-1)*(1-i/out.length)**3;
  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
  src.buffer=data;filter.type='lowpass';filter.frequency.value=big?640:shot.hit||p?1100:2300;
- gain.gain.value=big ? .34:.13;src.connect(filter).connect(gain).connect(ac.destination);
+ gain.gain.value=big ? .34:.13;src.connect(filter).connect(gain).connect(bus9(p?'powers':'game',shot.p===view?.p?1:-1));
  for(let j=0;j<(big?3:['triple','bomb'].includes(p)?2:0);j++)slide(at+j*T*.115,.43,110,30,.07);
  src.start(base+at)
 }
@@ -79,13 +79,11 @@ function frame8(v){
   const previous=state.last;state.id=id;state.before=null;
   if(previous?.roundId===v.roundId&&previous?.round+1===v.round&&v.last&&!reduced()&&pref('eco6')!=='1'&&!lab65.auto){
    state.before={...previous,chosen:true,locked:true,count8:true,last:null};
-   state.timer=setTimeout(()=>{
-    state.before=null;
-    if(view?.roundId===v.roundId&&page==='Игры'&&!catalog552)render()
-   },990/(lab65.speed||1))
+   state.timer=setTimeout(()=>throw10(v,state,id),990/(lab65.speed||1))
   }
  }
  state.last={...v,points:v.points.slice(),log7:v.log7.slice()};
+ if(reduced()||pref("eco6")==="1"){clearTimeout(state.timer);state.before=null}
  return state.before||v
 }
 function hand8(j,i){
@@ -104,26 +102,9 @@ function hand8(j,i){
 
 
 const distance8=(a,b,n)=>Math.hypot(a%n-b%n,Math.floor(a/n)-Math.floor(b/n));
-const introState8={};
-function intro8(v){
- const s=introState8;
- if(!v.roundId||v.roundId===s.id)return;
- const repeat=s.type===v.type;
- s.card?.remove();s.id=v.roundId;s.type=v.type;s.card=null;
- if(v.win!==null||v.remaining||v.left>0||pref('intro8')==='off'||pref('eco6')==='1'||reduced()||lab65.open||lab65.auto)return;
- const ids=v.pl||Object.keys(v.players).filter(i=>!v.spectators?.[i]);
- const cast=node('cast8');
- for(const [j,i] of ids.entries()){
-  if(j===1&&ids.length===2)cast.append(el('strong',{},'VS'));
-  cast.append(node('guest8',framed(v.avatars[i],v.profiles[i]?.rim),el('b',{},v.players[i])))
- }
- const card=node('intro8',node('introBody8',art(v.type),el('h2',{},NAMES[v.type]),cast,btn('Пропустить',()=>card.remove())));
- card.dataset.kind=v.type;s.card=card;
- document.body.append(card);setTimeout(()=>card.remove(),repeat?800:2000)
-}
 addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.repeat||document.fullscreenElement||document.querySelector('dialog[open]')||!view?.type||catalog552||page!=='Игры')return;
- if(introState8.card?.isConnected){introState8.card.remove();return}
+ if(view.setup9)return home552();
  if(!owner&&(isWatching(view)||view.evening?.event))return home552();
  if(view.win===null)leave6(view,true)
 });

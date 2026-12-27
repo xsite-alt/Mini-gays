@@ -217,11 +217,12 @@ function saveInk7(){
  el('a',{href:out.toDataURL(),download:'MiniGays-art.png'}).click()
 }
 addEventListener('keydown',e=>{
+ if(view?.setup9||document.querySelector('dialog[open]'))return;
  if(e.repeat||e.target?.matches?.('input,select,textarea,[contenteditable]')||catalog552||page!=='Игры')return;
  if(view?.type==='croc'&&view.lead===me&&(e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)){
   e.preventDefault();inkSend7(e.code==='KeyY'||e.shiftKey?'redo7':'undo')
  }
- if(view?.type==='precision'&&e.code==='Space'){const b=document.querySelector('.stop7');if(b){e.preventDefault();b.click()}}
+ if(view?.type==='precision'&&e.code===(pref('timer9')||'Space')){const b=document.querySelector('.stop7');if(b){e.preventDefault();b.click()}}
 });
 
 const decks7={'Мозаика':0,'Космос':1,'Ботаника':2,'Классика':3};
@@ -270,8 +271,7 @@ function extraUI7(v,mine){
   })
  }else{
   const labels=['Камень','Бумага','Ножницы'],sign=['✊','✋','✌️'],id=v.roundId+':'+v.round;
-  const fresh=v.count8;
-  const hands=node('hands7'+(fresh?' clash7':''),...[0,1].map(i=>node('',el('small',{},v.players[v.pl[i]]),el('b',{ariaLabel:labels[v.last?.choices[i]??0]},hand8(v.last?.choices[i]??0,i)))));
+  const hands=duel10(v,labels);
   box.append(el('strong',{},'Раунд '+(v.round-Number(finished))+' · '+v.points.join(' : ')),hands);
   if(v.last)box.append(el('strong',{className:'verdict8'},v.last.w<0?'Ничья':'+1 · '+v.players[v.pl[v.last.w]]));
   if(!finished&&!v.locked&&v.round===1&&v.p===0)box.append(choices7(['До 3 побед','До 5 побед'],x=>send({k:'goal',goal:+x[3]}),x=>+x[3]===v.goal));
@@ -294,25 +294,8 @@ function effects7(sea,tiles,k,v,zone,fresh){
   const first=zone[0],end=zone.at(-1);
   sea.append(el('div',{className:'scan7',style:'grid-area:'+(2+Math.floor(first/n))+'/'+(2+first%n)+'/'+(3+Math.floor(end/n))+'/'+(3+end%n)}))
  }
- if(!fresh||!shot?.power||shot.i<0||k!==Number((shot.p===Math.max(p,0))!==(shot.power==='guard'))||reduced()||pref('eco6')==='1')return;
- const power=shot.power,ms=duration7(power)*(lab65.speed||1),idx=shot.i;
- const cells=power==='radar'||power==='guard'?area6(n,idx):power==='plane'?line6(n,idx-idx%n,n,true):shot.cells.slice();
- const icon={radar:'◎',guard:'⬡',plane:'✈',bomb:'●',fish:'➤',nuke:'☢',triple:'⌖'}[power];
- const target=tiles[power==='fish'?(cells.at(-1)??idx):idx],fx=['fish','nuke'].includes(power)?missile8(power==='nuke'):el('i',{className:'cast7 '+power+'7'},icon);
- if(power==='nuke'){
-  const blast=node('blast8',node('ring8'),node('cloud8'));
-  blast.style.setProperty('--ms',ms+'ms');target.append(blast);
-  const distance=c=>distance8(c,idx,n);
-  cells.sort((a,b)=>distance(a)-distance(b))
- }
- sea.style.setProperty("--ms",ms+"ms");
- fx.style.setProperty('--path',-(tiles.indexOf(target)%n+1)*100+'%');
- fx.style.setProperty('--ms',ms+'ms');fx.style.setProperty('--start',-(idx%n+1)*100+'%');target.append(fx);
- for(const [j,c] of cells.entries()){
-  const t=tiles[c],at=ms*(power==='fish' ? .78*(c%n+1)/(cells.at(-1)%n+1):power==='nuke' ? .6+.17*distance8(c,idx,n):.38+.43*j/Math.max(1,cells.length-1));
-  t.append(el('i',{className:'pulse7 '+power+'Pulse',style:'animation-delay:'+at+'ms'}));
-  if(t.querySelectorAll)for(const el of t.querySelectorAll('b,.pin65'))el.style.animation='unveil7 '+at+'ms step-end'
- }
+ if(!(fresh||v.casting)||!shot?.power||shot.i<0||k!==Number((shot.p===Math.max(p,0))!==(shot.power==='guard'))||reduced()||pref('eco6')==='1')return;
+ cast10(sea,tiles,shot,n);
 }
 
 // Hold the previous boards during a cast. The authority still resolves each turn once.
@@ -323,11 +306,12 @@ function navalFrame7(v){
   clearTimeout(fx.timer);
   const old=fx.current;fx.key=key;fx.frame=null;fx.old=old;
   if(old?.roundId===v.roundId&&old?.ready?.every(Boolean)&&old.win===null&&v.shot?.power&&v.shot.i>=0&&!reduced()&&pref('eco6')!=='1'&&!(lab65.fast&&lab65.auto)&&v.shot.id>(old.shot?.id||0)){
-   fx.frame={...old,casting:true,turn:-1,shot:{...v.shot,hit:false,sank:false,blocked:[]}};
+   fx.at10=Date.now();fx.frame={...old,casting:true,turn:-1,shot:{...v.shot,hit:false,sank:false,blocked:[]}};
    fx.timer=setTimeout(()=>{if(fx.key!==key)return;fx.frame=null;if(view?.roundId===v.roundId&&page==='Игры'&&!catalog552)render()},duration7(v.shot.power))
   }
  }
  fx.current=v;
+ if(!fx.frame)fx.at10=0;
  if(v.simulated||reduced()||pref('eco6')==='1')fx.frame=null;
  return fx.frame||v
 }

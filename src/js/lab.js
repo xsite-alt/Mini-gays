@@ -71,7 +71,7 @@ function word65(w){
  const g=G;g.setter=1;g.fails=[0,0];g.errors=0;g.solved=0;g.combo=[0,0];g.lastChance=[false,false];set6(g,w||draw6(g),'')
 }
 function report65(){
- return ['MiniGays 8.0 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
+ return ['MiniGays 10.0 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
  innerWidth+'×'+innerHeight+' · '+(isDark()?'тёмная':'светлая')+' · эффекты '+(reduced()||pref('eco6')==='1'?'снижены':'вкл'),
  'Бот '+(autoBot?'авто':'вручную')+' · '+(pref('botMs55')||800)+' мс',
  JSON.stringify({turn:G?.turn,win:G?.win,errors:G?.fails,energy:G?.energy,shot:G?.shot,phase:G?.phase,topics:G?.cfg?.cats||topics,deck:G?.deck,lines:G?.lines?.length,blind:G?.blind,round:G?.round,mode:evening.event?.kind}),
@@ -106,7 +106,7 @@ function labPanel65(){
  });
  if(!L.open)return box;
  const panel=node('labBody'),row=node('labRow');
- box.append(panel);panel.append(el('b',{},'Лаборатория · 8.0'),el('small',{},'Локально · без записи в профиль'),
+ box.append(panel);panel.append(el('b',{},'Лаборатория · 10.0'),el('small',{},'Локально · без записи в профиль'),
  node('labRow',...['Матч','Игры','Отчёт'].map(x=>btn(x,()=>{L.page=x;L.scroll=0;render()},x===L.page?'primary':''))),row);
  panel.onscroll=()=>L.scroll=panel.scrollTop;
  requestAnimationFrame(()=>panel.scrollTop=L.scroll);
@@ -136,7 +136,7 @@ function labPanel65(){
  if(L.page==='Отчёт'){
   add('Проверить игры',checks65,true);
   row.append(btn('Копировать отчёт',()=>copyValue(report65(),'Отчёт скопирован')));
-  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-8.0.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
+  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-10.0.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
   add('Очистить',()=>{L.log=[];L.checks=[]});
   row.append(el('pre',{},report65()));return box
  }
@@ -153,6 +153,8 @@ function labPanel65(){
  }
  if(g){
   label(NAMES[t]);
+  if(g.setup9){label('Подготовка · меняй правила в центре');add('В каталог',()=>G=null);return box}
+  add('Подготовка',()=>{launch65(t);stage9(G,me,saved9(t))});
   const modes=presets55[t]||modes6[t];
   if(modes&&!e)pick('Режим',modes,g.o.mode,x=>launch65(t,x));
   if(g.win===null&&!g.preview65){
@@ -202,6 +204,9 @@ function labPanel65(){
    }else if(t==='identity'){
     label('Ты · '+g.characters[p]);change('Угадать',()=>act(g.pl[p],{k:'guess',w:g.characters[p]}))
    }else if(t==='rps'){
+    for(let i=0;i<3;i++)change(['Удар камнем','Накрыть бумагой','Разрезать бумагу'][i],()=>{
+     g.choices=[null,null];g.prep=false;extraAct(p,{k:'choose',i});extraAct(1-p,{k:'choose',i:(i+2)%3})
+    });
     change('Матчбол',()=>g.points=[(g.goal||3)-1,(g.goal||3)-1]);for(let i=0;i<3;i++)change(['Камень','Бумага','Ножницы'][i]+' бота',()=>{g.choices[1-p]=i})
    }else if(t==='spy'){
     if(g.phase==='setup'&&Object.keys(players).length<8)add('+ Бот в партию',()=>{addBot65();g.in=seats()});
