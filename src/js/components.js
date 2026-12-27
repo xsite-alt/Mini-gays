@@ -5,7 +5,7 @@ function beep(...notes) {
   notes.forEach((f, i) => {
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .09;
     o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .13);
+    o.connect(g).connect(bus9('game')); o.start(t); o.stop(t + .13);
   });
 }
 addEventListener('pointerdown', () => { const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio ||= new Audio();audio.resume().catch(()=>{})} });

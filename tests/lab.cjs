@@ -53,3 +53,12 @@ for(const t of run("DUEL")){
 }
 console.log(run("[0,1].map(lang=>[bank6(rules6('hang',{lang})).length,new Set(Object.values(lex6[lang]).flat()).size])"));
 for(const lang of [0,1])assert(run(`Object.keys(shelves6).every(cat=>{const o=rules6('hang',{lang:${lang},cat});return bank6(o).every(w=>!check6(w,o))})`))
+for(const t of run('Object.keys(NAMES)')){
+ run("lab65.open=true;launch65('"+t+"');sync();click65('Подготовка')");
+ assert(run("view.setup9.ids.every(i=>i===me||view.setup9.ok.includes(i))"),t)
+ run("visit65(app).find(x=>x?.textContent==='Начать игру').click()")
+ assert(run("!G.setup9||!!G.setup9.until"),t)
+ run("if(G.setup9){G.setup9.until=Date.now();sync()}")
+ assert(run("!G.setup9&&G.win===null"),t)
+}
+console.log('9.0 · all eleven local bot lobbies OK')

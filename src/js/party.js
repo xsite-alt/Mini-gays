@@ -55,7 +55,7 @@ function event5(s,a){
  if(!pl.every(i=>all.includes(i)))return;
  if(DUEL.includes(t))G={...newGame(t,e.kind==='series'?e.index%2:0),pl};
  else startGame(t,pl[0]);
- if(['vote','spin'].includes(e.kind))evening.event=null
+ if(['vote','spin'].includes(e.kind)){evening.event=null;if(a.setup9)stage9(G,pl[0],saved9(t))}
 }
 function settle5(){
  if(!G||G.logged||G.win===null)return;
@@ -138,7 +138,7 @@ function eventCard(v,e){
   if(e.results.length)box.append(el('details',{},el('summary',{},'Завершённые встречи'),...e.results.map(r=>el('p',{},pair(r.pair)+' → '+v.players[r.winner]))))
  }else box.append(node('current5',can?NAMES[e.game]+(DUEL.includes(e.game)?' · '+pair(e.ids.slice(0,2)):''):'Выбираем игру…'));
  if(e.done)box.append(node('current5',e.label));
- else if(!playing&&owner&&can)box.append(btn(next,()=>partySend('play'),'primary'));
+ else if(!playing&&owner&&can)box.append(btn(next,()=>partySend('play',{setup9:true}),'primary'));
  else if(playing&&v.win!==null&&owner)box.append(btn(e.kind==='cup'&&v.win==='draw'?'Переиграть':'Следующая встреча',()=>partySend('advance'),'primary'));
  return box
 }

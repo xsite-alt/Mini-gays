@@ -195,7 +195,7 @@ function click55(v){
   const o=audio.createOscillator(),gain=audio.createGain(),at=start+delay;
   o.frequency.setValueAtTime(hz,at);o.frequency.exponentialRampToValueAtTime(hz*.56,at+.052);
   gain.gain.setValueAtTime(volume,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.07);
-  o.connect(gain).connect(audio.destination);o.start(at);o.stop(at+.08)
+  o.connect(gain).connect(bus9('game'));o.start(at);o.stop(at+.08)
  }
 }
 function footer55(v){
@@ -294,6 +294,7 @@ document.addEventListener('visibilitychange',()=>{
  document.title=d55.visible&&document.hidden&&view?.p===view?.turn&&view.win===null?'Твой ход! · MiniGays':'MiniGays'
 });
 addEventListener('keydown',e=>{
+ if(view?.setup9||document.querySelector('dialog[open]'))return;
  if(!isBoard55(view?.type)||!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||view.win!==null||view.p!==view.turn||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  const f=view.type==='four',w=view.o.w;
  if(/^\d$/.test(e.key)&&(f||w===3)){const i=(+e.key||10)-1;if(i<(f?w:9))d55.move(i)}

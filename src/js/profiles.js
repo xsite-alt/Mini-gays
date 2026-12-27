@@ -28,7 +28,7 @@ function activity(){
 }
 function profileURL(code){return new URL('?profile='+code,location.href).href}
 function record(v){
- if(!v?.type||!v.roundId||isWatching(v))return;
+ if(v?.setup9||v?.training9||!v?.type||!v.roundId||isWatching(v))return;
  const peers=Object.keys(v.players).filter(s=>+s!==me&&!v.spectators?.[s]&&(!v.pl||v.pl.includes(+s)));
  for(const s of peers){
   const code=v.profiles?.[s]?.code||'';

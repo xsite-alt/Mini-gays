@@ -8,22 +8,11 @@ function go(key){
  if(page!==key)chime(key==='Игры'?'back':'tap');page=key;render();window.scrollTo({top:0,behavior:'instant'})
 }
 function friendCode(){
- if(legacy)return node('mut','Обновление профилей ещё не подключено. Код друга · '+friendData.code);
+ if(legacy&&friendData.code)return node('mut','Обновление профилей ещё не подключено. Код друга · '+friendData.code);
 
  return friendData.code?node('myCode',el('small',{},'Твой код друга'),action(friendData.code,'copy',()=>copyValue(friendData.code,'Код друга скопирован'))):node('mut',socialError||'Получаем код…')
 }
-function settingsPage(){
- return node('subpage',el('h2',{},'Настройки'),node('sheet',
-  node('option','Игровой курсор',btn(pref('cursor4')==='on'?'Включён':'Выключен',()=>{pref('cursor4',pref('cursor4')==='on'?'off':'on');render()})),
-  node('option','Что нового',btn('Версия 8.0',updates)),
-  node('option','Анимации',btn(motion?'Включены':'Выключены',()=>{motion=!motion;pref('motion',motion?'on':'off');render()})),
-  node('option','Заставки перед партией',btn(pref('intro8')==='off'?'Выключены':'Включены',()=>{pref('intro8',pref('intro8')==='off'?'on':'off');render()})),
-  node('option','Живой фон моря · эксперимент',btn(pref('waves8')==='on'?'Включён':'Выключен',()=>{pref('waves8',pref('waves8')==='on'?'off':'on');render()})),
-  node('option','Зимнее оформление',btn(document.documentElement.classList.contains('winter-on')?'Включено':'Выключено',()=>{pref('winter',document.documentElement.classList.contains('winter-on')?'off':'on');render()})),
-  node('option','Смена по календарю',btn(pref('winter')==='on'||pref('winter')==='off'?'Вернуть авто':'Авто',()=>{pref('winter','auto');render()})),
-  node('option','Тема',btn(isDark()?'Тёмная':'Светлая',switchTheme)),
-  node('option','Звук',btn(sound?'Включён':'Выключен',()=>{sound=!sound;pref('sound',sound?'on':'off');render()}))))
-}
+function settingsPage(){return btn('Настройки',open9)}
 function friendsPage(){
  const form=el('form',{className:'addFriend',onsubmit:async e=>{e.preventDefault();const code=friendInput.value.trim().toUpperCase();if(!/^[0-9A-F]{12}$/.test(code))return notifyUser('Нужен код друга из 12 символов');if(await rpc('request',code)){friendInput.value='';notifyUser('Заявка отправлена')}}},friendInput,el('button',{className:'primary',textContent:'Добавить'}));
  return node('subpage',el('h2',{},'Друзья'),node('sheet',dev?node('mut','Тестовая комната · бот имитирует приглашение'):node('codeSlot',friendCode()),dev?null:form,node('roster',...roster()),recentList(),node('option','Мой статус',btn(away?'Отошёл':'Автоматически',()=>{away=!away;if(socialClient)rpc();render()}))))
@@ -113,7 +102,7 @@ function rpc(op='list',target='',arg=''){
  if(requestedProfile&&!profileLoaded){profileLoaded=true;if(!legacy&&codeOK(requestedProfile))fetchProfile(requestedProfile);else notifyUser('Ссылка на профиль недоступна')}
  return true
  }catch(e){
- socialError='Друзья недоступны. Проверь подключение и настройку Supabase.';
+ socialError='Друзья недоступны · '+(String(e?.code||'').match(/^[A-Za-z0-9_]{2,48}$/)?.[0]||'ошибка запроса к Supabase');
  document.querySelector('.codeSlot')?.replaceChildren(friendCode());
  if(op!=='list')notifyUser(/^[А-ЯЁ]/.test(e.message)?e.message:socialError);
  return false
@@ -123,9 +112,10 @@ function rpc(op='list',target='',arg=''){
 async function initFriends(client){
  try{
  const session=await client.auth.getSession();
+ if(session.error)throw session.error;
  if(!session.data.session){const auth=await client.auth.signInAnonymously();if(auth.error)throw auth.error}
  socialClient=client;
  const poll=async()=>{const ok=await rpc();setTimeout(poll,ok?(document.hidden?6500:2500):20000)};
  poll();addEventListener('focus',()=>rpc())
- }catch{socialError='Не удалось подключить друзей. Проверь гостевой вход в Supabase.';refreshFriends()}
+ }catch(e){socialError='Не удалось получить код друга · '+(String(e?.code||'').match(/^[A-Za-z0-9_]{2,48}$/)?.[0]||'ошибка гостевого входа');refreshFriends()}
 }

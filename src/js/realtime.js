@@ -29,21 +29,21 @@ function restore() {
 function sync() {
   if(!owner)return;
   if(dev&&(!G||G.win!=null)){lab65.auto=false;if(!G)lab65.undo=[]}
-  clock55();clock6();settle5();
+  advance9();if(!G?.setup9){clock55();clock6();if(!G?.training9)settle5()}
   if(G&&!G.id)G.id=uid()+uid();
-  if(G?.type==='hang'&&G.win!==null&&!G.awarded&&G.win!=='draw'){
+  if(!G?.training9&&G?.type==='hang'&&G.win!==null&&!G.awarded&&G.win!=='draw'){
    const s=G.pl[G.win];
    G.streak=1+(evening.streak65?.seat===s?evening.streak65.total:0);
    evening.streak65={seat:s,total:G.streak};
    if(G.o.arcade&&G.risk===G.win&&!evening.event)scores[s]=(scores[s]||0)+1
   }
-  if (G && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
+  if (G && !G.training9 && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
   view = viewFor(0); if (dev) scheduleBot();
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
 }
 function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G) botTimer=setTimeout(botStep,Math.max(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?duration7(G.shot.power):0)); }
-function botStep(){ if(!G || G.win!==null)return; const g=G;
+function botStep(){ if(G?.setup9||!G || G.win!==null)return; const g=G;
  const plays=s=>bots.has(s)||(lab65.auto&&s===0);
  if(g.prep){if(lab65.auto)g.prep=false;else return}
  if(!lab65.auto&&g.type==='rps'&&g.choices.every(x=>x===null)&&autoBot)return;
@@ -90,7 +90,19 @@ function onDraw(ls) {
   if (view?.type !== 'croc') return;
   const valid=ls.filter(valid7);view.lines.push(...valid); valid.forEach(l=>stroke(l));
 }
-const hello = () => emit('join', {cid, n: myName, a: myAvatar});
+let joinTimer,joinTries=0;
+function stopJoin(){
+ clearTimeout(joinTimer);joinTimer=null;joinTries=0
+}
+function hello(){
+ if(owner||!online||joinTimer||joinTries>=5)return;
+ joinTries++;
+ joinTimer=setTimeout(()=>{
+  joinTimer=null;
+  if(!owner&&online&&!ready&&joinTries<5)hello()
+ },2000);
+ emit('join',{cid,n:myName,a:myAvatar})
+}
 
 function connect() {
   if(room&&!validRoom(room))return fail('Проверь код комнаты.');
@@ -101,6 +113,8 @@ function connect() {
   initFriends(client);
   channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
 
+  channel.on('broadcast',{event:'ping9'},({payload:m})=>{if(owner&&m?.to===cid&&cids[m.from]!=null)emit('pong9',{to:m.from,time:m.time})});
+  channel.on('broadcast',{event:'pong9'},({payload:m})=>{if(m?.to===cid&&m.time===pingAt9)ping9=Date.now()-m.time});
   channel.on('broadcast',{event:'emoji45'},({payload:m})=>reaction(m));
   channel.on('broadcast',{event:'offer45'},({payload:m})=>receiveOffer(m));
   channel.on('broadcast',{event:'reply45'},({payload:m})=>acceptTransfer(m));
@@ -134,9 +148,9 @@ function connect() {
   {
     channel.on('broadcast', {event: 'view'}, ({payload: m}) => {
       if (owner||m.to !== cid) return;
-      view = m.v; me = view.you;if(!myName&&page!=='Профиль')nameInput.value=view.players[me]; ready = true; note = ''; render();
+      stopJoin();view = m.v; me = view.you;if(!myName&&page!=='Профиль')nameInput.value=view.players[me]; ready = true; note = ''; render();
     });
-    channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid) fail('Комната заполнена (8 игроков).'); });
+    channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid){stopJoin();fail('Комната заполнена (8 игроков).')} });
   }
   channel.on('broadcast', {event: 'draw'}, ({payload: m}) => { if (!owner && m.from===view?.hostId && m.artist!==cid && m.paper===view?.paper && Array.isArray(m.ls)) onDraw(m.ls); });
 
@@ -154,12 +168,15 @@ function connect() {
 
   channel.subscribe(async status => {
     if (status === 'SUBSCRIBED') {
-      online = true;
-      await channel.track({host: owner});
+      stopJoin();online = true;
+      try{
+       const result=await channel.track({host: owner});
+       if(result==='error'||result==='timed out')throw Error()
+      }catch{return fail('Realtime не подтвердил вход. Обнови страницу.')}
       if (!owner) return hello();
       note = location.origin + location.pathname + '?room=' + roomId; ready = true; sync();
     } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-      online = false;
+      stopJoin();online = false;
       fail('Связь прервалась. Пробуем подключиться снова…');
     }
   });

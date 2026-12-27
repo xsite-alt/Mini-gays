@@ -20,7 +20,7 @@ function resizeSnow(){
 }
 function snowfall(t){
  frame=requestAnimationFrame(snowfall);
- if(t-lastFrame<30)return;
+ if(t-lastFrame<(document.documentElement.classList.contains('quiet9')?65:30))return;
  const dt=Math.min(.05,(t-lastFrame)/1000);lastFrame=t;
  ctx.clearRect(0,0,innerWidth,innerHeight);
  ctx.fillStyle=ctx.strokeStyle=isDark()?'#e2f4ff':'#6c93be';

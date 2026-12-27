@@ -34,10 +34,19 @@ function startGame(type, by, start = 0) {
   else G = spyGame7(all,by);
   G.prep=['rps','precision','memory','croc'].includes(type);
 }
-function act(seat, a) {
+function act(seat,a){
+ const old=G;applyAction9(seat,a);
+ if(old?.training9&&G&&G!==old&&old.type===G.type)G.training9=true
+}
+function applyAction9(seat, a) {
   if(a.k==='party5'){event5(seat,a);return}
   if(evening.event&&(['start','again','watch'].includes(a.k)||(a.k==='menu'&&seat!==0)))return;
   if(roleAction(seat,a))return;
+  if(G&&setupAction9(G,seat,a))return;
+  if(a.k==='stage9'){
+    if(!G&&!evening.event&&typeof a.type==='string'&&Object.hasOwn(NAMES,a.type)&&seats().includes(seat)){startGame(a.type,seat);stage9(G,seat,a.rules)}
+    return
+  }
   if(G&&special7(G,seat,a))return;
   if(a.k==='lobbyReady'&&!G){flags[seat]=!flags[seat];return}
   if (a.k === 'avatar') { if (AVATARS.includes(a.a)) avatars[seat] = a.a; return; }
@@ -78,13 +87,13 @@ function extraAct(p,a){const g=G;
  if(g.type==='identity'){if(a.k==='ask'&&p===g.turn&&!g.questions.some(q=>q.answer===null)&&String(a.text||'').trim())g.questions.push({p,text:String(a.text).trim().slice(0,120),answer:null});if(a.k==='answer'&&['Да','Нет','Не знаю'].includes(a.text)){const q=g.questions.at(-1);if(q&&q.p!==p&&q.answer===null){q.answer=a.text;g.turn=1-p;}}if(a.k==='guess'&&String(a.w||'').trim()&&p===g.turn&&!g.questions.some(q=>q.answer===null)){g.guesses[p]++;if(String(a.w).trim().toLowerCase()===g.characters[p].toLowerCase())g.win=p;else{g.questions.push({p,text:'Попытка: '+String(a.w).slice(0,60),answer:'Нет'});g.turn=1-p;}}}
 }
 function party(seat, a) {
-  const point = (s,n)=>{scores[s]=(scores[s]||0)+n;G.delta??={};G.delta[s]=(G.delta[s]||0)+n};
+  const point = (s,n)=>{if(G.training9)return;scores[s]=(scores[s]||0)+n;G.delta??={};G.delta[s]=(G.delta[s]||0)+n};
   if (spectators[seat])return;
   if (G.type === 'alias') {
     const running = G.until > Date.now();
     if (a.k === 'take' && !running) G.lead = seat;
     if (seat !== G.lead) return;
-    if (a.k === 'go' && !running) { const ms=[30,60,90].includes(a.seconds)?a.seconds*1000:60000;G.summary=[];G.until=Date.now()+ms; freshWord(G); setTimeout(sync,ms+100); }
+    if (a.k === 'go' && !running) { const ms=1000*(G.duration9||([30,60,90].includes(a.seconds)?a.seconds:60));G.summary=[];G.until=Date.now()+ms; freshWord(G); setTimeout(sync,ms+100); }
     if (running && a.k === 'got' && a.s !== seat && players[a.s] && !spectators[a.s]) { if(G.team&&team7(a.s)!==team7(seat))return; (G.summary??=[]).push({word:G.word,s:a.s}); point(seat, 1); point(a.s, 1); freshWord(G); }
     if (running && a.k === 'skip') { (G.summary??=[]).push({word:G.word,s:null});point(seat, -1); freshWord(G); }
   }
@@ -101,7 +110,11 @@ function party(seat, a) {
     }
   }
   if (G.type === 'spy') {
-    if (a.k === 'again' && G.win !== null) return startGame('spy', seat);
+    if (a.k === 'again' && G.win !== null) {
+      const {cfg,by}=G;startGame('spy',seat);
+      if(cfg&&G?.phase==='setup'){G.cfg=cfg;G.by=G.in.includes(by)?by:seat;deal7(G)}
+      return
+    }
     if (G.win !== null || !G.in.includes(seat)) return;
     if (a.k === 'guess' && isSpy7(G,seat)) G.win = clean6(a.w) === clean6(G.place) ? 'spy' : 'town';
     if (a.k === 'vote' && G.in.includes(a.s) && a.s !== seat) G.votes[seat] = a.s;
@@ -121,6 +134,8 @@ function countVotes() {
 function viewFor(seat) {
   const base = {evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
   if (!G) return base;
+  if(G.setup9)return {...base,win:null,setup9:{...G.setup9,left:Math.max(0,G.setup9.until-Date.now())},pl:G.pl,p:G.pl?.indexOf(seat),playing:G.setup9.ids.includes(seat),botIds9:[...bots]};
+  Object.assign(base,{training9:G.training9,duration9:G.duration9});
   const v = {...base, prep:G.prep&&G.win===null,win: G.win, simulated:G.simulated,streak:G.streak};
   if (G.type === 'alias') Object.assign(v, {team:G.team,summary:G.until>Date.now()?[]:G.summary||[],lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
   if (G.type === 'croc') Object.assign(v, {paper:G.paper,redo:G.redo?.length,lead: G.lead, lines: [...G.lines], last: G.last, word: !G.prep&&seat === G.lead ? G.word : ''});
