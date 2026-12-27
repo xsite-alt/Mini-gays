@@ -3,40 +3,12 @@
 function newGame(type, start = 0) {
   const g = {type, turn: start, start, win: null};
   if(isBoard55(type))return board55(type,options55(type,dev?{level:level552()}:{}),start);
-  if (type === 'sea') Object.assign(g, {fleet: [[], []], ready: [false, false], shots: [[], []]});
-  if (type === 'hang') Object.assign(g, {setter: start, word: '', used: [], errors: 0, hint: '', turn: start});
+  if(modes6[type])return fresh6(type,start,{level:dev?level552():1});
   if(type==='rps') Object.assign(g,{choices:[null,null],points:[0,0],last:null,round:1});
   if(type==='memory') Object.assign(g,{cards:shuffleCards(4),matched:[],open:[],points:[0,0],pending:false});
   if(type==='precision') Object.assign(g,{roundKey:crypto.randomUUID(),target:rnd([1001,3021,5000,2345,4321]),results:[null,null],round:1});
   if(type==='identity') Object.assign(g,{characters:[rnd(CHARACTERS),rnd(CHARACTERS)],questions:[],guesses:[0,0]});
   return g;
-}
-function makeFleet() {
-  for (;;) {
-    const ships = [], taken = new Set();
-    for (const len of [4,3,3,2,2,2,1,1,1,1]) {
-      for (let t = 0; t < 200; t++) {
-        const h = Math.random() < .5, x = Math.random() * (h ? 11 - len : 10) | 0, y = Math.random() * (h ? 10 : 11 - len) | 0;
-        const cells = Array.from({length: len}, (_, i) => (y + (h ? 0 : i)) * 10 + x + (h ? i : 0));
-        if (cells.every(c => around(c).every(n => !taken.has(n)))) { cells.forEach(c => taken.add(c)); ships.push(cells); break; }
-      }
-    }
-    if (ships.length === 10) return ships;
-  }
-}
-const LENS = [4,3,3,2,2,2,1,1,1,1];
-function placeShip(fleet, i, len, h) {
-  if (!Number.isInteger(i) || i < 0 || i > 99 || LENS.filter(n => n === len).length <= fleet.filter(s => s.length === len).length) return;
-  const x = i % 10, y = i / 10 | 0;
-  if ((h ? x : y) + len > 10) return;
-  const cells = Array.from({length: len}, (_, k) => i + k * (h ? 1 : 10)), taken = new Set(fleet.flat());
-  if (cells.every(c => around(c).every(n => !taken.has(n)))) fleet.push(cells);
-}
-function around(c) {
-  const out = [], x = c % 10, y = c / 10 | 0;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
-    if (x+dx >= 0 && x+dx < 10 && y+dy >= 0 && y+dy < 10) out.push((y+dy)*10 + x+dx);
-  return out;
 }
 function lineWin(b, w, h, n) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]) {
@@ -89,49 +61,12 @@ function act(seat, a) {
   if (!DUEL.includes(G.type)) return party(seat, a);
   const p = G.pl.indexOf(seat);
   if (p < 0) return;                            // зрители не ходят
+  if(modes6[G.type])return act6(G,p,a);
   if(isBoard55(G.type))return act55(p,a);
   if(a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=shuffleCards(a.size);return;}
   if (a.k === 'again') { if (G.win !== null) {seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl: G.pl});if(size)G.cards=shuffleCards(size); } }
   else if (G.win !== null) return;
   else if(EXTRA.includes(G.type)) extraAct(p,a);
-  else if (G.type === 'sea') {
-    if (a.k === 'shuffle' && !G.ready[p]) G.fleet[p] = makeFleet();
-    if (!G.ready[p]) {
-      if (a.k === 'place') placeShip(G.fleet[p], a.i, a.len, !!a.h);
-      if (a.k === 'remove') G.fleet[p] = G.fleet[p].filter(s => !s.includes(a.i));
-      if (a.k === 'clear') G.fleet[p] = [];
-    }
-    if (a.k === 'ready' && G.fleet[p].length === 10) G.ready[p] = true;
-    if (a.k === 'move') {
-      const shots = G.shots[p];
-      if (!G.ready[0] || !G.ready[1] || p !== G.turn || !Number.isInteger(a.i) || !(a.i >= 0 && a.i < 100) || shots.includes(a.i)) return;
-      shots.push(a.i);G.shot={p,i:a.i};
-      const ship = G.fleet[1-p].find(s => s.includes(a.i));
-      if (!ship) { G.turn = 1 - p; return; }
-      if (ship.every(c => shots.includes(c)))   // потопил: отмечаем клетки вокруг
-        ship.forEach(c => around(c).forEach(n => { if (!shots.includes(n)) shots.push(n); }));
-      if (G.fleet[1-p].every(s => s.every(c => shots.includes(c)))) G.win = p;
-    }
-  }
-  else if (G.type === 'hang') {
-    if (a.k === 'word' && p === G.setter && !G.word) {
-      const w = normalizeWord(a.w);
-      if (/^[А-Я]{3,20}$/.test(w)) { G.word = w; G.hint=String(a.h||'').trim().slice(0,120); G.turn = 1 - p; }
-    }
-    if (a.k === 'hint' && p === G.setter && G.word) G.hint = String(a.h || '').trim().slice(0,120);
-    if(a.k==='solve'&&p!==G.setter&&G.word){
-      const w=normalizeWord(a.w);
-      if(!/^[А-Я]{3,20}$/.test(w))return;
-      if(w===G.word){G.used=[...new Set([...G.used,...w])];G.win=p}
-      else if(++G.errors>=7)G.win=G.setter;
-    }
-    if (a.k === 'letter' && p !== G.setter && G.word && ABC.includes(a.l) && !G.used.includes(a.l)) {
-      G.used.push(a.l);
-      if (!G.word.includes(a.l)) G.errors++;
-      if ([...G.word].every(c => G.used.includes(c))) G.win = p;
-      else if (G.errors >= 7) G.win = G.setter;
-    }
-  }
 }
 function extraAct(p,a){const g=G;
  if(g.type==='rps'&&p===0&&a.k==='goal'&&[3,5].includes(a.goal)&&g.round===1&&g.choices.every(x=>x===null))g.goal=a.goal;
@@ -207,15 +142,6 @@ function viewFor(seat) {
     const {o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped}=G;
     Object.assign(v,{legacyBoard:G.legacyBoard,o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped,remaining:G.deadline?Math.max(0,G.deadline-Date.now()):0});
   }
-  if (G.type === 'sea') {
-    Object.assign(v, {shot:G.shot,ready: G.ready, mine: [], incoming: [], shots: [], hits: []});
-    if(p<0)v.publicBoards=[0,1].map(i=>Array.from({length:100},(_,c)=>!G.shots[1-i].includes(c)?'':G.fleet[i].flat().includes(c)?'×':'•'));
-    if (p >= 0) {
-      const enemy = G.fleet[1-p].flat();
-      Object.assign(v, {mine: G.fleet[p].flat(), lens: G.fleet[p].map(s => s.length), incoming: G.shots[1-p], shots: G.shots[p], hits: G.shots[p].filter(c => enemy.includes(c)), sunk: G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).flat(), sunkCount:G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).length, ownLost:G.fleet[p].filter(s=>s.every(c=>G.shots[1-p].includes(c))).length, ownSunkLens:G.fleet[p].filter(s=>s.every(c=>G.shots[1-p].includes(c))).map(s=>s.length), foeSunkLens:G.fleet[1-p].filter(s=>s.every(c=>G.shots[p].includes(c))).map(s=>s.length)});
-    }
-  }
-  if (G.type === 'hang') Object.assign(v, {setter: G.setter, has: !!G.word, used: G.used, errors: G.errors,
-    hint: G.hint || '', correct: G.used.filter(c => G.word.includes(c)), opened: [...G.word].map(c => G.used.includes(c)), mask: [...G.word].map(c => p === G.setter || G.win !== null || G.used.includes(c) ? c : '_').join('')});
+  if(modes6[G.type])Object.assign(v,G.type==="sea"?seaView6(G,p):hangView6(G,p),{o:G.o,reason:G.reason,began:G.began,remaining:G.deadline?Math.max(0,G.deadline-Date.now()):0,duration:G.began?Math.floor(((G.ended||Date.now())-G.began)/1000):0});
   return v;
 }

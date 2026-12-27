@@ -93,7 +93,7 @@ function settings55(v){
  n.append(skin);skin.append(preview);
  const refresh=()=>{
   const sample=node('stage55 '+(f?'drop55':'neon55')+(isDark()?'':' light55'));
-  for(const [key,field] of [['surface55','skin'],['colors55','colors'],['marks55','marks'],['pattern55','pattern']])sample.dataset[field]=pref(key)||'0';
+  for(const [key,field] of [['surface55','skin'],[f?"colors55":"xo6","colors"],['marks55','marks'],['pattern55','pattern']])sample.dataset[field]=pref(key)||'0';
   const model=board55(v.type,{...o,w:3,h:1,mode:'classic'});
   model.b=[0,null,1];model.players=v.players;model.pl=v.pl;
   sample.append(node('shell55',boardUI55(model,false,false)));preview.replaceChildren(sample)
@@ -107,8 +107,8 @@ function settings55(v){
  switchTab(false);
  const look=(label,key,items)=>select55(skin,label,items.map((t,i)=>[i,t]),pref(key)||0,val=>{pref(key,val);refresh();render()});
  look('Поле','surface55',['Стандарт','Стекло','Контур']);
- if(f){look('Цвета','colors55',['Золото и коралл','Синий и розовый','Мята и фиолетовый']);look('Узоры','pattern55',['Выкл','Полосы и точки'])}
- else look('Символы','marks55',['Неон','Тонкие','Маркер']);
+ if(f){look('Цвета','colors55',['Золото и коралл','Синий и розовый','Мята и фиолетовый','Лёд и пламя','Лайм и сирень','Бирюза и янтарь']);look('Узоры','pattern55',['Выкл','Полосы и точки'])}
+ else {look("Цвета","xo6",["Сирень и мята","Лёд и пламя","Лайм и сирень","Бирюза и янтарь"]);look('Символы','marks55',['Неон','Тонкие','Маркер'])};
  look('Фон','back55',['С декором','Однотонный'])
 }
 function menu55(v){
@@ -171,7 +171,7 @@ function boardUI55(s,live,animate){
   if(f){
    b.onpointerenter=b.onfocus=()=>column(x);
    b.style.setProperty('--from',((s.up?h-y:-(y+1))*123)+'%');
-   b.style.setProperty('--fall',Math.round(130+Math.sqrt(s.up?h-y:y+1)*95)+'ms')
+   b.style.setProperty('--fall',Math.round(155+Math.sqrt(s.up?h-y:y+1)*111)+'ms')
   }
   if(p!==null)b.append(piece55(p,f));
   else if(live){const ghost=piece55(s.turn,f);b.append(node('hint55',ghost))}
@@ -247,10 +247,10 @@ function render55(v,changed){
  document.title=live&&document.hidden?'Твой ход! · MiniGays':'MiniGays';
  const stage=node('stage55 '+(f?'drop55':'neon55')+(reduced()?' still55':''));
  if(!isDark())stage.classList.add('light55');
- stage.dataset.skin=pref('surface55')||'0';stage.dataset.colors=pref('colors55')||'0';
+ stage.dataset.skin=pref('surface55')||'0';stage.dataset.colors=pref(f?"colors55":"xo6")||'0';
  stage.dataset.pattern=pref('pattern55')||'0';stage.dataset.marks=pref('marks55')||'0';
  if(pref('back55')!=='1')stage.append(node('decor55',el('span',{},f?'●':'×'),el('span',{},f?'●':'○')));
- const leave=()=>{if(v.win===null&&v.ply&&!confirm('Завершить текущую игру для всех и выйти в лобби?'))return;send55(v,'menu')};
+ const leave=()=>leave6(v,v.ply);
  const head=node('bar55',isWatching(v)&&!owner?null:btn('← Игры',leave),
  node('title55',el('b',{},NAMES[v.type]),el('small',{},presets55[v.type][o.mode][0]+' · '+o.k+' в ряд')),
  action('Правила','help55',()=>help55(v),'',true),Object.assign(action('Матч','sliders552',()=>settings55(v),'match552'),{title:'Настройки матча',ariaLabel:'Настройки матча'}),action('На весь экран','expand55',full55,'',true),action('Меню партии','more55',()=>menu55(v),'',true));
@@ -260,7 +260,7 @@ function render55(v,changed){
  if(e)stage.append(btn((e.kind==='cup'?'Турнир · этап '+e.stage:'Серия · '+e.wins.join(' : '))+(e.done?' · '+e.label:'')+'  ›',()=>modal55('Ход соревнования').append(eventCard(v,e)),'event55'));
  const card=p=>{
   const seat=v.pl[p];
-  return node('player55 side'+p+((s.win===null?s.turn:s.win)===p?' active55':''),framed(v.avatars[seat],v.profiles[seat]?.rim),el('b',{},v.players[seat]+(p===v.p?' (ты)':'')),piece55(p,f))
+  return node('player55 side'+p+((s.win===null?s.turn:s.win)===p?' active55':''),face6(v,p,replay),el('b',{},v.players[seat]+(p===v.p?' (ты)':'')),piece55(p,f))
  };
  const tally=o.goal>1?v.tally:v.pl.map(i=>v.scores[i]||0);
  const score=node('score55',card(0),node('digits55'+(animate&&v.win!==null?' scored55':''),el('b',{},tally.join(' : ')),el('small',{},o.goal>1?'до '+o.goal:'комната')),card(1));
@@ -294,7 +294,7 @@ document.addEventListener('visibilitychange',()=>{
  document.title=d55.visible&&document.hidden&&view?.p===view?.turn&&view.win===null?'Твой ход! · MiniGays':'MiniGays'
 });
 addEventListener('keydown',e=>{
- if(!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||view.win!==null||view.p!==view.turn||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(!isBoard55(view?.type)||!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||view.win!==null||view.p!==view.turn||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  const f=view.type==='four',w=view.o.w;
  if(/^\d$/.test(e.key)&&(f||w===3)){const i=(+e.key||10)-1;if(i<(f?w:9))d55.move(i)}
  if(!f)return;
@@ -307,13 +307,13 @@ function level552(){
  return ['0','1','2','3'].includes(x)?Number(x):1
 }
 function testing552(v){
- if(!dev||!isBoard55(G?.type))return [];
+ if(!dev||(!isBoard55(G?.type)&&!modes6[G?.type]))return [];
  const box=node('bot552');
  select55(box,'Бот',[[0,'Лёгкий'],[1,'Средний'],[2,'Сложный'],[3,G.type==='ttt'&&G.o.w===3&&G.o.mode!=='fade'?'Невозможный':'Эксперт']],G.o.level,value=>{
   if(G?.id!==v.roundId)return;
   pref('level552',value);G.o={...G.o,level:+value};stopJob55();sync()
  });
- if(G.win===null&&v.p>=0&&!evening.event)select55(box,'Тест итога',[['','Итог…'],['win','Победа'],['loss','Поражение'],['draw','Ничья']],'',x=>{
+ if(isBoard55(G.type)&&G.win===null&&v.p>=0&&!evening.event)select55(box,'Тест итога',[['','Итог…'],['win','Победа'],['loss','Поражение'],['draw','Ничья']],'',x=>{
   if(!x||G?.id!==v.roundId||G.win!==null||evening.event)return;
   Object.assign(G,{win:x==='draw'?'draw':x==='win'?v.p:1-v.p,reason:'Тест без зачёта',logged:true,counted:true,awarded:true,simulated:true});
   sync()

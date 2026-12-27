@@ -1,6 +1,6 @@
 'use strict';
-const faces4=['🟣','🟢','🦊','🦈','🐱','🤖','🐧','🐰','🐉'];
-const faceNames=['Фиолетовая фишка','Мятная фишка','Лис','Акула','Кот','Робот','Пингвин','Заяц','Дракон'];
+const faces4=['🟣','🟢','🦊','🦈','🐱','🤖','🐧','🐰','🐉','🐶','🐼','🐸','🐵','🦄','👾','👻','🐺','🦉'];
+const faceNames=['Фиолетовая фишка','Мятная фишка','Лис','Акула','Кот','Робот','Пингвин','Заяц','Дракон','Пилот','Панда','Лягушонок','Мартышка','Единорог','Инопланетянин','Призрак','Волк','Сова'];
 const isWinter=()=>document.documentElement.classList.contains('winter-on');
 const validRoom=id=>/^[A-HJ-NP-Z2-9]{6}$/.test(id);
 let entryPending=!!room&&!tab('accepted:'+room),booted=false,loadLimit;
@@ -10,12 +10,12 @@ function invitationLink(){
 }
 function avatar4(token){
  const i=faces4.indexOf(token);
- if(i<0)return el('span',{textContent:token||'🙂'});
- return el('span',{className:'illustrated',role:'img',ariaLabel:faceNames[i],style:'background-position:'+(i%3*50)+'% '+(Math.floor(i/3)*50)+'%'})
+ if(i<0)return avatar4("🦊");
+ return el('span',{className:i>=9?"illustrated crew6":"illustrated",role:'img',ariaLabel:faceNames[i],style:'background-position:'+(i%3*50)+'% '+(Math.floor(i%9/3)*50)+'%'})
 }
 function avatars4(face){
  const group=node('faces v4faces');
- for(const a of [...new Set([...faces4,...AVATARS])]){
+ for(const a of faces4){
   const i=faces4.indexOf(a);
   const b=btn('',()=>{
    draftFace=a;face.replaceChildren(avatar4(a));
@@ -50,6 +50,7 @@ function updates(){
  const popup=el('dialog',{className:'news'});
  popup.append(node('newsTop',el('h2',{},'Что нового'),btn('Закрыть',()=>popup.close())));
  for(const [title,copy] of [
+ ["6.0 · Флот и слова","Собери флот, испытай радар и авиацию или устрой гонку слов. Новые портреты и реакции уже в комнате."],
  ['5.5.2 · Удобнее играть','Нажми MiniGays, чтобы открыть каталог. Ползунки над доской меняют режим и оформление. Короткие правила доступны по знаку вопроса.'],
  ['5.5.1 · Дуэли','Новые поля, режимы, боты, серии и повторы в крестиках-ноликах и «4 в ряд». Настройки — над полем.'],
  ['5.0 · Вечер игр','Крути рулетку, голосуй за игру, собери турнир или сыграй серию дуэлей. Итогами можно поделиться с друзьями.'],

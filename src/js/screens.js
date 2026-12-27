@@ -21,7 +21,7 @@ function render() {
   const add = (...n) => $app.append(...n);
   const winter=winterDates();
   const festive=pref('winter')==='on'||(winter&&pref('winter')!=='off');
-  const immersive=!catalog552&&page==='Игры'&&ready&&isBoard55(view?.type);
+  const immersive=!catalog552&&page==='Игры'&&ready&&(isBoard55(view?.type)||!!modes6[view?.type]);
   document.documentElement.classList.toggle('duel55',!!immersive);
   if(!immersive)exit55();
   weather(festive&&!immersive);
@@ -55,6 +55,14 @@ function render() {
   }
   const event=v.evening?.event;
   if(isBoard55(v.type)&&v.o)return render55(v,changed);
+  if(modes6[v.type]){
+   render6(v,changed);
+   if(focused?.dataset?.answer&&!changed&&!d55.popup){
+    const field=document.querySelector('[data-answer]');
+    if(field){field.focus({preventScroll:true});field.setSelectionRange(focused.selectionStart,focused.selectionEnd)}
+   }
+   return
+  }
   add(gameHeader5(v));
   if(event)add(eventCard(v,event));
 
@@ -124,59 +132,6 @@ function render() {
     if(v.type==='precision'){const clock=el('div',{className:'precision-clock',textContent:v.done[v.p]?(v.results[v.p]/1000).toFixed(3):'0.000'});if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null;}const tick=()=>clock.textContent=((performance.now()-precisionStart)/1000).toFixed(3);const key=btn(precisionStart===null?'Старт':'Стоп',()=>{if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп';timer=setInterval(tick,16);}else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms:Math.min(ms,60000)});}},'primary',v.p<0||v.done[v.p]||v.win!==null);if(precisionStart!==null&&!v.done[v.p]){tick();timer=setInterval(tick,16);}add(el('section',{className:'arena'},el('h2',{textContent:'Цель: '+(v.target/1000).toFixed(3)+' с'}),clock,key,el('p',{textContent:v.done[v.p]?'Твой результат: '+(v.results[v.p]/1000).toFixed(3)+' с':'Нажми стоп как можно ближе к цели.'}),el('p',{textContent:v.win!==null?v.results.map((x,i)=>who(i)+': ошибка '+Math.abs(x-v.target)+' мс').join(' · '):''})));}
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
-  }
-  if (v.type === 'sea') {
-    const playing = v.ready[0] && v.ready[1];
-    if (!playing) {
-      status = v.p < 0 ? 'Игроки расставляют корабли' : v.ready[v.p] ? 'Ждём соперника…' : 'Расставь флот';
-      add(el('p', {className: 'status', textContent: status}));
-      if (v.p >= 0 && !v.ready[v.p]) {
-        const left = n => LENS.filter(x => x === n).length - v.lens.filter(x => x === n).length;
-        if (!left(shipLen)) shipLen = LENS.find(left) || 4;
-        add(el('p', {className: 'mut', textContent: 'Выбери корабль и нажми на клетку. Нажатие на стоящий корабль убирает его.'}),
-          el('div', {className: 'row'}, ...[4,3,2,1].map(n => btn('■'.repeat(n) + ' ×' + left(n), () => { shipLen = n; render(); }, shipLen === n ? 'primary' : '', !left(n))),
-            btn(horizontal ? '↔ Горизонтально' : '↕ Вертикально', () => { horizontal = !horizontal; render(); })),
-          el('div', {className: 'row'}, btn('Случайно', () => send({k: 'shuffle'})), btn('Очистить', () => send({k: 'clear'})),
-            btn('Готов', () => send({k: 'ready'}), 'primary', v.lens.length < 10)));
-      }
-    } else add(el('p', {className: 'status', textContent: status}));
-    
-    const board = (title, cell) => el('div', {}, el('div', {className: 'mut', textContent: title}),el('div',{className:'sea-axis'},...[...'АБВГДЕЖЗИК'].map(c=>el('span',{textContent:c}))),
-      el('div', {className: 'grid sea'}, ...Array.from({length: 100}, (_, i) => cell(i))));
-    const own = board('Твой флот', i => {
-      const ship = v.mine.includes(i), shot = v.incoming.includes(i);
-      const placing = v.p >= 0 && !v.ready[v.p];
-      return btn(shot && !ship ? '•' : ship && shot ? '×' : '', () => send(ship ? {k: 'remove', i} : {k: 'place', i, len: shipLen, h: horizontal}),
-        'cell' + (ship ? shot ? ' hit' : ' ship' : ''), !placing);
-    });
-    const foe = board('Поле соперника', i => {
-      const shot = v.shots.includes(i), hit = v.hits.includes(i);
-      return btn(hit ? '×' : shot ? '•' : '', () => send({k: 'move', i}), 'cell' + (v.sunk?.includes(i)?' sunk':hit?' hit':shot?' miss':'') + fresh('s' + i, shot), !playing || !mine || shot);
-    });
-    const fleetPanel=(title,lost=[])=>el('aside',{className:'fleet-panel'},el('strong',{textContent:title}),...[4,3,2,1].map(n=>el('p',{textContent:'■'.repeat(n)+' · '+(LENS.filter(x=>x===n).length-lost.filter(x=>x===n).length)+' осталось / '+lost.filter(x=>x===n).length+' потоплено'})));if(v.p>=0)add(el('div',{className:'battle-layout'},...(playing?[fleetPanel('Твой флот',v.ownSunkLens),own,foe,fleetPanel('Флот соперника',v.foeSunkLens)]:[own])));
-  }
-  if (v.type === 'hang') {
-    const setter = v.setter === v.p;
-    if (!v.has) {
-      if (!setter) add(el('p', {textContent: who(v.setter) + ' загадывает слово…'}));
-      else {
-        const input=hangWord, hint=hangHint, error=el('p',{className:'mut',role:'alert'});
-        const submit=()=>{const w=normalizeWord(input.value);if(!/^[А-Я]{3,20}$/.test(w)){error.textContent='Введите 3–20 русских букв без пробелов и цифр.';return;}send({k:'word',w,h:hint.value});};
-        const eye=btn(input.type==='password'?'Показать':'Скрыть',()=>{input.type=input.type==='password'?'text':'password';eye.textContent=input.type==='password'?'Показать':'Скрыть';});eye.type='button';
-        const form=el('form',{onsubmit:e=>{e.preventDefault();submit();}},el('div',{className:'row'},input,eye),el('p',{textContent:'Подсказка (необязательно)'}),hint,error,el('button',{type:'submit',textContent:'Загадать',className:'primary'}));
-        add(el('p',{textContent:'Загадай слово сопернику'}),form);if(focused===input||focused===hint)focused.focus();
-      }
-    } else {
-      if (v.win === null) status = setter || v.p < 0 ? who(1 - v.setter) + ' угадывает' : 'Называй буквы';
-      add(el('div',{className:'game-panel hang-layout'},hangArt(v.errors),el('div',{},el('h2',{textContent:status}),el('p',{className:'mut',textContent:'Ошибки: '+v.errors+' / 7 · открыто '+v.opened.filter(Boolean).length+' / '+v.opened.length}),el('div',{className:'life-track'},...Array.from({length:7},(_,i)=>el('span',{className:i<v.errors?'lost':''}))),el('div',{className:'letter-tiles'},...[...v.mask].map((c,i)=>el('span',{className:v.opened[i]?'revealed':'',textContent:c==='_'?'·':c}))),el('p',{textContent:v.hint?'Подсказка: '+v.hint:'Подсказки пока нет'}))));
-      if(setter && v.win===null){if(document.activeElement!==hintInput && hintInput.value===hintSent)hintInput.value=v.hint;add(el('form',{className:'row hint-form',onsubmit:e=>{e.preventDefault();hintSent=hintInput.value;send({k:'hint',h:hintInput.value});}},hintInput,el('button',{className:'primary',textContent:'Отправить подсказку'})));if(focused===hintInput)hintInput.focus();}
-      if(!setter&&v.p>=0&&v.win===null){
-        const word=el('input',{placeholder:'Слово целиком',maxLength:20,required:true});
-        add(el('form',{className:'opts5',onsubmit:e=>{e.preventDefault();send({k:'solve',w:word.value})}},word,el('button',{type:'submit'},'Угадать'),el('small',{},'Промах стоит одной жизни')))
-      }
-      add(el('div', {className: 'abc'}, ...[...ABC].filter(l => l !== 'Ё').map(l =>
-        btn(l, () => send({k: 'letter', l}), v.used.includes(l) ? (v.correct.includes(l)?'key-good':'key-bad') : '', setter || v.p < 0 || v.used.includes(l) || v.win !== null))));
-    }
   }
   score();
   if (!event && v.win !== null && v.p >= 0) add(el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));

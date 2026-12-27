@@ -1,0 +1,199 @@
+'use strict';
+const modes6={hang:{classic:'Классика',race:'Дуэль',blitz:'Блиц',phrase:'Фразы',run:'Выживание',hard:'Хардкор',custom:'Свой режим'},sea:{classic:'Классика',mini:'Блиц',arsenal:'Арсенал',big:'Адмирал',salvo:'Залп',chaos:'Хаос',custom:'Свой режим'}};
+const powers6={radar:['Радар',2,'Считает целые палубы в квадрате 3×3'],plane:['Разведчик',3,'Ищет одну целую палубу в ряду'],bomb:['Бомбы',4,'Бьёт крестом по пяти клеткам'],triple:['Залп',4,'Выбери три разные цели'],fish:['Торпеда',5,'Идёт слева до первой целой палубы'],guard:['Щит',3,'Защищает зону 3×3 на один ход'],nuke:['Ядерный удар',9,'Бьёт по зоне 3×3 один раз за бой']};
+const pick6=(x,list,f)=>list.includes(x)?x:f;
+function rules6(t,r={}){
+ const mode=pick6(r.mode,Object.keys(modes6[t]),'classic'),custom=mode==='custom';
+ const o={mode,level:pick6(r.level,[0,1,2,3],1),seconds:mode==='blitz'?45:custom?pick6(r.seconds,[0,15,30,60,90],0):0};
+ if(t==='hang')return {...o,lang:r.lang===1?1:0,cat:mode==='phrase'?'':pick6(r.cat,Object.keys(shelves6),''),length:mode==='phrase'?0:pick6(r.length,[0,1,2,3],0),lives:mode==='hard'?3:mode==='run'?10:custom?pick6(r.lives,[3,5,7,10],7):7,hints:mode!=='hard'&&r.hints!==false,strict:r.strict!==false};
+ const n=mode==='mini'?7:mode==='big'?15:custom?pick6(r.n,[7,8,10,12,15],10):10;
+ const fleet=custom?pick6(r.fleet,[0,1,2],0):0;
+ return {...o,n,fleet,ships:fleet===1?[3,2,2,1,1]:fleet===2?[4,3,2,1]:n<10?[3,2,2,1,1,1]:[4,3,3,2,2,2,1,1,1,1,...(n>10?[5,4,3,2,1]:[])],powers:['arsenal','chaos'].includes(mode)||custom&&!!r.powers}
+}
+function fresh6(t,start,r){
+ const g={type:t,start,turn:start,win:null,o:rules6(t,r),began:0};
+ if(t==='hang')return {...g,setter:start,word:'',hint:'',used:[],errors:0,tries:[[],[]],fails:[0,0],solved:0};
+ return {...g,fleet:[[],[]],ready:[false,false],shots:[[],[]],energy:[2,2],nuked:[false,false],shield:[[],[]],intel:['',''],turns:0,allow:0,stats:[0,0],free:['radar','radar']}
+}
+const length6=(w,i)=>!i||(i===1?w.length<=5:i===2?w.length>=6&&w.length<=8:w.length>=9);
+function bank6(o){
+ if(o.mode==='phrase')return clean6(phrases6[o.lang]).split('|');
+ const d=lex6[o.lang];return (o.cat?d[o.cat]:Object.values(d).flat()).filter(w=>length6(w,o.length))
+}
+function check6(w,o){
+ const phrase=o.mode==='phrase',a=abc6(o.lang);
+ if(w.length<(phrase?5:3)||w.length>(phrase?60:20)||!new RegExp('^['+a+']+(?:['+(phrase?' ':'')+(o.lang?"'":"-")+']['+a+']+)*$').test(w)||(!phrase&&w.includes('-'))||phrase&&!w.includes(' '))return phrase?'Введи фразу из нескольких слов, 5–60 знаков.':'Нужно 3–20 букв выбранного языка.';
+ if(!length6(w,o.length))return 'Проверь длину слова в настройках.';
+ const miss=w.split(' ').filter(s=>!dictionary6[o.lang].has(s));
+ if(o.strict&&miss.length)return 'Нет в словаре. Проверь написание или отключи проверку в «Матче».';
+ if(o.cat&&!lex6[o.lang][o.cat].includes(w))return 'Выбери слово из категории или поставь «Любая».';
+ return ''
+}
+let recent6=[];
+function draw6(g){
+ const list=bank6(g.o),pool=list.filter(w=>!recent6.includes(w));
+ return rnd(pool.length?pool:list)
+}
+function set6(g,w,h){
+ recent6=[w,...recent6.filter(s=>s!==w)].slice(0,18);
+ if(g.o.mode==='run'&&dev&&bots.has(g.pl[1-g.setter]))g.setter=1-g.setter;
+ g.word=w;g.hint=g.o.hints?String(h||'').trim().slice(0,100):'';g.turn=1-g.setter;
+ g.began||=Date.now();g.tries=[[],[]];g.used=[];g.deadline=g.o.seconds?Date.now()+1000*g.o.seconds:0
+}
+function guess6(g,p,a){
+ const o=g.o,race=o.mode==='race',play=race||o.mode==='run';
+ if(!g.word){
+  if(dev&&a.k==='swap6'&&p===g.setter&&bots.has(g.pl[1-p])&&!play){
+   g.setter=g.turn=1-p;return
+  }
+  if(p!==g.setter||!['word','random6'].includes(a.k))return;
+  const w=play||a.k==='random6'?draw6(g):clean6(a.w);
+  if(w&&!check6(w,o))set6(g,w,play?'':a.h);
+  return
+ }
+ if(a.k==='hint'&&o.hints&&!play&&p===g.setter){g.hint=String(a.h||'').trim().slice(0,100);return}
+ if(!race&&p===g.setter)return;
+ const arr=g.tries[p],abc=abc6(o.lang);
+ if(a.k==='clue6'&&o.hints&&!arr.includes('*')){
+  const options=[...g.word].filter(c=>abc.includes(c)&&!arr.includes(c));if(!options.length)return;
+  arr.push('*',rnd(options))
+ }else if(a.k==='letter'){
+  const c=clean6(a.l);if(c.length!==1||!abc.includes(c)||arr.includes(c))return;
+  arr.push(c);if(!g.word.includes(c))g.fails[p]++
+ }else if(a.k==='solve'){
+  const w=clean6(a.w);if(!w)return;
+  if(w===g.word)arr.push(...[...new Set(w)].filter(c=>abc.includes(c)&&!arr.includes(c)));else g.fails[p]++
+ }else return;
+ g.used=arr;g.errors=g.fails[p];
+ if(g.fails[p]>=o.lives)g.win=1-p;
+ else if([...g.word].every(c=>!abc.includes(c)||arr.includes(c))){
+  g.solved++;
+  if(o.mode==='run'&&g.solved<5)set6(g,draw6(g),'');else g.win=p
+ }
+}
+function hangView6(g,p){
+ const race=g.o.mode==='race',i=race?Math.max(0,p):1-g.setter,used=race&&p<0?[]:g.tries[i];
+ const abc=abc6(g.o.lang),opened=[...g.word].map(c=>!abc.includes(c)||used.includes(c));
+ return {setter:g.setter,has:!!g.word,used,errors:g.fails[i],fails:g.fails,solved:g.solved,hint:g.hint,correct:used.filter(c=>g.word.includes(c)),opened,mask:[...g.word].map((c,j)=>opened[j]||(!race&&g.o.mode!=='run'&&p===g.setter)||g.win!==null?c:'_').join('')}
+}
+function think6(v){
+ const {o,used,mask}=v,a=[...abc6(o.lang)].filter(c=>!used.includes(c));
+ const pool=bank6(o).filter(w=>w.length===mask.length&&[...w].every((c,i)=>mask[i]==='_'?!used.includes(c):c===mask[i]));
+ if(pool.length===1&&o.level>=2&&mask.split('_').length<=3)return {k:'solve',w:pool[0]};
+ const freq=c=>pool.reduce((n,w)=>n+Number(w.includes(c)),0)+('ОАИЕІНТСРВЛКМД'.includes(c)?.1:0);
+ const options=a.map(c=>[c,freq(c)]).sort((x,y)=>y[1]-x[1]);
+ return {k:'letter',l:rnd(options.slice(0,[12,5,2,1][o.level]))[0]}
+}
+const cell6=(n,x,y)=>x>=0&&x<n&&y>=0&&y<n?y*n+x:-1;
+const line6=(n,i,len,h)=>Array.from({length:len},(_,j)=>cell6(n,i%n+(h?j:0),Math.floor(i/n)+(h?0:j)));
+function area6(n,i,cross=false){
+ const cells=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)if(!cross||!x||!y)cells.push(cell6(n,i%n+x,Math.floor(i/n)+y));
+ return cells.filter(c=>c>=0)
+}
+function place6(o,f,i,len,h){
+ if(!Number.isInteger(i)||i<0||i>=o.n**2||o.ships.filter(x=>x===len).length<=f.filter(s=>s.length===len).length)return;
+ const s=line6(o.n,i,len,h),taken=new Set(f.flat());
+ if(s.every(c=>c>=0&&area6(o.n,c).every(j=>!taken.has(j))))return s
+}
+function shuffle6(o){
+ for(let k=0;k<100;k++){
+  const f=[];for(const len of o.ships.slice().sort((a,b)=>b-a)){
+   let s;for(let j=0;j<150&&!s;j++)s=place6(o,f,Math.floor(Math.random()*o.n**2),len,Math.random()<.5);
+   if(!s)break;f.push(s)
+  }if(f.length===o.ships.length)return f
+ }return []
+}
+const sunk6=(g,i)=>g.fleet[i].filter(s=>s.every(c=>g.shots[1-i].includes(c)));
+const price6=(v,key)=>v.o.mode==='chaos'&&v.bonus===key?0:powers6[key][1];
+function battle6(g,p,a){
+ const {n,ships,mode}=g.o,q=1-p,f=g.fleet[p],i=a.i;
+ if(!g.ready[p]){
+  if(a.k==='shuffle')g.fleet[p]=shuffle6(g.o);
+  if(a.k==='clear')g.fleet[p]=[];
+  if(a.k==='remove')g.fleet[p]=f.filter(s=>!s.includes(i));
+  if(a.k==='place'){
+   if(a.from!=null&&!f.some(s=>s.includes(a.from)&&s.length===a.len))return;
+   const rest=f.filter(s=>!s.includes(a.from)),s=place6(g.o,rest,i,a.len,!!a.h);
+   if(s)g.fleet[p]=[...rest,s]
+  }
+  if(a.k==='ready'&&f.length===ships.length){
+   g.ready[p]=true;
+   if(g.ready[q]){g.began=Date.now();g.allow=ships.length;g.deadline=g.o.seconds?g.began+g.o.seconds*1000:0}
+  }return
+ }
+ if(!g.ready[q]||p!==g.turn||a.k!=='move'||!Number.isInteger(i)||i<0||i>=n*n)return;
+ const power=a.power||'',shots=g.shots[p],enemy=g.fleet[q].flat(),targets=Array.from({length:n},(_,x)=>i-i%n+x),intact=c=>enemy.includes(c)&&!shots.includes(c);
+ if(power&&(!g.o.powers||!Object.hasOwn(powers6,power)||price6({o:g.o,bonus:g.free[p]},power)>g.energy[p]||power==='nuke'&&g.nuked[p]))return;
+ let cells=[i],intel='',hit=false;
+ if(power==='radar'){intel=coord6(n,i)+' · целых палуб в зоне — '+area6(n,i).filter(intact).length;cells=[]}
+ if(power==='plane'){const c=targets.find(intact);intel=c==null?'В ряду чисто':'Цель обнаружена · '+coord6(n,c);cells=[]}
+ if(power==='guard'){g.shield[p]=area6(n,i);cells=[]}
+ if(power==='fish')cells=targets.slice(0,1+(targets.findIndex(intact)<0?n:targets.findIndex(intact)));
+ if(power==='bomb'||power==='nuke')cells=area6(n,i,power==='bomb');
+ const left=n*n-shots.length;
+ if(power==='triple'){
+  if(!Array.isArray(a.cells)||a.cells.length!==Math.min(left,3)||new Set(a.cells).size!==a.cells.length||!a.cells.every(c=>Number.isInteger(c)&&c>=0&&c<n*n&&!shots.includes(c)))return;
+  cells=a.cells
+ }
+ if(cells.length&&cells.every(c=>shots.includes(c)))return;
+ if(power)g.energy[p]-=price6({o:g.o,bonus:g.free[p]},power);
+ if(power==='nuke')g.nuked[p]=true;
+ if(intel)g.intel[p]=intel;
+ const fired=cells.filter(c=>!shots.includes(c)),blocked=fired.filter(c=>g.shield[q].includes(c));
+ for(const c of fired)if(!blocked.includes(c)){shots.push(c);g.stats[p]++;if(enemy.includes(c))hit=true}
+ const dead=sunk6(g,q);
+ for(const s of dead)for(const c of s)for(const j of area6(n,c))if(!shots.includes(j))shots.push(j);
+ g.shot={p,i,power,cells:fired,blocked,hit,id:++g.turns,sank:dead.some(s=>s.some(c=>fired.includes(c)))};
+ if(dead.length===ships.length){g.win=p;return}
+ if(mode==='salvo'?--g.allow<=0:power||!hit){
+  g.turn=q;g.shield[q]=[];g.allow=ships.length-sunk6(g,q).length;
+  g.energy[p]=Math.min(10,g.energy[p]+1);
+  if(mode==='chaos')g.free[p]=rnd(Object.keys(powers6).filter(k=>k!=='nuke'))
+ }
+ if(g.o.seconds)g.deadline=Date.now()+g.o.seconds*1000
+}
+const coord6=(n,i)=>'АБВГДЕЖЗИКЛМНОП'[i%n]+(1+Math.floor(i/n));
+function seaView6(g,p){
+ const i=Math.max(0,p),q=1-i,show=p>=0||g.win!==null,dead=[sunk6(g,i),sunk6(g,q)];
+ const publicBoards=[i,q].map(k=>Array.from({length:g.o.n**2},(_,c)=>!g.shots[1-k].includes(c)?'':g.fleet[k].flat().includes(c)?'×':'•'));
+ const ships=show?g.fleet[i]:dead[0];
+ return {ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
+}
+function hunt6(v){
+ const {o,shots,hits,sunk}=v,n=o.n,free=Array.from({length:n*n},(_,i)=>i).filter(c=>!shots.includes(c)),wounds=hits.filter(c=>!sunk.includes(c));
+ const ends=wounds.flatMap(i=>area6(n,i,true).filter(c=>free.includes(c)&&(!wounds.some(j=>j!==i&&area6(n,i,true).includes(j))||area6(n,i,true).includes(2*i-c)&&wounds.includes(2*i-c))));
+ let i=rnd(ends.length?ends:free);
+ if(!ends.length&&o.level>=1){
+  const score=Array(n*n).fill(0),lens=o.ships.slice();for(const len of v.lost[1])lens.splice(lens.indexOf(len),1);
+  for(const c of free)for(const h of [false,true])for(const l of lens){
+   const s=line6(n,c,l,h);if(s.every(x=>x>=0&&!shots.includes(x)))for(const x of s)score[x]++
+  }
+  free.sort((a,b)=>score[b]-score[a]);i=rnd(free.slice(0,Math.max(1,Math.ceil(free.length*[1,.55,.18,.05][o.level]))))
+ }
+ const power=o.powers&&!ends.length&&o.level>0?['nuke','bomb','fish'].find(k=>!(k==='nuke'&&v.nuked)&&price6(v,k)<=v.energy&&(k!=='fish'||v.bonus===k)):'';
+ return {k:'move',i,power}
+}
+let alarm6;
+function clock6(){
+ clearTimeout(alarm6);
+ const g=G;if(!modes6[g?.type]||!g.o)return;
+ if(g.win===null&&g.deadline){
+  if(g.deadline<=Date.now()){g.win=1-g.turn;g.reason='Время вышло'}
+  else alarm6=setTimeout(()=>{if(G===g&&owner)sync()},g.deadline-Date.now()+5)
+ }
+ if(g.win!==null)g.ended||=Date.now()
+}
+function act6(g,p,a){
+ if(a.round&&a.round!==g.id)return;
+ clock6();
+ if(a.k==='again'&&g.win!==null||a.k==='settings6'&&p===0&&!evening.event&&(g.win!==null||!g.began||dev)){
+  const r=a.k==='again'?g.o:a.rules||{};
+  if(g.type==='hang'&&!bank6(rules6('hang',r)).length)return;
+  G={...fresh6(g.type,a.k==='again'?1-g.start:g.start,r),pl:g.pl};
+  if(dev)pref('level552',G.o.level);
+  return
+ }
+ if(g.win!==null)return;
+ if(a.k==='resign'){g.win=1-p;return}
+ if(g.type==='sea')battle6(g,p,a);else guess6(g,p,a)
+}

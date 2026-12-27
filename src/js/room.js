@@ -1,5 +1,5 @@
 const spectators={},profiles={},reactionSet=['👏','😂','🔥','❤️','😮','🤝'];
-let owner=!room,offer=null,transfer=null,lastMeta='',lastReact=-Infinity;
+let owner=!room,offer=null,transfer=null,lastMeta='';
 const replaceMap=(map,values)=>{for(const k of Object.keys(map))delete map[k];Object.assign(map,values)};
 const isWatching=v=>!!(v.spectators?.[me]||(v.pl&&!v.pl.includes(me))||(v.type==='spy'&&!v.playing));
 function publishSeat(){
@@ -21,17 +21,36 @@ function roleAction(s,a){
  if(G?.in&&!G.in.includes(s))return true;
  return false
 }
+const limits6=new Map();
+let refresh6=()=>{},ticker6;
+function rate6(seat,now,send=false){
+ const key=String(seat),r=limits6.get(key)||{times:[],until:0,strike:-Infinity};
+ if(now<r.until)return Math.ceil((r.until-now)/1000);
+ if(!send)return 0;
+ if(now-r.times.at(-1)<950)return -1;
+ r.times=r.times.filter(t=>now-t<10000);r.times.push(now);
+ if(r.times.length>=5){r.until=now+(now-r.strike<120000?60000:15000);r.strike=now;r.times=[]}
+ limits6.set(key,r);return 0
+}
 function reaction(m){
- if(!view||!reactionSet.includes(m.icon)||!Object.hasOwn(view.players,m.seat))return;
+ if(!view||!m||!reactionSet.includes(m.icon)||!Object.hasOwn(view.players,m.seat)||rate6(m.seat,Date.now(),true))return false;
  const n=node('reaction45',el('b',{},m.icon),view.players[m.seat]);
- n.role='status';document.querySelector('.reaction45')?.remove();document.body.append(n);
- setTimeout(()=>n.remove(),2200)
+ n.role='status';n.dataset.icon=m.icon;document.querySelector('.reaction45')?.remove();document.body.append(n);
+ setTimeout(()=>n.remove(),2200);return true
 }
 function reactBar(){
- return node('react45',...reactionSet.map(icon=>btn(icon,()=>{
-  if(Date.now()-lastReact<1300)return;
-  lastReact=Date.now();const m={icon,seat:me};reaction(m);emit('emoji45',m)
- })))
+ const label=el('small',{role:'status'});
+ const buttons=reactionSet.map(icon=>btn(icon,()=>{
+  const m={icon,seat:me};if(reaction(m))emit('emoji45',m);refresh6()
+ }));
+ clearInterval(ticker6);ticker6=null;
+ refresh6=()=>{
+  const left=rate6(me,Date.now());label.textContent=left?'Пауза · '+left+' с':'';
+  for(const b of buttons)b.disabled=!!left;
+  if(left&&!ticker6)ticker6=setInterval(refresh6,250);
+  if(!left&&ticker6){clearInterval(ticker6);ticker6=null}
+ };
+ refresh6();return node('react45',...buttons,label)
 }
 function member45(v,s,edit){
  const myself=s===me;
