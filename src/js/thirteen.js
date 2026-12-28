@@ -1,0 +1,127 @@
+'use strict';
+const new13=t=>t==='ember'||t==='orbit';
+for(const [t,title,tip,color,svg] of [
+ ['ember','Последняя искра','Забирай 1–3 искры. Кто забрал последнюю, побеждает.','#ffac5d','<path fill="#ff895d" d="M41 4Q78 45 45 62Q7 57 24 22L32 35Z"/><path fill="#fff2b0" d="M41 30Q59 52 42 60Q26 55 41 30"/>'],
+ ['orbit','Звёздный маршрут','Идите по соседним звёздам без диагоналей. Соберите больше очков до тупика.','#67ead9','<path stroke="#66eddb" stroke-width="5" fill="none" d="M14 54V21H61V51H40"/><path fill="#fff4ae" d="M40 32L45 46L59 51L45 56L40 70L35 56L21 51L35 46Z"/>']
+]){
+ NAMES[t]=title+' · BETA';INFO[t]=['✦',tip];pictures[t]=[color,svg];guides9[t]=tip;DUEL.push(t);EXTRA.push(t)
+}
+Object.assign(palette10,{ember:['#ff7855','#ffc55f'],orbit:['#57e1d3','#9384ff']});
+function init13(g,r={}){
+ if(g.type==='ember')g.pile=g.initial=r.amount||17;
+ else{
+  g.size=r.size||4;g.points=[0,0];g.pos=0;
+  g.track=Array.from({length:g.size**2},(_,i)=>i?rnd([1,2,3,4,5]):0)
+ }
+}
+function moves13(g){
+ if(g.type==='ember')return [1,2,3].filter(i=>i<=g.pile);
+ const n=Math.sqrt(g.track.length),p=g.pos;
+ return [p-n,p+n,p-1,p+1].filter(i=>g.track[i]>0&&(i%n===p%n||Math.floor(i/n)===Math.floor(p/n)))
+}
+function play13(g,p,a){
+ if(a.k!=='step13'||a.id!==g.id||p!==g.turn||g.win!==null||!moves13(g).includes(a.i))return;
+ g.last13=a.i;
+ if(g.type==='ember'){
+  g.pile-=a.i;if(!g.pile)g.win=p
+ }else{
+  g.pos=a.i;g.points[p]+=g.track[a.i];g.track[a.i]=0;
+  if(!moves13(g).length)g.win=g.points[0]===g.points[1]?'draw':Number(g.points[1]>g.points[0])
+ }
+ g.turn=1-p
+}
+function board13(v,mine){
+ const box=node('arena board13 '+v.type,el('p',{},guides9[v.type]));
+ const legal=moves13(v);
+ const move=(i,label)=>btn(label,()=>send({k:'step13',id:v.roundId,i}),legal.includes(i)?'lit13':'',!mine||!legal.includes(i));
+ if(v.type==='ember'){
+  box.append(el('h2',{},'Осталось · '+v.pile),node('sparks13',...Array.from({length:v.pile},()=>el('span',{},'✦'))),node('row',...[1,2,3].map(i=>move(i,'Взять '+i))))
+ }else{
+  const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':x?String(x):'·')));
+  grid.style.gridTemplateColumns='repeat('+Math.sqrt(v.track.length)+',1fr)';
+  box.append(el('h2',{},v.pl.map((s,i)=>v.players[s]+' · '+v.points[i]).join('   /   ')),grid)
+ }
+ return box
+}
+Object.assign(THEMES,{
+ 'Города России':'Псков Пермь Пенза Петрозаводск Подольск Пятигорск Москва Омск Томск Тула Орёл Казань Иркутск Воронеж Самара Уфа Киров Сочи Мурманск Архангельск Ярославль Екатеринбург Тюмень Вологда Магадан Сургут Тверь Владивосток Рязань Новосибирск Курск Красноярск Краснодар Калуга Саратов Ульяновск Хабаровск Оренбург Суздаль Выборг Коломна'.split(' '),
+ 'На кухне':'половник печь пергамент прихватка пароварка противень поварёшка пестик поднос пельменница пресс миска миксер вилка сковорода тёрка скалка кастрюля чайник венчик лопатка штопор сито дуршлаг блендер крышка нож'.split(' '),
+ 'Кино и съёмки':'премьера плёнка постановка продюсер павильон погоня титры дубль каскадёр режиссёр сценарий хлопушка монтаж грим костюмер декорации камера прожектор спецэффекты оператор трейлер субтитры заставка озвучка'.split(' '),
+ 'Заимствования':'лаваш шашлык плов хинкали брынза борщ драники галушки вареники папаха юрта караван чемодан базар сарай халат арбуз кефир айран кумыс тюбетейка пентхаус рюкзак айсберг футбол'.split(' ')
+});
+const pool13=(cats,letter)=>cats.flatMap(k=>THEMES[k]||[]).filter(w=>!letter||w.toUpperCase().startsWith(letter));
+function deal13(g){
+ const pool=pool13(topics,g.letter);
+ const picker=seats().sort((a,b)=>Number(bots.has(a))-Number(bots.has(b))).find(s=>s!==g.lead&&(!g.team||(team7(s)===team7(g.lead))===(g.source==='peer')));
+ g.options13=[];g.picker=picker;
+ if(['peer','enemy'].includes(g.source)&&picker!=null&&!bots.has(picker)){
+  g.word='';g.token13=uid();
+  while(g.options13.length<3&&pool.length){
+   const w=sample7(pool);g.options13.push(w);pool.splice(pool.indexOf(w),1)
+  }
+ }else g.word=sample7(pool)
+}
+
+const effects13={kraken:'Кракен',quake:'Землетрясение',tilt:'Переворот',ice:'Заморозка',stop:'Остановить у всех'};
+let active13,fxTimer13,checked13=0,last13='',serial13=0;
+function stop13(){
+ clearTimeout(fxTimer13);active13?.remove();active13=null;
+ $app.classList.remove('quake13','tilt13','ice13')
+}
+function show13(fx){
+ stop13();
+ if(fx==='stop'||on9('block13')||!Object.hasOwn(effects13,fx))return;
+ if(reduced()||pref('eco6')==='1')return notifyUser('Пранк · '+effects13[fx]);
+ const wrap=active13=node('fx13 '+fx);
+ if(fx==='kraken'){
+  wrap.innerHTML='<svg viewBox="0 0 900 400"><defs><linearGradient id="ink13" x2="0" y2="1"><stop stop-color="#ab83fc"/><stop offset="1" stop-color="#221356"/></linearGradient></defs>'+
+   repeats10(8,j=>{
+    const x=50+j*115,d=j<4?1:-1;
+    return '<g style="animation-delay:'+j*.065+'s"><path fill="url(#ink13)" d="M'+x+' 445q'+(-90*d)+' -90 0 -210t'+(14*d)+' -180q'+(94*d)+' 18 '+(28*d)+' 171t'+(51*d)+' 219Z"/>'+repeats10(5,i=>'<circle cx="'+(x+d*(21+Math.sin(i*.65)*27))+'" cy="'+(110+i*29)+'" r="'+(3+i)+'" fill="#ffd1dc"/>')+'</g>'
+   })+'<path fill="url(#ink13)" d="M310 435Q290 140 450 145Q610 140 590 435Z"/>'+[393,507].map(x=>'<ellipse cx="'+x+'" cy="270" rx="39" ry="26" fill="#ffe197"/><ellipse cx="'+x+'" cy="270" rx="7" ry="25" fill="#131022"/>').join('')+'</svg>'
+ }else $app.classList.add(fx+'13');
+ wrap.append(btn(effects13[fx]+' · Закрыть ×',stop13));
+ document.body.append(wrap);chime('surprise');fxTimer13=setTimeout(stop13,3300)
+}
+async function rpc13(op,recipient=-1,fx='',nonce=null){
+ if(!socialClient)throw Error('Дождись подключения профиля');
+ const {data,error}=await socialClient.rpc('mg_fx13',{op,lobby_id:roomId,recipient,fx,nonce});
+ if(error)throw Error('Проверь подключение и установку 13-owner.sql');
+ return data
+}
+async function receive13(ticket){
+ if(typeof ticket!=='string'||!/^[0-9a-f-]{36}$/.test(ticket)||ticket===last13||Date.now()-checked13<120)return;
+ checked13=Date.now();const seq=++serial13;
+ try{
+  const m=await rpc13('read',-1,'',ticket);
+  if(seq!==serial13||!m||m.ticket!==ticket||last13===ticket)return;
+  last13=ticket;if(m.to===-1||m.to===me)show13(m.fx)
+ }catch{}
+}
+async function panel13(){
+ if(!view)return notifyUser('Сначала войди в комнату');
+ if(document.querySelector('dialog[open]'))return notifyUser('Закрой открытое окно и нажми Alt + P');
+ try{
+  if(!dev&&!await rpc13('check'))return notifyUser('Панель доступна владельцу сайта');
+  const dlg=el('dialog',{className:'panel13',onclose:()=>dlg.remove()});
+  const target=el('select',{ariaLabel:'Получатель'},el('option',{value:'-1'},'Вся комната'),...Object.keys(view.players).filter(i=>!bots.has(+i)).map(i=>el('option',{value:i},view.players[i])));
+  const msg=el('p',{},dev?'Локальный просмотр':'Длительность до 3,3 с · Esc для выхода');
+  async function fire(fx){
+   try{
+    if(dev){dlg.close();show13(fx);return}
+    if(!online)throw Error('Нет связи с комнатой');
+    const m=await rpc13('issue',fx==='stop'?-1:+target.value,fx);
+    if(!m)throw Error('Подожди 3 секунды или проверь права');
+    const sent=await channel.send({type:'broadcast',event:'fx13',payload:m.ticket});
+    if(sent!=='ok')throw Error('Нет подтверждения отправки');
+    dlg.close();if(m.to===-1||m.to===me)show13(m.fx);else notifyUser('Отправлено · '+effects13[fx])
+   }catch(e){msg.textContent=e.message}
+  }
+  dlg.append(node('bar9',el('h2',{},'Пранки · BETA'),btn('×',()=>dlg.close())),target,node('actions13',...Object.entries(effects13).map(([k,title])=>btn(title,()=>fire(k),k==='stop'?'primary':''))),msg);
+  document.body.append(dlg);dlg.showModal()
+ }catch(e){notifyUser(e.message)}
+}
+addEventListener('keydown',e=>{
+ if(e.key==='Escape')stop13();
+ if(e.altKey&&e.code==='KeyP'&&!e.repeat){e.preventDefault();panel13()}
+});

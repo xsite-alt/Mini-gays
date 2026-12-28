@@ -12,7 +12,7 @@ THEMES['Герои фильмов']=[...new Set([...THEMES['Герои филь�
 THEMES.Фильмы.push(...THEMES['Кино и сериалы'],'Зелёная миля','Один дома','Назад в будущее','Остров проклятых','Бойцовский клуб');
 THEMES.Локации=PLACES;
 for(const k of ['Животные','Спорт','Космос','Музыка','Природа','Автомобили','На воде'])THEMES[k]=lex6[0][k];
-const team7=(s,v)=> (v?Object.keys(v.players).map(Number).filter(i=>!v.spectators?.[i]):seats()).indexOf(s)%2;
+const team7=(s,v)=> (v?Object.keys(v.players).map(Number).filter(i=>!v.spectators?.[i]):seats()).indexOf(s)%((v||G)?.trio?3:2);
 const choices7=(xs,fn,on,locked=false)=>node('chips7',...xs.map(x=>btn(String(x),()=>fn(x),on(x)?'primary':'',locked)));
 function topics7(v){
  const panel=el('details',{className:'panel7',open:!!ui6.topicsOpen,ontoggle:e=>ui6.topicsOpen=e.target.open},
@@ -20,8 +20,8 @@ function topics7(v){
 }
 function alias7(v,add){
  const ids=Object.keys(v.players).map(Number).filter(i=>!v.spectators?.[i]);
- if(!v.left&&me===v.lead&&ids.length>=4)add(btn(v.team?'Команды · вкл':'Каждый за себя',()=>send({k:'team7'}),'mode7'));
- if(v.team)add(node('teams7',...[0,1].map(i=>{
+ if(!v.source&&!v.left&&me===v.lead&&ids.length>=4)add(btn(v.team?'Команды · вкл':'Каждый за себя',()=>send({k:'team7'}),'mode7'));
+ if(v.team)add(node('teams7'+(v.trio?' triple13':''),...(v.trio?[0,1,2]:[0,1]).map(i=>{
  const members=ids.filter(s=>team7(s,v)===i);return node('panel7',el('strong',{},'Команда '+(i+1)+' · '+members.reduce((n,s)=>n+(v.scores[s]||0),0)),el('p',{},members.map(s=>v.players[s]).join(' · ')))})));
  if(v.summary?.length)add(node('panel7',el('b',{},'Угадано '+v.summary.filter(x=>x.s!==null).length+' из '+v.summary.length),node('chips7',...v.summary.map(x=>el('span',{className:x.s===null?'bad6':''},x.word+' · '+(x.s===null?'пропуск':v.players[x.s]||'игрок'))))))
 }
@@ -82,7 +82,7 @@ function special7(g,s,a){
   if(a.k==='guess')return !['talk','vote'].includes(g.phase);
   return g.phase!=='vote'
  }
- if(a.k==='team7'&&g.type==='alias'&&s===g.lead&&g.until<=Date.now()&&seats().length>=4)g.team=!g.team;
+ if(!g.source&&a.k==='team7'&&g.type==='alias'&&s===g.lead&&g.until<=Date.now()&&seats().length>=4)g.team=!g.team;
  if(g.pl?.[0]===s&&g.win===null){
   if(g.type==='memory'&&a.k==='deck7'&&!g.moves&&!g.open.length&&Object.hasOwn(decks7,a.deck)){g.deck=a.deck;g.cards=deck7(Math.sqrt(g.cards.length),g.deck)}
   if(g.type==='precision'&&a.k==='blind7'&&g.results.every(x=>x===null))g.blind=!g.blind

@@ -14,7 +14,11 @@ function margin10(t,side){
  const group=(s,cls='float10')=>'<g class="'+cls+'">'+s+'</g>';
  const text=(s,x,y,size)=>'<text fill="currentColor" font-size="'+size+'" font-weight="800" x="'+x+'" y="'+y+'">'+s+'</text>';
  let art='';
- if(t==='ttt'){
+ if(t==='ember'){
+  art=group(repeats10(5,j=>ring(150,315,49+j*22,2))+disc(150,315,43,fill))+repeats10(12,j=>group(path('M'+(j*27)+' 695l20 -87 11 64Z',3),'wave10'));
+ }else if(t==='orbit'){
+  art=group(repeats10(16,j=>ring(42+j%4*65,225+Math.floor(j/4)*65,17,j%3?2:7))+path('M42 225h130v130H42v65h195',6))+group(disc(172,355,13,fill));
+ }else if(t==='ttt'){
   art=group(side?ring(157,294,93,22)+ring(157,294,93,4):path('M80 217L234 371M234 217L80 371',23)+path('M80 217L234 371M234 217L80 371',4,'white'))+
    repeats10(12,j=>path('M'+(j*75-410)+' 770L450 445M-20 '+(447+j*j*2.6)+'H410',1.3));
  }else if(t==='four'){

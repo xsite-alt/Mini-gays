@@ -52,6 +52,7 @@ function paint10(c,e,n){
   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');circle(x,y,r,g)
  };
  if(k==='scan'){
+  circle(0,0,.2+1.45*(t*2%1),mint,.025);
   c.globalAlpha=Math.min(1,t*9,(1-t)*7);
   for(const d of [.57,1.08,1.6])circle(0,0,d,'#68ffd76b',.025);
   path([-1.6,0,1.6,0],'#66ffcf80',.025);path([0,-1.6,0,1.6],'#66ffcf80',.025);
@@ -64,7 +65,7 @@ function paint10(c,e,n){
   const d=.54*(1-(1-Math.min(1,t*2))**3),pts=[];
   for(let j=0;j<=6;j++)pts.push(d*Math.cos(j*pi/3),d*Math.sin(j*pi/3));
   c.globalAlpha=Math.min(1,t*6);path(pts,'#38b4ff55');path(pts,cyan,.048);
-  glow(0,0,.5,'#93eaff');path([-.19,0,-.05,.13,.2,-.15],'white',.065)
+  glow(0,0,.45+.16*Math.sin(t*pi*3),"#93eaff");path([-.19,0,-.05,.13,.2,-.15],'white',.065)
  }else if(k==='plane'){
   c.fillStyle='#41eaff30';c.fillRect(-n,-.48,n,.96);
   path([0,0,-2,-.48,-2,.48],'#62eaff66');
@@ -73,6 +74,7 @@ function paint10(c,e,n){
   path([.78,0,.2,-.11,.1,0,.2,.11],'#205395');glow(-.85,0,.34,cyan)
  }else if(k==='burst'){
   const q=1-(1-t)**3;c.globalAlpha=1-t;
+  c.save();c.scale(1,.52);for(let j=0;j<3;j++)circle(0,0,(.2+q*1.9)*(1-j*.16),j?"#aeedff8a":cyan,.05*(1-t)+.01);c.restore();
   glow(0,0,1.6-q*.25,hot);circle(0,0,q*1.5,'#ffedaf',.1*(1-t)+.01);
   for(let j=0;j<19;j++){
    const angle=j*2.4,d=(.6+(j*37%13)/12)*q,b=Math.sin(angle)*d+.6*t*t,h=Math.cos(angle)*d;
@@ -108,13 +110,13 @@ function cast10(sea,tiles,shot,n){
  const start=playback7.at10||Date.now();
  let last=-100;
  function frame(now){
-  if(!canvas.isConnected||reduced()||pref('eco6')==='1')return;
+  if(!canvas.isConnected||reduced()||pref("eco6")==="1"){canvas.remove();return}
   const t=(Date.now()-start)/ms;
   if(t>=1){canvas.remove();return}
-  if(now-last>=15){
+  if(now-last>=(document.hidden?120:15)){
    last=now;
    const bounds=canvas.getBoundingClientRect(),origin=tiles[0].getBoundingClientRect(),edge=tiles[1].getBoundingClientRect();
-   const unit=edge.left-origin.left,dpr=Math.min(devicePixelRatio,2);
+   const unit=edge.left-origin.left,dpr=Math.min(devicePixelRatio,2,1400/bounds.width);
    if(unit>0){
     const w=Math.round(bounds.width*dpr),h=Math.round(bounds.height*dpr);
     if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}

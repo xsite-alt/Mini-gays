@@ -13,7 +13,7 @@ function event5(s,a){
  if(s!==0)return;
  if(a.op==='cancel'){if(e?.done)G=null;evening.event=null;return}
  if(a.op==='advance'&&G?.win!=null&&e&&!e.done){
-  G=null;for(const i in flags)delete flags[i];return event5(0,{op:'play'})
+  G=null;for(const i in flags)delete flags[i];return event5(0,{op:'play',setup9:a.setup9})
  }
  if(G)return;
  if(!e){
@@ -55,7 +55,8 @@ function event5(s,a){
  if(!pl.every(i=>all.includes(i)))return;
  if(DUEL.includes(t))G={...newGame(t,e.kind==='series'?e.index%2:0),pl};
  else startGame(t,pl[0]);
- if(['vote','spin'].includes(e.kind)){evening.event=null;if(a.setup9)stage9(G,pl[0],saved9(t))}
+ if(['vote','spin'].includes(e.kind))evening.event=null;
+ if(a.setup9)stage9(G,pl[0],{...saved9(t),training:!evening.event&&saved9(t).training})
 }
 function settle5(){
  if(!G||G.logged||G.win===null)return;
@@ -139,12 +140,12 @@ function eventCard(v,e){
  }else box.append(node('current5',can?NAMES[e.game]+(DUEL.includes(e.game)?' · '+pair(e.ids.slice(0,2)):''):'Выбираем игру…'));
  if(e.done)box.append(node('current5',e.label));
  else if(!playing&&owner&&can)box.append(btn(next,()=>partySend('play',{setup9:true}),'primary'));
- else if(playing&&v.win!==null&&owner)box.append(btn(e.kind==='cup'&&v.win==='draw'?'Переиграть':'Следующая встреча',()=>partySend('advance'),'primary'));
+ else if(playing&&v.win!==null&&owner)box.append(btn(e.kind==='cup'&&v.win==='draw'?'Переиграть':'Следующая встреча',()=>partySend('advance',{setup9:true}),'primary'));
  return box
 }
 function gameHeader5(v){
  const tip={
-  ttt:'Собери линию из трёх знаков',four:'Нажми на любую клетку столбца',sea:'Расставь флот и потопи корабли соперника',hang:'Открывай буквы или назови слово целиком',alias:'Объясняй без однокоренных слов',croc:'Рисуй без букв и цифр',spy:'Вычисли, кто не знает секрет',rps:'Жесты откроются одновременно',memory:'Открой пару, чтобы ходить ещё раз',precision:'Чем меньше отклонение, тем лучше',identity:'Enter отправляет вопрос'
+  ttt:'Собери линию из трёх знаков',four:'Нажми на любую клетку столбца',sea:'Расставь флот и потопи корабли соперника',hang:'Открывай буквы или назови слово целиком',alias:'Объясняй без однокоренных слов',croc:'Рисуй без букв и цифр',spy:'Вычисли, кто не знает секрет',rps:'Жесты откроются одновременно',memory:'Открой пару, чтобы ходить ещё раз',precision:'Чем меньше отклонение, тем лучше',identity:v.voice?'Общайтесь голосом · Enter отправляет догадку':'Enter отправляет вопрос',ember:'Бери от одной до трёх искр',orbit:'Выбирай соседнюю звезду'
  };
  const shot=v.shot;
  const stat=v.b?'Ходов · '+v.b.filter(x=>x!==null).length:

@@ -13,6 +13,8 @@ function sounds(v) {                                  // звук по изме�
   const now = JSON.stringify([v.type, v.win, v.turn, v.b, v.shots, v.incoming, v.used, v.scores, v.voted]);
   if (before && now !== before && v.type) {
     if (v.win != null) (v.type === 'spy' ? (v.win === 'spy') === v.isSpy : v.win === v.p) ? (chime('win'), reduced()?null:confetti()) : beep(392, 330, 262);
+    else if(v.type==='ember')beep(320+v.pile*12,540+v.pile*10);
+    else if(v.type==='orbit')beep(430+v.pos*11,720+v.pos*8);
     else beep(v.turn === v.p ? 660 : 440);
   }
   before = now;
