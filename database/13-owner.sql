@@ -10,7 +10,7 @@ alter table mg35.fx13 enable row level security;
 do $$
 declare chosen uuid;
 begin
- select id into strict chosen from mg35.people where code=upper(trim('МОЙ_КОД'));
+ select id into strict chosen from mg35.people where code=upper(trim('51B8D6F4352E'));
  insert into mg35.fx13(operator_id) values(chosen)
  on conflict(singleton) do update set operator_id=excluded.operator_id,ticket=null,sent=null;
 exception when no_data_found then raise exception 'Проверь код друга в разделе Друзья';
