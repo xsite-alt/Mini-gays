@@ -14,7 +14,12 @@ function margin10(t,side){
  const group=(s,cls='float10')=>'<g class="'+cls+'">'+s+'</g>';
  const text=(s,x,y,size)=>'<text fill="currentColor" font-size="'+size+'" font-weight="800" x="'+x+'" y="'+y+'">'+s+'</text>';
  let art='';
- if(t==='ember'){
+ if(t==='chain'){
+  art=group(repeats10(5,j=>{
+   const x=side?155+60*Math.sin(j*2):145-60*Math.sin(j*2),y=126+j*105;
+   return '<g transform="translate('+x+' '+y+') rotate('+(j%2?12:-14)+')"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="'+fill+'" stroke="currentColor" stroke-width="3"/>'+text((side?'СЛОВА':'БУКВЫ')[j],-19,18,52)+'</g>'
+  }))
+ }else if(t==='ember'){
   art=group(repeats10(5,j=>ring(150,315,49+j*22,2))+disc(150,315,43,fill))+repeats10(12,j=>group(path('M'+(j*27)+' 695l20 -87 11 64Z',3),'wave10'));
  }else if(t==='orbit'){
   art=group(repeats10(16,j=>ring(42+j%4*65,225+Math.floor(j/4)*65,17,j%3?2:7))+path('M42 225h130v130H42v65h195',6))+group(disc(172,355,13,fill));

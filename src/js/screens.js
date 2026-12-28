@@ -91,7 +91,7 @@ function render() {
   if(event)add(eventCard(v,event));
 
   add(reactBar());
-  if(isWatching(v)&&!['ttt','four','hang','memory','ember','orbit'].includes(v.type)){add(watchScreen(v));return score()}
+  if(isWatching(v)&&!['ttt','four','hang','memory','ember','orbit','chain'].includes(v.type)){add(watchScreen(v));return score()}
   if(v.prep){add(prepare7(v));return score()}
   if(v.type==='spy')return spyUI7(v,add);
   if(['alias','croc'].includes(v.type)&&!v.left)add(topics7(v));
@@ -142,7 +142,7 @@ function render() {
 
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
-    if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));
+    if(v.type==='chain')add(chainUI133(v,mine));else if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));
     if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:v.voice?'Имя персонажа':'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(v.voice&&e.key==='Enter'){if(mine)send({k:'guess',w:field.value});return}if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,v.voice?btn('Задал вопрос голосом',()=>send({k:'ask',text:'Вопрос в Discord'}),'',!mine||q?.answer===null):btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
   }

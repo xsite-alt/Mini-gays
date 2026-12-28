@@ -110,6 +110,7 @@ function count65(o){
  return n+' '+(o.mode==='phrase'?['фраза','фразы','фраз']:['слово','слова','слов'])[k]+' в подборке'
 }
 function words6(v,shell){
+ if(v.o.strict)request133(v.o.lang);
  const {o,p,mask,used,errors}=v,race=o.mode==='race',coop=o.mode==='coop',auto=coop||race||o.mode==='run',setter=p===v.setter&&!auto,done=v.win!==null;
  if(coop){
   if(ui6.seq!==v.solved){ui6.answer='';ui6.seq=v.solved}
@@ -130,7 +131,7 @@ function words6(v,shell){
     field.spellcheck=false;field.className='secret7';field.name='puzzle-entry';let hidden=true;const eye=btn('Показать',()=>{hidden=!hidden;field.className=hidden?'secret7':'';eye.textContent=hidden?'Показать':'Скрыть'});eye.type='button';
     const submit=()=>{if(validate())send55(v,'word',{w:field.value,h:hint.value})};
     field.onkeydown=e=>{if(e.key==='Enter')submit()};
-    box.append(node('field6',field,eye),node('row',btn(o.strict?'✓ По словарю':'Свободный ввод',()=>send55(v,'free7'),'mode7'),msg));if(!o.cat&&o.strict&&o.mode!=='phrase')box.append(el('small',{},'Для ручного ввода · '+dictionary6[o.lang].size.toLocaleString('ru-RU')+' слов и форм'));
+    box.append(node('field6',field,eye),node('row',btn(o.strict?'✓ По словарю':'Свободный ввод',()=>send55(v,'free7'),'mode7'),msg));if(!o.cat&&o.strict&&o.mode!=='phrase')box.append(count133(o.lang));
     if(o.hints)box.append(hint);
     box.append(node('controls55',btn('Загадать',submit,'primary'),btn('Из словаря',random)))
    }else box.append(el('p',{},summary6('hang',o)),btn('Начать',random,'primary'))

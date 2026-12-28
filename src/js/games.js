@@ -8,7 +8,7 @@ function newGame(type, start = 0) {
   if(type==='memory') Object.assign(g,{cards:deck7(4),matched:[],open:[],points:[0,0],pending:false});
   if(type==='precision') Object.assign(g,{points:[0,0],roundKey:crypto.randomUUID(),target:rnd([1001,3021,5000,2345,4321]),results:[null,null],round:1});
   if(type==='identity') Object.assign(g,{characters:[rnd(CHARACTERS),rnd(CHARACTERS)],questions:[],guesses:[0,0]});
-  if(new13(type))init13(g);return g;
+  if(type==='chain')initChain133(g);if(new13(type))init13(g);return g;
 }
 function lineWin(b, w, h, n) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]) {
@@ -75,8 +75,9 @@ function applyAction9(seat, a) {
   if(modes6[G.type])return act6(G,p,a);
   if(isBoard55(G.type))return act55(p,a);
   if(G.win===null&&a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=deck7(a.size,G.deck);return;}
-  if (a.k === 'again') { if (G.win !== null) {if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
+  if (a.k === 'again') { if (G.win !== null) {if(G.type==='chain'){const old=G;G={...newGame('chain',1-old.start),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
   else if (G.win !== null) return;
+  else if(G.type==='chain')playChain133(G,p,a);
   else if(new13(G.type))play13(G,p,a);
   else if(EXTRA.includes(G.type)) extraAct(p,a);
 }
@@ -154,6 +155,7 @@ function viewFor(seat) {
   if (!DUEL.includes(G.type)) return v;
   const p = G.pl.indexOf(seat);
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
+  if(G.type==='chain')Object.assign(v,{cfg:G.cfg,start:G.start,words:G.words,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:Math.max(0,G.deadline133-Date.now())});
   if(new13(G.type))Object.assign(v,{pile:G.pile,track:G.track,pos:G.pos,points:G.points,last13:G.last13});
   if(G.type==='rps')Object.assign(v,{log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});

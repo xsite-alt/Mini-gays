@@ -18,14 +18,17 @@ function fresh6(t,start,r){
 const length6=(w,i)=>!i||(i===1?w.length<=5:i===2?w.length>=6&&w.length<=8:w.length>=9);
 function bank6(o){
  if(o.mode==='phrase')return clean6(phrases6[o.lang]).split('|');
- const d=lex6[o.lang];return [...new Set(o.cat?d[o.cat]:Object.entries(d).filter(([k])=>k!=='География · эксперт').flatMap(([,xs])=>xs))].filter(w=>length6(w,o.length))
+ const key=JSON.stringify([o.lang,o.cat,o.length]);
+ if(bankCache133.has(key))return bankCache133.get(key);
+ const d=lex6[o.lang];const words=[...new Set(o.cat?d[o.cat]:Object.entries(d).filter(([k])=>k!=='География · эксперт').flatMap(([,xs])=>xs))].filter(w=>length6(w,o.length));bankCache133.set(key,words);return words
 }
 function check6(w,o){
  const phrase=o.mode==='phrase',a=abc6(o.lang);
  if(!o.strict&&w.length>=3&&w.length<=(phrase?60:20)&&(/^[A-Z]+(?:[ '-][A-Z]+)*$/.test(w)||new RegExp("^["+a+"]+(?:[ '-]["+a+"]+)*$").test(w)))return '';
  if(w.length<(phrase?5:3)||w.length>(phrase?60:20)||!new RegExp('^['+a+']+(?:['+(phrase?' ':'')+(o.lang?"'":"-")+']['+a+']+)*$').test(w)||(!phrase&&w.includes('-'))||phrase&&!w.includes(' '))return phrase?'Введи фразу из нескольких слов, 5–60 знаков.':'Нужно 3–20 букв выбранного языка.';
  if(!length6(w,o.length))return 'Проверь длину слова в настройках.';
- const miss=w.split(' ').filter(s=>!dictionary6[o.lang].has(s));
+ const miss=w.split(' ').filter(s=>!dictionary6[o.lang].has(s)&&!inLex133(o.lang,s));
+ if(o.strict&&miss.length&&!lex133[o.lang].data&&lex133[o.lang].loading)return lex133[o.lang].failed?'Словарь недоступен. Повтори загрузку.':'Словарь загружается…';
  if(o.strict&&miss.length)return 'Нет в словаре. Проверь написание или выбери свободный ввод.';
  if(o.strict&&o.cat&&!lex6[o.lang][o.cat].includes(w))return 'Выбери слово из категории или поставь «Любая».';
  return ''

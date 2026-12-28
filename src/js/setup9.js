@@ -4,6 +4,7 @@ function config9(t,r={},n=2){
  if(!r||typeof r!=="object")r={};
  const pick=(k,xs)=>xs.includes(r[k])?r[k]:xs[0];
  const o=isBoard55(t)?options55(t,r):modes6[t]?rules6(t,r):{};
+ if(t==='chain')Object.assign(o,{lang:pick('lang',[0,1]),strict:r.strict!==false,goal:pick('goal',[5,10,20,50]),limit:pick('limit',[0,15,30,60]),first:pick('first',[0,1,2])});
  if(t==='memory')Object.assign(o,{size:pick('size',[4,6,8,10]),deck:pick('deck',Object.keys(decks7))});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
  if(t==='orbit')o.size=pick('size',[4,5]);
@@ -65,6 +66,7 @@ function begin9(g){
  const {config:r,first,ids}=g.setup9,t=g.type;
  if(isBoard55(t))Object.assign(g,board55(t,options55(t,r),first));
  if(modes6[t])Object.assign(g,fresh6(t,0,r));
+ if(t==='chain'){initChain133(g,r);g.start=g.turn=first}
  if(new13(t))init13(g,r);
  if(t==='identity')g.voice=r.voice;
  if(t==='memory'){g.deck=r.deck;g.cards=deck7(r.size,r.deck)}
@@ -167,7 +169,17 @@ function prepare9(v){
  if(t==='sea'&&r.mode==='custom'){
   field('Поле','n',[7,8,10,12,15]);field('Флот','fleet',[[0,'Полный'],[1,'Лёгкий'],[2,'По одному']]);toggle('Способности','powers')
  }
+ if(t==='chain'){
+  field('Язык','lang',[[0,'Русский'],[1,'Українська']]);
+  field('Слов для победы','goal',[5,10,20,50]);
+  field('Время на ход','limit',[[0,'Без таймера'],[15,'15 с'],[30,'30 с'],[60,'60 с']]);
+  field('Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
+  toggle('Проверять по словарю','strict');
+  body.append(el('p',{},r.lang?'Місто → озеро → осінь → ніч':'Привет → торт → тартар → рот'),el('small',{},'От 3 до 20 знаков. Ошибка не передаёт ход. Победит тот, кто первым наберёт цель.'));
+  if(r.strict)body.append(count133(r.lang))
+ }
  if(t==='hang'){
+  if(r.strict)body.append(count133(r.lang));
   field('Язык','lang',[[0,'Русский'],[1,'Українська']]);
   if(r.mode!=='phrase'){field('Категория','cat',[['','Любая'],...Object.keys(shelves6)]);field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])}
   if(r.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);

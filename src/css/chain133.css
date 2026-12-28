@@ -1,0 +1,21 @@
+#app[data-game=chain]{--acc:#4ebfa9}
+.chain133{width:min(650px,100%);margin:16px auto;padding:clamp(15px,3vw,30px);display:grid;gap:14px;text-align:center;border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#5adbb31c,transparent 57%),var(--card);box-shadow:0 20px 65px #060b191a}
+.duo133,.side133,.head133,.answer133,.trail133{display:flex;align-items:center;gap:10px}
+.side133{padding:12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.side133 .illustrated{width:32px;height:32px;flex:none}
+.side133 span:not(.illustrated){text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:700}
+.side133 b{margin-left:auto;white-space:nowrap}
+.current133{border-color:var(--acc);box-shadow:0 0 22px #39dfb11c}
+.head133{justify-content:center;text-transform:uppercase;font-size:12px;letter-spacing:.12em;font-weight:800;margin-top:6px;color:var(--mut)}
+.letter133{min-width:98px;padding:0 16px;height:98px;display:grid;place-items:center;margin:0 auto 6px;font-size:56px;font-weight:900;color:#11273a;background:linear-gradient(140deg,#a1ffe2,#64daca);border-radius:23px;box-shadow:0 6px #38a39c,0 12px 28px #4de1d42b;transform:rotate(-4deg)}
+.last133{font-size:clamp(18px,3vw,28px);font-weight:800;overflow-wrap:anywhere}
+.last133 b{color:var(--acc);text-decoration:underline;text-underline-offset:5px}
+.chain133 p,.chain133 small,.dict133{color:var(--mut);margin:0;line-height:1.45}
+.chain133 .bad6{color:#e86780}
+.answer133 input{min-width:0;flex:1;font-size:17px}
+.answer133 button{white-space:nowrap}
+.chain133 .resign133{background:transparent;color:var(--mut);justify-self:center;font-size:13px}
+.trail133{justify-content:center;flex-wrap:wrap;max-height:150px;overflow:auto;gap:7px}
+.trail133 span{background:#8784ff25;border-radius:9px;font-weight:700;overflow-wrap:anywhere;padding:7px 12px}
+.trail133 span:nth-child(even){background:#52d4b624}
+@media(max-width:540px){.side133{flex-wrap:wrap;justify-content:center;gap:4px;padding:7px;font-size:13px}.side133 b{width:100%}.answer133 button{padding:11px}}

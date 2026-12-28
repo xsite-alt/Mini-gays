@@ -217,7 +217,8 @@ function livePanel132(){
      if(!new13(t))add('Ничья',()=>finish65('draw'))
     }
     const flip=(k,name)=>add(name,()=>g[k]=!g[k],!!g[k]);
-    if(t==='sea'){
+    if(t==='chain'){add('Подобрать слово',()=>{const w=nouns133[g.cfg.lang].find(w=>!validate133(g,w));if(w)playChain133(g,g.turn,{k:'word133',id:g.id,seq:g.words.length,w})})}
+    else if(t==='sea'){
      if(!g.ready.every(Boolean))add('Сразу в бой',fleet65);
      add('∞ Энергия',()=>{g.infinite=!g.infinite;if(g.infinite){g.o.powers=true;g.energy[p]=10;g.nuked[p]=false}},g.infinite);
      flip('repeat','Мой ход всегда');flip('reveal','Видеть флот');

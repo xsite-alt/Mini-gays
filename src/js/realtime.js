@@ -29,7 +29,7 @@ function restore() {
 function sync() {
   if(!owner)return;
   if(dev&&(!G||G.win!=null)){lab65.auto=false;if(!G)lab65.undo=[]}
-  advance9();if(!G?.setup9){clock55();clock6();if(!G?.training9)settle5()}
+  advance9();clock133();if(!G?.setup9){clock55();clock6();if(!G?.training9)settle5()}
   if(G&&!G.id)G.id=uid()+uid();
   if(!G?.training9&&G?.type==='hang'&&G.win!==null&&!G.awarded&&G.win!=='draw'){
    const s=G.pl[G.win];
@@ -50,6 +50,7 @@ function botStep(){ if(G?.setup9||!G || G.win!==null)return; const g=G;
  if(!lab65.auto&&g.type==='precision'&&g.results.every(x=>x===null)&&autoBot)return;
  if(g.preview65||g.paused65||g.type==='spy'&&g.phase!=='vote')return;
  if(local65()&&(!g.pl||lab65.auto||bots.has(g.pl[g.turn])||g.type==='sea'&&!g.ready[1]))save65(); let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
+if(g.type==='chain'){if(plays(g.pl[g.turn]))chainBot133(g);return}
 if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>plays(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>plays(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!plays(seat))return;if(new13(g.type))a={k:'step13',i:rnd(moves13(g)),id:g.id};if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='memory'&&lab65.auto&&lab65.fast&&g.open.length===1)a={k:'flip',i:g.cards.findIndex((c,i)=>c===g.cards[g.open[0]]&&i!==g.open[0]&&!g.matched.includes(i))};if(g.type==='precision')a={k:'stop',key:g.roundKey,ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:lab65.auto&&lab65.fast?g.characters[p]:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
 if(DUEL.includes(g.type)){ let p=g.turn;if(g.type==="hang"&&g.word&&g.o.mode==="race")p=lab65.auto?(g.tries[0].length<=g.tries[1].length?0:1):g.pl.findIndex(s=>plays(s)); if(g.type==='sea'){p=g.pl.findIndex((s,i)=>plays(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!plays(seat))return;
 if(isBoard55(g.type))return botTurn55(g,seat);
