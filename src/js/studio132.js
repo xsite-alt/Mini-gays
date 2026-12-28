@@ -243,7 +243,7 @@ function livePanel132(){
     }else if(t==='precision'){
      for(const ms of [0,10,500])add('+'+ms+' мс',()=>extraAct(p,{k:'stop',key:g.roundKey,ms:g.target+ms}))
     }else if(t==='rps')add('Матчбол',()=>g.points=[(g.goal||3)-1,(g.goal||3)-1]);
-    else if(t==='identity')add('Угадать',()=>act(0,{k:'guess',w:g.characters[p]}));
+    else if(t==='identity')add('Угадать',()=>act(0,{k:'guess',w:g.characters[p],id:g.id,rev134:g.rev134}));
     else if(t==='alias'||t==='croc'){
      add('Смена ведущего',()=>{g.lead=nextSeat(g.lead);if(t==='alias'){g.until=0;g.summary=[];g.word=''}else freshWord(g)});
      if(t==='croc'||g.until>Date.now())add('Другое слово',()=>freshWord(g))

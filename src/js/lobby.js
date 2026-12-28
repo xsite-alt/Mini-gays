@@ -42,7 +42,7 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 13.3',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 13.4',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
  $app.append(node('layout',panel,content));draw();if(focused===gameSearch)gameSearch.focus()

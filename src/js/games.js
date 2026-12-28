@@ -75,7 +75,7 @@ function applyAction9(seat, a) {
   if(modes6[G.type])return act6(G,p,a);
   if(isBoard55(G.type))return act55(p,a);
   if(G.win===null&&a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=deck7(a.size,G.deck);return;}
-  if (a.k === 'again') { if (G.win !== null) {if(G.type==='chain'){const old=G;G={...newGame('chain',1-old.start),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
+  if (a.k === 'again') { if (G.win !== null) {if(G.type==='identity'){const old=G;G={...newGame('identity',1-old.start),pl:old.pl,id:uid()};init134(G,config9('identity',old));return}if(G.type==='chain'){const old=G;G={...newGame('chain',1-old.start),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
   else if (G.win !== null) return;
   else if(G.type==='chain')playChain133(G,p,a);
   else if(new13(G.type))play13(G,p,a);
@@ -86,7 +86,7 @@ function extraAct(p,a){const g=G;
  if(g.type==='rps'&&a.k==='choose'&&[0,1,2].includes(a.i)&&g.choices[p]===null){g.choices[p]=a.i;if(g.choices.every(x=>x!==null)){const [x,y]=g.choices;const w=x===y?-1:(x-y+3)%3===1?0:1;g.last={choices:[x,y],w};(g.log7??=[]).push(g.last);if(w>=0&&++g.points[w]>=(g.goal||3))g.win=w;g.choices=[null,null];g.round++;}}
  if(g.type==='memory'&&a.k==='flip'&&p===g.turn&&!g.pending&&Number.isInteger(a.i)&&a.i>=0&&a.i<g.cards.length&&!g.matched.includes(a.i)&&!g.open.includes(a.i)){g.open.push(a.i);if(g.open.length===2){g.moves=(g.moves||0)+1;const [x,y]=g.open;if(g.cards[x]===g.cards[y]){g.matched.push(x,y);g.owners??={};g.owners[x]=g.owners[y]=p;g.points[p]++;g.open=[];if(g.matched.length===g.cards.length)g.win=g.points[0]===g.points[1]?'draw':g.points[0]>g.points[1]?0:1;}else{g.pending=true;setTimeout(()=>{if(G!==g)return;g.open=[];g.pending=false;g.turn=1-p;sync();},1100);}}}
  if(g.type==='precision'&&a.k==='stop')stop132(g,p,a);
- if(g.type==='identity'){if(a.k==='ask'&&p===g.turn&&!g.questions.some(q=>q.answer===null)&&String(a.text||'').trim())g.questions.push({p,text:String(a.text).trim().slice(0,120),answer:null});if(a.k==='answer'&&['Да','Нет','Не знаю'].includes(a.text)){const q=g.questions.at(-1);if(q&&q.p!==p&&q.answer===null){q.answer=a.text;g.turn=1-p;}}if(a.k==='guess'&&String(a.w||'').trim()&&p===g.turn&&!g.questions.some(q=>q.answer===null)){g.guesses[p]++;if(String(a.w).trim().toLowerCase()===g.characters[p].toLowerCase())g.win=p;else{g.questions.push({p,text:'Попытка: '+String(a.w).slice(0,60),answer:'Нет'});g.turn=1-p;}}}
+ if(g.type==='identity')play134(g,p,a);
 }
 function party(seat, a) {
   const point = (s,n)=>{if(G.training9)return;scores[s]=(scores[s]||0)+n;G.delta??={};G.delta[s]=(G.delta[s]||0)+n};
@@ -160,7 +160,7 @@ function viewFor(seat) {
   if(G.type==='rps')Object.assign(v,{log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{points:G.points,previous132:G.previous132,clock132:G.clock132,blind:G.blind,roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
-  if(G.type==='identity')Object.assign(v,{voice:G.voice,other:p>=0?G.characters[1-p]:'',own:G.win!==null&&p>=0?G.characters[p]:'',guesses:G.guesses,questions:G.questions});
+  if(G.type==='identity')Object.assign(v,project134(G,p));
   if(isBoard55(G.type)){
     const {o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped}=G;
     Object.assign(v,{legacyBoard:G.legacyBoard,o,b,lastCell,winning,order,ply,trail,tally,up,offer,rematch,start,reason,flipped,popped,remaining:G.deadline?Math.max(0,G.deadline-Date.now()):0});

@@ -8,7 +8,7 @@ function config9(t,r={},n=2){
  if(t==='memory')Object.assign(o,{size:pick('size',[4,6,8,10]),deck:pick('deck',Object.keys(decks7))});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
  if(t==='orbit')o.size=pick('size',[4,5]);
- if(t==='identity')o.voice=r.voice===true;
+ if(t==='identity')Object.assign(o,{voice:r.voice===true,manual:r.manual===true,lang:pick('lang',[0,1]),topic:pick('topic',topics134)});
  if(t==='precision')Object.assign(o,{blind:r.blind===true,pace:pick('pace',[0,1,2,3,4,5,6,7]),digits:pick('digits',[3,2,1]),range:pick('range',[3000,0,-1,500,1000,10000,15000,30000,60000]),custom:Number.isInteger(r.custom)?Math.min(60000,Math.max(500,r.custom)):2500,goal:pick('goal',[1,3,5,10])});
  if(t==='croc')o.skill=pick('skill',[0,1,2,3]);
  if(t==='rps')o.goal=pick('goal',[3,5]);
@@ -23,6 +23,7 @@ function config9(t,r={},n=2){
  return {...o,training:r.training===true,countdown:r.countdown!==false}
 }
 function saved9(t){
+ if(t==='identity'){try{return {manual:true,...JSON.parse(pref('last9-'+t)||'{}')}}catch{return {manual:true}}}
  try{return JSON.parse(pref('last9-'+t)||'null')||{level:dev?level552():1}}catch{return {}}
 }
 function stage9(g,by,r){
@@ -68,7 +69,7 @@ function begin9(g){
  if(modes6[t])Object.assign(g,fresh6(t,0,r));
  if(t==='chain'){initChain133(g,r);g.start=g.turn=first}
  if(new13(t))init13(g,r);
- if(t==='identity')g.voice=r.voice;
+ if(t==='identity')init134(g,r);
  if(t==='memory'){g.deck=r.deck;g.cards=deck7(r.size,r.deck)}
  if(t==='rps')g.goal=r.goal;
  if(t==='precision')target132(g,r);
@@ -107,7 +108,7 @@ const guides9={
  rps:'Камень бьёт ножницы, ножницы режут бумагу, бумага накрывает камень.',
  memory:'Открывай по две карты. Нашёл пару — ходишь ещё раз.',
  precision:'Останови таймер как можно ближе к цели.',
- identity:'Задавай вопросы о своём персонаже и угадай его раньше соперника.'
+ identity:'Загадайте друг другу персонажа, предмет или что угодно. Первым угадай свой ответ.'
 };
 let userWords9={};
 function demo9(t,k,o){
@@ -141,6 +142,7 @@ function prepare9(v){
  function toggle(title,k){body.append(switch9(title,r[k],()=>set(k,!r[k]),!edit))}
  const modes=presets55[t]||modes6[t];
  body.append(el('h3',{},modes?'Режим':'Правила'));
+ if(t==='hang'||t==='chain')body.append(el('h3',{},'Словарь'),languages134(r.lang,l=>set('lang',l),!edit));
  if(modes){
   const cards=node('modes9');
   for(const [k,item] of Object.entries(modes)){
@@ -170,7 +172,7 @@ function prepare9(v){
   field('Поле','n',[7,8,10,12,15]);field('Флот','fleet',[[0,'Полный'],[1,'Лёгкий'],[2,'По одному']]);toggle('Способности','powers')
  }
  if(t==='chain'){
-  field('Язык','lang',[[0,'Русский'],[1,'Українська']]);
+
   field('Слов для победы','goal',[5,10,20,50]);
   field('Время на ход','limit',[[0,'Без таймера'],[15,'15 с'],[30,'30 с'],[60,'60 с']]);
   field('Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
@@ -180,7 +182,7 @@ function prepare9(v){
  }
  if(t==='hang'){
   if(r.strict)body.append(count133(r.lang));
-  field('Язык','lang',[[0,'Русский'],[1,'Українська']]);
+
   if(r.mode!=='phrase'){field('Категория','cat',[['','Любая'],...Object.keys(shelves6)]);field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])}
   if(r.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);
   if(!['race','run','coop'].includes(r.mode))toggle('Проверять по словарю','strict');
@@ -195,7 +197,13 @@ function prepare9(v){
  if(t==='rps')field('До побед','goal',[3,5]);
  if(t==='ember')field('Искры','amount',[17,21,25]);
  if(t==='orbit')field('Сектор','size',[[4,'4 × 4'],[5,'5 × 5']]);
- if(t==='identity')toggle('Discord · вопросы голосом · BETA','voice');
+ if(t==='identity'){
+  body.append(choices7(['Друг другу','Случайно'],s=>set('manual',s==='Друг другу'),s=>r.manual===(s==='Друг другу'),!edit),
+   el('p',{className:'note9'},r.manual?'Каждый пишет ответ для друга. Можно выбрать подсказку из списка идей.':'Сайт раздаст два разных ответа.'),
+   el('h3',{},r.manual?'Язык идей':'Язык ответов'),languages134(r.lang,l=>set('lang',l),!edit,false));
+  field(r.manual?'Тема идей':'Тема','topic',topics134);
+  toggle('Discord · вопросы голосом · BETA','voice')
+ }
  if(t==='precision'){
   field('Режим','pace',pace132.map((x,i)=>[i,x]));
   field('Цель','range',[[0,'Случайно · 0,5–60 с'],[-1,'Своя'],...[500,1000,3000,5000,10000,15000,30000,60000].map(x=>[x,x/1000+' с'])]);

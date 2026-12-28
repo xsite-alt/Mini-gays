@@ -55,7 +55,7 @@ function settings6(v){
   const nums=xs=>xs.map(x=>[x,String(x)]),yn=[[true,'Да'],[false,'Нет']];
   field('Режим','mode',Object.entries(modes6[v.type]));box.append(el('small',{},summary6(v.type,o)));
   if(!sea){
-   if(o.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);else field('Комбо и последний шанс','arcade',yn);field('Словарь','lang',[[0,'Русский'],[1,'Українська']]);
+   if(o.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);else field('Комбо и последний шанс','arcade',yn);box.append(languages134(o.lang,l=>{r.lang=l;build()},!can));
    if(o.mode!=='phrase'){
     field('Категория','cat',[['','Любая'],...Object.keys(shelves6).map(c=>[c,c])]);
     field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])

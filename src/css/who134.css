@@ -1,0 +1,24 @@
+.languages134,.duet134{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;width:100%}
+#app .languages134 button,dialog .languages134 button{display:grid;gap:6px;padding:15px 12px;text-align:left;white-space:normal;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;opacity:1}
+.languages134 small{font-size:12px;line-height:1.4;color:var(--mut);font-weight:500}
+#app .languages134 button.selected134,dialog .languages134 button.selected134{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--card));box-shadow:0 3px 16px #7063ff18}
+#app[data-game=identity]{--acc:#cd74ae}
+.who134{max-width:670px;margin:16px auto;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 0 0,#df6aa51c,transparent 55%),var(--card);box-shadow:var(--shadow);text-align:center;overflow-wrap:anywhere}
+.who134,.who134 form,.secret134{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.who134 input{min-width:0;width:100%}
+.who134 h2,.who134 .chips7{margin:0}
+.who134 .chips7{justify-content:center}
+.who134 small,.who134 summary{color:var(--mut);font-size:13px}
+.who134 .bad6{color:#e97092}
+.who134 .bad6:empty{display:none}
+.who134 summary{cursor:pointer;text-align:left;padding:6px 0}
+.ideas134,.secret134{background:color-mix(in srgb,#c686ff 8%,var(--bg));padding:16px;border-radius:18px;border:1px solid var(--line)}
+.ideas134{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ideas134>button,.secret134 button{font-size:13px;padding:7px 12px;background:transparent;justify-self:center}
+.secret134{gap:8px;align-content:center}
+.secret134 strong{font-size:clamp(22px,3vw,31px);line-height:1.2}
+.who134 .send134{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.log134{max-height:220px;overflow:auto;text-align:left;scrollbar-width:thin}
+.entry134{padding:12px 4px;border-top:1px solid var(--line);display:grid;align-items:center;gap:12px;grid-template-columns:20% 1fr auto;font-size:14px}
+.entry134 b{color:var(--acc)}
+@media(max-width:520px){.duet134,.who134 .send134{grid-template-columns:1fr}.ideas134{justify-content:center}.entry134{grid-template-columns:1fr auto}.entry134 small{grid-column:1/-1}}

@@ -12,7 +12,7 @@ function reward55(items,v){
 function exit55(){
  if(!d55.visible)return;
  d55.visible=false;d55.id='';d55.last='';clearInterval(d55.clock);clearTimeout(d55.play);
- d55.popup?.close();document.title='MiniGays';
+ d55.popup?.close();document.title='MiniGays 13.4';
  document.documentElement.classList.remove('focus55');
  if(document.fullscreenElement===document.documentElement)document.exitFullscreen?.()
 }
@@ -244,7 +244,7 @@ function render55(v,changed){
   if(live&&document.hidden&&typeof navigator!=='undefined')navigator.vibrate?.(40)
  }
  d55.last=key;
- document.title=live&&document.hidden?'Твой ход! · MiniGays':'MiniGays';
+ document.title=live&&document.hidden?'Твой ход! · MiniGays 13.4':'MiniGays 13.4';
  const stage=node('stage55 '+(f?'drop55':'neon55')+(reduced()?' still55':''));
  if(!isDark())stage.classList.add('light55');
  stage.dataset.skin=pref('surface55')||'0';stage.dataset.colors=pref(f?"colors55":"xo6")||'0';
@@ -291,7 +291,7 @@ function render55(v,changed){
  if(changed)window.scrollTo({top:0,behavior:'instant'})
 }
 document.addEventListener('visibilitychange',()=>{
- document.title=d55.visible&&document.hidden&&view?.p===view?.turn&&view.win===null?'Твой ход! · MiniGays':'MiniGays'
+ document.title=d55.visible&&document.hidden&&view?.p===view?.turn&&view.win===null?'Твой ход! · MiniGays 13.4':'MiniGays 13.4'
 });
 addEventListener('keydown',e=>{
  if(view?.setup9||document.querySelector('dialog[open]'))return;

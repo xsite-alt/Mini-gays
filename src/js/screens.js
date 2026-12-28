@@ -141,9 +141,15 @@ function render() {
   if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель: играют ' + who(0) + ' и ' + who(1)}));
 
   if(EXTRA.includes(v.type)){
-    add(el('p',{className:'status',textContent:v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
+    add(el('p',{className:'status',textContent:v.type==='identity'&&v.setting?'Загадываем друг другу':v.type==='identity'&&v.win===null&&v.questions.at(-1)?.answer===null?(v.questions.at(-1).p===v.p?'Вопрос отправлен':'Твой ответ'):v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
     if(v.type==='chain')add(chainUI133(v,mine));else if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));
-    if(v.type==='identity'){const q=v.questions.at(-1);const field=el('input',{placeholder:v.voice?'Имя персонажа':'Твой вопрос или имя персонажа',maxLength:120,onkeydown:e=>{if(v.voice&&e.key==='Enter'){if(mine)send({k:'guess',w:field.value});return}if(e.key==='Enter'&&mine&&q?.answer!==null&&field.value.trim())send({k:'ask',text:field.value})}});add(el('section',{className:'arena'},el('h2',{textContent:'🎭 Персонаж соперника: '+v.other}),el('p',{textContent:'Задавай вопросы о СВОЁМ скрытом персонаже. Соперник отвечает. Когда знаешь имя — нажми «Угадать».'}),el('p',{textContent:q?.answer===null?(q.p===v.p?'Ожидаем ответ соперника':'Ответь на вопрос соперника'):mine?'Твоя очередь задавать вопрос':'Очередь соперника'}),el('p',{textContent:v.own?'Твой персонаж: '+v.own:'Твой персонаж скрыт'}),...v.questions.map(x=>el('p',{textContent:who(x.p)+': '+x.text+' — '+(x.answer||'…')})),q&&q.answer===null&&q.p!==v.p&&v.p>=0?el('div',{className:'row'},...['Да','Нет','Не знаю'].map(x=>btn(x,()=>send({k:'answer',text:x})))):el('div',{className:'row'},field,v.voice?btn('Задал вопрос голосом',()=>send({k:'ask',text:'Вопрос в Discord'}),'',!mine||q?.answer===null):btn('Спросить',()=>send({k:'ask',text:field.value}),'',!mine||q?.answer===null),btn('Угадать',()=>send({k:'guess',w:field.value}),'primary',!mine||q?.answer===null))));}
+    if(v.type==='identity'){
+     add(who134(v,mine));
+     if(focused?.dataset?.who&&!changed){
+      const f=document.querySelector('[data-who="'+focused.dataset.who+'"]');
+      f?.focus({preventScroll:true});f?.setSelectionRange(focused.selectionStart,focused.selectionEnd)
+     }
+    }
     score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
   }
   score();
