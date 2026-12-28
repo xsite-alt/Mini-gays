@@ -48,7 +48,7 @@ function render() {
   }
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
-  if(local65())add(labPanel65());
+  if(local65())add(labPanel65());else if(live132())add(livePanel132());
   const v = view.setup9?view:view.type==='rps'?frame8(view):view.type==='sea'?navalFrame7(view):view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score=()=>add(node('game-score',...(v.pl?v.pl.map(String):Object.keys(v.players).filter(s=>!v.spectators?.[s])).map(s=>{
     const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;

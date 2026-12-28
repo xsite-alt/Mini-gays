@@ -128,5 +128,7 @@ async function panel13(tab='Эффекты'){
 }
 addEventListener('keydown',e=>{
  if(e.key==='Escape')stop13();
- if(!e.repeat&&((e.altKey&&e.code==='KeyP')||(e.key==='F2'&&!dev)))panel13(e.key==='F2'?'Лаборатория':'Эффекты')
+ if(e.repeat)return;
+ if(e.altKey&&e.code==='KeyP')panel13();
+ if(e.key==='F2'&&!dev&&!document.querySelector('dialog[open]'))toggleLive132()
 });

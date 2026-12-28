@@ -108,10 +108,6 @@ function hello(){
 }
 
 function connect() {
-  if(!room&&!dev&&new URLSearchParams(location.search).get('workspace')==='1'&&window.supabase){
-   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'mg35-user',detectSessionInUrl:false}});
-   return workspace132(client)
-  }
   if(room&&!validRoom(room))return fail('Проверь код комнаты.');
   if (dev) { roomId='TEST'; ready=true; note='Локальная тестовая комната'; sync(); return; }
   if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');

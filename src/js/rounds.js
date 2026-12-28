@@ -100,7 +100,7 @@ function guess6(g,p,a){
   if(o.arcade&&w===g.word&&!g.lastChance[p]&&arr.length<=2&&o.mode!=='run')g.risk=p;
   if(w===g.word)arr.push(...[...new Set(w)].filter(c=>abc.includes(c)&&!arr.includes(c)));else g.fails[p]++
  }else return;
- if(dev&&g.infinite&&g.pl[p]===0)g.fails[p]=before;
+ if((dev||live132())&&g.infinite&&g.pl[p]===0)g.fails[p]=before;
  if(o.arcade){
   const miss=g.fails[p]>before;
   g.reward[p]=false;
@@ -216,14 +216,14 @@ function battle6(g,p,a){
  for(const s of dead)for(const c of s)for(const j of area6(n,c))if(!shots.includes(j))shots.push(j);
  g.shot={p,i,power,dir,cells:fired,blocked,hit,id:++g.turns,sank:dead.some(s=>s.some(c=>fired.includes(c)))};
  g.log65=[{turn:g.turns,p,power,i:power==='guard'?-1:i,hits:fired.filter(c=>!blocked.includes(c)&&enemy.includes(c)).length,sank:g.shot.sank,blocked:blocked.length},...(g.log65||[])].slice(0,8);
- if(dev&&g.infinite&&g.pl?.[p]===0){g.energy[p]=10;g.nuked[p]=false}
+ if((dev||live132())&&g.infinite&&g.pl?.[p]===0){g.energy[p]=10;g.nuked[p]=false}
  if(dead.length===ships.length){g.win=p;return}
  if(mode==='salvo'?--g.allow<=0:power||!hit){
   g.turn=q;g.shield[q]=[];g.allow=ships.length-sunk6(g,q).length;
   g.energy[p]=Math.min(10,g.energy[p]+1);
   if(mode==='chaos')g.free[p]=rnd(Object.keys(powers6).filter(k=>k!=='nuke'))
  }
- if(dev&&g.repeat&&g.pl?.[p]===0)g.turn=p;
+ if((dev||live132())&&g.repeat&&g.pl?.[p]===0)g.turn=p;
  if(g.o.seconds)g.deadline=Date.now()+g.o.seconds*1000
 }
 const coord6=(n,i)=>'АБВГДЕЖЗИКЛМНОП'[i%n]+(1+Math.floor(i/n));
@@ -231,7 +231,7 @@ function seaView6(g,p){
  const i=Math.max(0,p),q=1-i,show=p>=0||g.win!==null,dead=[sunk6(g,i),sunk6(g,q)];
  const publicBoards=[i,q].map(k=>Array.from({length:g.o.n**2},(_,c)=>!g.shots[1-k].includes(c)?'':g.fleet[k].flat().includes(c)?'×':'•'));
  const ships=show?g.fleet[i]:dead[0];
- return {scan:p>=0?g.scan?.[i]:null,log65:g.log65||[],unlimited:dev&&g.infinite&&g.pl?.[p]===0,ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null||dev&&g.reveal&&g.pl?.[p]===0?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
+ return {scan:p>=0?g.scan?.[i]:null,log65:g.log65||[],unlimited:(dev||live132())&&g.infinite&&g.pl?.[p]===0,ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null||(dev||live132())&&g.reveal&&g.pl?.[p]===0?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
 }
 function hunt6(v){
  const {o,shots,hits,sunk}=v,n=o.n,free=Array.from({length:n*n},(_,i)=>i).filter(c=>!shots.includes(c)),wounds=hits.filter(c=>!sunk.includes(c));

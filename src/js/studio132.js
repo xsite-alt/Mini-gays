@@ -4,14 +4,6 @@ addEventListener('error',e=>{if(e.message){issues132.unshift(e.message.slice(0,1
 async function allowed132(){
  try{return await rpc13('check')===true}catch{return false}
 }
-async function workspace132(client){
- socialClient=client;
- const exit=()=>location.replace(location.pathname);
- if(!await allowed132())return exit();
- dev=true;lab65.open=true;friendData={code:'DEMO',friends:[botFriend]};
- connect();
- setInterval(async()=>{if(!await allowed132())exit()},60000)
-}
 function sections132(tab,dlg){
  const game=G,roomKey=roomId;
  const control=(title,fn,disabled=false)=>btn(title,async()=>{
@@ -19,7 +11,8 @@ function sections132(tab,dlg){
   fn();dlg.close();sync()
  },'',disabled||!owner);
  if(tab==='Лаборатория'){
-  dlg.append(el('p',{},'Тесты с ботами в отдельной вкладке · F2'),dev?btn('Показать',()=>{dlg.close();lab65.open=true;render()}):el('a',{href:location.pathname+'?workspace=1',target:'_blank',rel:'noopener'},'Открыть лабораторию ↗'))
+  dlg.append(el('p',{},'Комната '+roomId+' · '+Object.values(view.players).join(' · ')),
+   btn(lab65.open?'Скрыть панель · F2':'Открыть здесь · F2',()=>{dlg.close();toggleLive132()},'primary'))
  }else if(tab==='Игроки'){
   for(const id of Object.keys(view.players)){
    const name=view.players[id],s=+id;
@@ -149,4 +142,119 @@ function timer132(v,box){
   prev.results.forEach((ms,i)=>{const d=ms-prev.target;box.append(el('b',{},v.players[v.pl[i]]+' · '+fmt(ms)+' с · '+(d>0?'+':'')+d+' мс'),node('scale7',el('i',{style:'left:'+Math.min(99,Math.max(1,50+d/10))+'%'})))})
  }
  const a=stats();if(a.n)box.append(el('small',{},'Личная ошибка · лучшая '+a.best+' мс · средняя '+Math.round(a.sum/a.n)+' мс · попыток '+a.n))
+}
+
+// Session-local controls. Only the existing host publishes game state.
+let access132=null,lease132,opening132=false;
+function live132(){
+ return !dev&&lab65.open&&online&&ready&&access132?.room===roomId&&access132.client===socialClient
+}
+function closeLive132(){
+ clearInterval(lease132);access132=null;lab65.open=false;
+ if(owner&&G&&G.training9){
+  G.infinite=G.repeat=G.reveal=false;view=viewFor(0)
+ }
+ render()
+}
+async function toggleLive132(){
+ if(live132())return closeLive132();
+ if(dev||opening132||!ready||!view||!online)return;
+ const token={room:roomId,client:socialClient};
+ opening132=true;
+ const granted=await allowed132();opening132=false;
+ if(!granted||!online||!ready||token.room!==roomId||token.client!==socialClient)return;
+ clearInterval(lease132);
+ access132=token;lab65.open=true;lab65.scroll=0;page='Игры';
+ lease132=setInterval(async()=>{
+  if(access132===token&&(!live132()||!await allowed132())&&access132===token)closeLive132()
+ },30000);
+ render()
+}
+function livePanel132(){
+ const game=G,token=access132,box=node('lab65'),panel=node('labBody'),row=node('labRow');
+ box.append(btn('Закрыть · F2',closeLive132,'labToggle'),panel);
+ panel.append(el('b',{},'Лаборатория · '+roomId),el('small',{},Object.values(view.players).join(' · ')),row);
+ panel.onscroll=()=>lab65.scroll=panel.scrollTop;
+ requestAnimationFrame(()=>panel.scrollTop=lab65.scroll);
+ const title=s=>row.append(el('strong',{},s));
+ row.append(btn('Эффекты',()=>panel13()),btn('Диагностика',()=>panel13('Диагностика')));
+ if(!owner){title('Для управления матчем попроси друга передать тебе роль хоста в лобби.');return box}
+ if(evening.event){title('Заверши серию или турнир для тестирования отдельной игры.');return box}
+ const roster=JSON.stringify([players,spectators,cids]);
+ const valid=()=>token===access132&&live132()&&owner&&!transfer&&!evening.event&&G===game&&roster===JSON.stringify([players,spectators,cids]);
+ const phase=game?.setup9,win=game?.win;
+ function add(name,fn,active=false,training=true){
+  row.append(btn(name,async()=>{
+   if(!valid()||token.busy)return;
+   token.busy=true;
+   try{
+    if(!await allowed132()){if(token===access132)closeLive132();return}
+    if(!valid()||game?.setup9!==phase||game?.win!==win)return;
+    if(game&&training)game.training9=true;
+    fn();sync()
+   }finally{token.busy=false}
+  },active?'primary':''))
+ }
+ const launch=t=>{
+  if(spectators[0]||seats().length<(t==='spy'?3:2))return notifyUser('Недостаточно активных игроков');
+  catalog552=null;mode5='';lab65.scroll=0;
+  startGame(t,0);stage9(G,0,{...saved9(t),training:true})
+ };
+ if(!game){
+  title('Подготовка с друзьями');
+  for(const t of Object.keys(NAMES))add(NAMES[t],()=>launch(t));
+ }else{
+  const g=game,t=g.type,p=g.pl?.indexOf(0)??0;
+  title(NAMES[t]);
+  if(g.setup9)title('Настройте игру и подтвердите готовность в центре.');
+  else if(p<0||spectators[0])title('Для тестирования зайди в матч игроком.');
+  else{
+   add('Заново · настройки',()=>launch(t));
+   if(g.win===null){
+    title('Изменение партии включает тренировку без зачёта');
+    if(g.pl){
+     add('Победа',()=>finish65(p));add('Поражение',()=>finish65(1-p));
+     if(!new13(t))add('Ничья',()=>finish65('draw'))
+    }
+    const flip=(k,name)=>add(name,()=>g[k]=!g[k],!!g[k]);
+    if(t==='sea'){
+     if(!g.ready.every(Boolean))add('Сразу в бой',fleet65);
+     add('∞ Энергия',()=>{g.infinite=!g.infinite;if(g.infinite){g.o.powers=true;g.energy[p]=10;g.nuked[p]=false}},g.infinite);
+     flip('repeat','Мой ход всегда');flip('reveal','Видеть флот');
+     add('Одна палуба',()=>{fleet65();g.shots[p]=g.fleet[1-p].flat().slice(1);g.stats[p]=g.shots[p].length;g.turn=p});
+     title('Выбор способности');
+     for(const k in powers6)add(powers6[k][0],()=>{fleet65();g.turn=p;g.o.powers=true;g.energy[p]=10;g.nuked[p]=false;ui6.id=g.id;ui6.power=k;ui6.targets=[]},ui6.power===k)
+    }else if(t==='hang'){
+     const coop=g.o.mode==='coop';
+     add('Новое слово',()=>{if(coop){g.errors=0;g.fails=[0,0];set6(g,draw6(g),'');g.turn=p}else word65()});
+     if(!coop)flip('infinite','∞ Жизни');
+     if(g.word){
+      const i=coop?0:g.o.mode==='race'?p:1-g.setter;
+      add('Последняя жизнь',()=>{if(coop){g.errors=g.o.lives-1;g.fails=[g.errors,g.errors]}else g.fails[i]=g.o.lives-1});
+      add('Вернуть жизни',()=>{g.errors=0;g.fails=[0,0]});
+      for(const correct of [true,false])add(correct?'Верная буква':'Ошибка',()=>{
+       const l=[...letters7(g)].find(c=>!g.tries[i].includes(c)&&g.word.includes(c)===correct);
+       if(l)guess6(g,coop?g.turn:i,{k:'letter',l,seq:g.solved})
+      })
+     }
+    }else if(isBoard55(t)){
+     add('До линии 1 ход',()=>{const {w,h,k}=g.o;Object.assign(g,board55(t,g.o,p));for(let j=0;j<k-1;j++){const i=t==='four'?(h-1)*w+j:j;g.b[i]=p;g.order[p].push(i)}g.ply=k-1})
+    }else if(t==='precision'){
+     for(const ms of [0,10,500])add('+'+ms+' мс',()=>extraAct(p,{k:'stop',key:g.roundKey,ms:g.target+ms}))
+    }else if(t==='rps')add('Матчбол',()=>g.points=[(g.goal||3)-1,(g.goal||3)-1]);
+    else if(t==='identity')add('Угадать',()=>act(0,{k:'guess',w:g.characters[p]}));
+    else if(t==='alias'||t==='croc'){
+     add('Смена ведущего',()=>{g.lead=nextSeat(g.lead);if(t==='alias'){g.until=0;g.summary=[];g.word=''}else freshWord(g)});
+     if(t==='croc'||g.until>Date.now())add('Другое слово',()=>freshWord(g))
+    }else if(new13(t))add('Проверить ход',()=>act(g.pl[g.turn],{k:'step13',id:g.id,i:moves13(g)[0]}));
+    if(['croc','spy','memory'].includes(t))testAdapters65.get(t)?.controls?.({g,change:add});
+    if(['sea','four','ttt','memory','identity'].includes(t))add('Сменить ход',()=>{if(!g.pending)g.turn=1-g.turn})
+   }
+  }
+  add('В каталог',()=>{act(0,{k:'menu'});catalog552=null;lab65.scroll=0},false,false)
+ }
+ title('Счёт комнаты');
+ for(const i of seats())add(players[i]+' +1',()=>scores[i]=(scores[i]||0)+1,false,false);
+ add('Обнулить',()=>{for(const i in scores)scores[i]=0},false,false);
+ return box
 }
