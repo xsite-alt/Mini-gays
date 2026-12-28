@@ -37,7 +37,7 @@ function sync() {
    evening.streak65={seat:s,total:G.streak};
    if(G.o.arcade&&G.risk===G.win&&!evening.event)scores[s]=(scores[s]||0)+1
   }
-  if (G && !G.training9 && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
+  if (G && !G.training9 && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.o?.mode==='coop'?'Вместе · '+G.solved:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
   view = viewFor(0); if (dev) scheduleBot();
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
@@ -50,7 +50,7 @@ function botStep(){ if(G?.setup9||!G || G.win!==null)return; const g=G;
  if(!lab65.auto&&g.type==='precision'&&g.results.every(x=>x===null)&&autoBot)return;
  if(g.preview65||g.paused65||g.type==='spy'&&g.phase!=='vote')return;
  if(local65()&&(!g.pl||lab65.auto||bots.has(g.pl[g.turn])||g.type==='sea'&&!g.ready[1]))save65(); let seat, a; const pick=xs=>xs.length?rnd(xs):undefined;
-if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>plays(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>plays(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!plays(seat))return;if(new13(g.type))a={k:'step13',i:rnd(moves13(g)),id:g.id};if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='memory'&&lab65.auto&&lab65.fast&&g.open.length===1)a={k:'flip',i:g.cards.findIndex((c,i)=>c===g.cards[g.open[0]]&&i!==g.open[0]&&!g.matched.includes(i))};if(g.type==='precision')a={k:'stop',ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:lab65.auto&&lab65.fast?g.characters[p]:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
+if(EXTRA.includes(g.type)){let p=g.turn;if(g.type==='rps')p=g.pl.findIndex((s,i)=>plays(s)&&g.choices[i]===null);if(g.type==='precision')p=g.pl.findIndex((s,i)=>plays(s)&&g.results[i]===null);if(g.type==='identity'&&g.questions.at(-1)?.answer===null)p=1-g.questions.at(-1).p;seat=g.pl[p];if(!plays(seat))return;if(new13(g.type))a={k:'step13',i:rnd(moves13(g)),id:g.id};if(g.type==='rps')a={k:'choose',i:Math.floor(Math.random()*3)};if(g.type==='memory'&&!g.pending)a={k:'flip',i:pick(g.cards.map((_,i)=>i).filter(i=>!g.matched.includes(i)&&!g.open.includes(i)))};if(g.type==='memory'&&lab65.auto&&lab65.fast&&g.open.length===1)a={k:'flip',i:g.cards.findIndex((c,i)=>c===g.cards[g.open[0]]&&i!==g.open[0]&&!g.matched.includes(i))};if(g.type==='precision')a={k:'stop',key:g.roundKey,ms:g.target+Math.floor(Math.random()*600)-250};if(g.type==='identity')a=g.questions.at(-1)?.answer===null?{k:'answer',text:'Не знаю'}:{k:'guess',w:lab65.auto&&lab65.fast?g.characters[p]:rnd(CHARACTERS)};if(a){act(seat,a);sync();}return;}
 if(DUEL.includes(g.type)){ let p=g.turn;if(g.type==="hang"&&g.word&&g.o.mode==="race")p=lab65.auto?(g.tries[0].length<=g.tries[1].length?0:1):g.pl.findIndex(s=>plays(s)); if(g.type==='sea'){p=g.pl.findIndex((s,i)=>plays(s)&&!g.ready[i]); if(p>=0){seat=g.pl[p]; act(seat,{k:'shuffle'}); act(seat,{k:'ready'}); sync(); return;} p=g.turn;} seat=g.pl[p]; if(!plays(seat))return;
 if(isBoard55(g.type))return botTurn55(g,seat);
 if(g.type==="sea"&&g.ready.every(Boolean))a=hunt6(viewFor(seat));
@@ -58,6 +58,7 @@ if(g.type==="hang")a=!g.word?{k:"random6"}:think6(viewFor(seat));
 }else if(g.type==='spy'){seat=g.in.find(s=>bots.has(s)&&!(s in g.votes));if(seat!==undefined)a={k:'vote',s:pick(g.in.filter(s=>s!==seat))};}
 else if(g.type==='croc'){seat=seats().find(s=>bots.has(s)&&s!==g.lead);if(seat!==undefined)a={k:'guess',w:Math.random()<.25?g.word:rnd(WORDS)};else if(bots.has(g.lead)){seat=g.lead;a={k:'lines',ls:[[100,100,200,200]]};if(g.lines.length>0)return;}}
 else if(g.type==='alias'&&bots.has(g.lead)){seat=g.lead;if(g.until>Date.now())a={k:'got',s:seats().find(s=>s!==seat)};else return;}
+if(a&&g.o?.mode==='coop')a.seq=g.solved;
 if(a&&seat!==undefined){act(seat,a);sync();}}
 function send(a) {
   if(local65()&&G&&a.k!=='lines'){
@@ -107,6 +108,10 @@ function hello(){
 }
 
 function connect() {
+  if(!room&&!dev&&new URLSearchParams(location.search).get('workspace')==='1'&&window.supabase){
+   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'mg35-user',detectSessionInUrl:false}});
+   return workspace132(client)
+  }
   if(room&&!validRoom(room))return fail('Проверь код комнаты.');
   if (dev) { roomId='TEST'; ready=true; note='Локальная тестовая комната'; sync(); return; }
   if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');
@@ -115,7 +120,7 @@ function connect() {
   initFriends(client);
   channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
 
-  channel.on('broadcast',{event:'fx13'},({payload})=>receive13(payload));
+  channel.on('broadcast',{event:'fx13'},({payload})=>receive13(payload?.ticket||payload,payload?.ms));
   channel.on('broadcast',{event:'ping9'},({payload:m})=>{if(owner&&m?.to===cid&&cids[m.from]!=null)emit('pong9',{to:m.from,time:m.time})});
   channel.on('broadcast',{event:'pong9'},({payload:m})=>{if(m?.to===cid&&m.time===pingAt9)ping9=Date.now()-m.time});
   channel.on('broadcast',{event:'emoji45'},({payload:m})=>reaction(m));

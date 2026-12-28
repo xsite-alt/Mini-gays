@@ -29,7 +29,7 @@ function leave6(v,active){
   btn('Завершить для всех',()=>{n.close();quit()},'end8')))
 }
 const help6={
- classic:'Один загадывает, второй угадывает.',race:'Оба видят одно задание. Кто первым откроет слово или переживёт соперника, тот победил.',run:'Угадай пять слов подряд. Жизни общие на все пять слов.',blitz:'Успей отгадать слово за 45 секунд.',phrase:'Пробелы уже открыты. Угадай фразу целиком.',hard:'Три ошибки — конец игры. Подсказок нет.',custom:'Настрой запас жизней и время на слово.',
+ coop:'Сайт выбирает слова. Жизни общие на всю серию, подсказка открывает одну букву раз за слово. Рекорд пары хранится у хоста для выбранных правил.',classic:'Один загадывает, второй угадывает.',race:'Оба видят одно задание. Кто первым откроет слово или переживёт соперника, тот победил.',run:'Угадай пять слов подряд. Жизни общие на все пять слов.',blitz:'Успей отгадать слово за 45 секунд.',phrase:'Пробелы уже открыты. Угадай фразу целиком.',hard:'Три ошибки — конец игры. Подсказок нет.',custom:'Настрой запас жизней и время на слово.',
  mini:'Малый флот на поле 7×7.',big:'Поле 15×15 и пять дополнительных кораблей.',arsenal:'Каждый переход хода даёт единицу энергии стрелявшему. Способность завершает ход.',chaos:'Каждый ход одна случайная способность бесплатна. Остальные стоят энергию.',salvo:'Число выстрелов в начале хода равно числу твоих уцелевших кораблей.'
 };
 function summary6(t,o){
@@ -55,14 +55,14 @@ function settings6(v){
   const nums=xs=>xs.map(x=>[x,String(x)]),yn=[[true,'Да'],[false,'Нет']];
   field('Режим','mode',Object.entries(modes6[v.type]));box.append(el('small',{},summary6(v.type,o)));
   if(!sea){
-   field('Комбо и последний шанс','arcade',yn);field('Словарь','lang',[[0,'Русский'],[1,'Українська']]);
+   if(o.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);else field('Комбо и последний шанс','arcade',yn);field('Словарь','lang',[[0,'Русский'],[1,'Українська']]);
    if(o.mode!=='phrase'){
     field('Категория','cat',[['','Любая'],...Object.keys(shelves6).map(c=>[c,c])]);
     field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])
    }
-   if(!['race','run'].includes(o.mode))field('Проверять слова','strict',yn);
+   if(!['race','run','coop'].includes(o.mode))field('Проверять слова','strict',yn);
    if(o.mode!=='hard')field('Подсказки','hints',yn);
-   if(o.mode==='custom')field('Жизни','lives',nums([3,5,7,10]));
+   if(['custom','coop'].includes(o.mode))field('Жизни','lives',nums([3,5,7,10]));
    box.append(el('small',{},bank6(o).length?count65(o):'Нет подходящих слов. Измени длину или категорию.'))
   }else if(o.mode==='custom'){
    field('Сторона поля','n',nums([7,8,10,12,15]));field('Флот','fleet',[[0,'Полный'],[1,'Лёгкий'],[2,'По одному']]);field('Способности','powers',yn)
@@ -80,17 +80,17 @@ function settings6(v){
 }
 function render6(v,changed){
  const sea=v.type==='sea',done=v.win!==null,o=v.o,p=v.p,event=v.evening.event;
- if(ui6.id!==v.roundId){ui6.berths=[];Object.assign(ui6,{id:v.roundId,power:'',targets:[],drag:null,word:'',hint:'',answer:'',last:null});d55.popup?.close()}
+ if(ui6.id!==v.roundId){ui6.berths=[];Object.assign(ui6,{id:v.roundId,dir:0,power:'',targets:[],drag:null,word:'',hint:'',answer:'',last:null});d55.popup?.close()}
  d55.visible=true;ui6.letter=null;clearInterval(d55.clock);
  const shell=node('stage55 play6 '+(sea?'navy6':'words6')+(reduced()||pref('eco6')==='1'?' still55':'')+(isDark()?'':' light55'));
  if(sea&&pref('art10')!=='off'&&pref('live10')!=='off'&&pref('waves8')!=='off'&&!reduced()&&pref('eco6')!=='1')shell.classList.add('tide8');
  shell.dataset.done=String(done);shell.dataset.theme=pref(sea?'water6':'paper6')||'0';
  const mode=modes6[v.type][o.mode];
  const header=node('bar55',p<0&&!owner?btn('← Игры',home552):btn('← Игры',()=>leave6(v,v.began||v.ships?.length)),node('title55',el('b',{},NAMES[v.type]),el('small',{},mode+' · '+(sea?o.n+'×'+o.n:o.lang?'Українська':'Русский'))),action('Правила','help55',()=>guide6(v),'',true),action('Матч','sliders552',()=>settings6(v),'match552'),action('На весь экран','expand55',full55,'',true));
- const card=i=>node('player55 side'+i+((done?v.win:v.turn)===i?' active55':''),face6(v,i),el('b',{},v.players[v.pl[i]]+(i===p?' (ты)':'')),el('small',{},sea?(i?'02':'01'):o.mode==='race'?String(o.lives-v.fails[i])+' ♥':i===v.setter?'Задаёт':'Ищет'));
+ const card=i=>node('player55 side'+i+((o.mode==='coop'&&o.together&&!done|| (done?v.win:v.turn)===i)?' active55':''),face6(v,i),el('b',{},v.players[v.pl[i]]+(i===p?' (ты)':'')),el('small',{},sea?(i?'02':'01'):o.mode==='coop'?(done?'Вместе':o.together?'Вместе':i===v.turn?'Ходит':'Ждёт'):o.mode==='race'?String(o.lives-v.fails[i])+' ♥':i===v.setter?'Задаёт':'Ищет'));
  shell.append(node('scene6'),header,node('score55',card(0),node('digits55',el('b',{},v.pl.map(s=>v.scores[s]||0).join(' : ')),el('small',{},'комната')),card(1)));
  if(event)shell.append(btn('Ход соревнования',()=>modal55('Соревнование').append(eventCard(v,event)),'event55'));
- if(done)shell.append(node('result6',el('strong',{},v.win==='draw'?'Ничья':p<0?'Победил '+v.players[v.pl[v.win]]:p===v.win?'Победа!':'Поражение'),el('span',{},(v.reason?v.reason+' · ':'')+Math.floor(v.duration/60)+' мин '+v.duration%60+' с')));
+ if(done)shell.append(node('result6',el('strong',{},o.mode==='coop'?'Итог серии · '+v.solved:v.win==='draw'?'Ничья':p<0?'Победил '+v.players[v.pl[v.win]]:p===v.win?'Победа!':'Поражение'),el('span',{},(v.reason?v.reason+' · ':'')+Math.floor(v.duration/60)+' мин '+v.duration%60+' с')));
  else if(v.remaining){
   const clock=el('b',{className:'clock55'}),end=Date.now()+v.remaining;
   const tick=()=>{const left=Math.max(0,end-Date.now());clock.textContent=Math.ceil(left/1000)+' с';clock.style.setProperty('--left',left/(10*o.seconds)+'%');clock.classList.toggle('urgent552',left<4000)};
@@ -110,7 +110,11 @@ function count65(o){
  return n+' '+(o.mode==='phrase'?['фраза','фразы','фраз']:['слово','слова','слов'])[k]+' в подборке'
 }
 function words6(v,shell){
- const {o,p,mask,used,errors}=v,race=o.mode==='race',auto=race||o.mode==='run',setter=p===v.setter&&!auto,done=v.win!==null;
+ const {o,p,mask,used,errors}=v,race=o.mode==='race',coop=o.mode==='coop',auto=coop||race||o.mode==='run',setter=p===v.setter&&!auto,done=v.win!==null;
+ if(coop){
+  if(ui6.seq!==v.solved){ui6.answer='';ui6.seq=v.solved}
+  shell.append(node('controls55',el('b',{},'Серия · '+v.solved),el('b',{},'Рекорд · '+v.best),v.previous?el('small',{},'Угадали · '+v.previous):null))
+ }
  const title=o.mode==='phrase'?'фразу':'слово';
  const tag=el('small',{className:'tag6'},(o.cat||modes6.hang[o.mode])+'   /   '+(o.mode==='run'?'Слово '+Math.min(5,v.solved+1)+' из 5':o.lives+' ♥'));
  const input=(key,placeholder,length,type='text')=>el('input',{placeholder,type,value:ui6[key]||'',autocomplete:'off',maxLength:length,ariaLabel:placeholder,oninput:e=>ui6[key]=e.target.value});
@@ -142,8 +146,8 @@ function words6(v,shell){
    group.append(el('b',{className:c==='_'?'blank6':used.includes(c)?'good6':'secret6'},c==='_'?'·':c))
   }letters.append(group)
  }
- const playing=!done&&!setter&&p>=0&&(race||p!==v.setter);
- const panel=node('sheet6',tag,el('h2',{},done?(v.solved>=(o.mode==='run'?5:1)?'Ответ найден':'Загаданное '+title):setter||!race&&p===v.setter?'Соперник угадывает':p<0?'Идёт партия':'Открой '+title),letters,
+ const playing=!done&&!setter&&p>=0&&(coop?o.together||p===v.turn:race||p!==v.setter);
+ const panel=node('sheet6',tag,el('h2',{},coop?(done?'Загаданное слово':o.together?'Угадывайте вместе':playing?'Твой ход':'Ходит '+v.players[v.pl[v.turn]]):done?(v.solved>=(o.mode==='run'?5:1)?'Ответ найден':'Загаданное '+title):setter||!race&&p===v.setter?'Соперник угадывает':p<0?'Идёт партия':'Открой '+title),letters,
  node('life6',...Array.from({length:o.lives},(_,i)=>el('i',{className:i<errors?'spent6':''}))),
  el('small',{},'Открыто букв · '+opened+'   /   Ошибки · '+errors+' из '+o.lives));
  if(v.o.arcade&&done&&v.risk===v.win&&v.win!==null&&!v.evening.event)panel.append(el('strong',{},'Слово с ходу · +1 очко'));
@@ -155,24 +159,35 @@ function words6(v,shell){
  ui6.prevErrors=errors;
  
  if(v.hint)panel.append(el('p',{},'Подсказка — '+v.hint));
- shell.append(node('desk6',node('sketch6',done&&v.solved>=(o.mode==='run'?5:1)?rescue6():hangArt(Math.round(7*errors/o.lives)),el('b',{},(o.lives-errors)+' ♥')),panel));
+ shell.append(node('desk6',node('sketch6',done&&!coop&&v.solved>=(o.mode==='run'?5:1)?rescue6():hangArt(Math.round(7*errors/o.lives)),el('b',{},(o.lives-errors)+' ♥')),panel));
  if(done){shell.append(el('small',{className:'report6'},'Верные буквы · '+(v.correct.join(' ')||'—')+'   /   Промахи · '+(used.filter(c=>!v.correct.includes(c)&&c!=='*').join(' ')||'—')));return}
- if(setter&&o.hints){const hint=input('hint','Подсказка',100);shell.append(node('field6',hint,btn('Подсказать',()=>send55(v,'hint',{h:hint.value}))))}
+ if(setter&&o.hints){const hint=input('hint','Подсказка',100);hint.dataset.answer='hint';hint.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send55(v,'hint',{h:hint.value})};shell.append(node('field6',hint,btn('Подсказать',()=>send55(v,'hint',{h:hint.value}))))}
  if(playing){
-  const field=input('answer',v.lastChance?'Последняя попытка':'Ответ целиком',60),solve=()=>{const w=field.value.trim();if(w){ui6.answer='';send55(v,'solve',{w})}};
-  field.onkeydown=e=>{if(e.key==='Enter')solve()};
+  const field=input('answer',v.lastChance?'Последняя попытка':'Ответ целиком',60),solve=()=>{const w=field.value.trim();if(w){ui6.answer='';send55(v,'solve',{w,seq:v.solved})}};
+  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)solve();if(e.key==='Escape'){e.stopPropagation();field.blur()}};
   field.dataset.answer='true';
-  shell.append(node('field6',field,btn('Угадать',solve,'primary'),!v.lastChance&&o.hints&&!used.includes('*')?btn('+ Буква',()=>send55(v,'clue6')):null));
-  if(!v.lastChance)ui6.letter=l=>{if((v.latin?latin7:abc6(o.lang)).includes(l)&&!used.includes(l)&&!v.excluded.includes(l))send55(v,'letter',{l})}
+  shell.append(node('field6',field,btn('Угадать',solve,'primary'),!v.lastChance&&o.hints&&!used.includes('*')?btn('+ Буква',()=>send55(v,'clue6',{seq:v.solved})):null));
+  if(!v.lastChance)ui6.letter=l=>{if((v.latin?latin7:abc6(o.lang)).includes(l)&&!used.includes(l)&&!v.excluded.includes(l))send55(v,'letter',{l,seq:v.solved})}
  }
  const keys=node('keys6');
  for(const row of (v.latin?['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']:o.lang?['ЙЦУКЕНГШЩЗХЇҐ','ФІВАПРОЛДЖЄ','ЯЧСМИТЬБЮ']:['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ']))keys.append(node('keyrow6',...[...row].map(c=>btn(c,()=>ui6.letter?.(c),used.includes(c)?v.correct.includes(c)?'yes6':'no6':v.excluded.includes(c)?'out65':'',!playing||used.includes(c)||v.excluded.includes(c)))));
- if(!v.lastChance)shell.append(keys)
+ if(!v.lastChance)shell.append(keys);if(playing&&!v.lastChance)shell.append(el('small',{},'Нажимай буквы на клавиатуре · Esc в поле ответа возвращает к буквам'))
+}
+function letter131(e,v){
+ if(e.isComposing||e.target?.isContentEditable||e.key.length!==1)return '';
+ if(v.latin||/^[А-Яа-яЁёІіЇїЄєҐґ]$/.test(e.key))return clean6(e.key);
+ const index="QWERTYUIOP[]ASDFGHJKL;'ZXCVBNM,.".indexOf(e.key.toUpperCase());
+ if(index<0)return v.o.lang&&e.code==='Backslash'?'Ґ':'';
+ return (v.o.lang?'ЙЦУКЕНГШЩЗХЇФІВАПРОЛДЖЄЯЧСМИТЬБЮ':'ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ')[index]
 }
 addEventListener('keydown',e=>{
  if(view?.setup9||document.querySelector('dialog[open]'))return;
- if(!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
- if(view?.type==='hang'&&e.key.length===1)ui6.letter?.(clean6(e.key));
+ if(catalog552||page!=='Игры'||!d55.visible||d55.popup||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(view?.type==='hang'&&ui6.letter){
+  const c=letter131(e,view);
+  if(c){e.preventDefault();ui6.letter(c)}
+ }
+ if(view?.type==='sea'&&ui6.power==='fish'&&e.code===(pref('rotate9')||'KeyR')){ui6.dir=(ui6.dir+1)%4;render();return}
  if(view?.type==='sea'&&e.code===(pref('rotate9')||'KeyR')&&!view.ready[view.p]){horizontal=!horizontal;render()}
 });
 function vessel6(s){
@@ -198,6 +213,10 @@ function navy6(v,shell){
     const cost=price6(v,k),b=btn(icons[k]+' '+label+' · '+cost,()=>{ui6.power=power===k?'':k;ui6.targets=[];render()},power===k?'primary':'',!turn||cost>v.energy||k==='nuke'&&v.nuked);
     b.title=tip+(cost>v.energy?' · нужно ещё '+(cost-v.energy)+' ⚡':'');tools.append(b)
    }
+   if(power==='fish')tools.append(node('controls55',...['→','↓','←','↑'].map((arrow,d)=>{
+    const b=btn(arrow,()=>{ui6.dir=d;render()},ui6.dir===d?'primary':'');
+    b.title=['Слева направо','Сверху вниз','Справа налево','Снизу вверх'][d];b.setAttribute('aria-label',b.title);return b
+   })));
    shell.append(tools,el('small',{},power?powers6[power][2]+(power==='triple'?' · '+ui6.targets.length+' выбрано':''):'Выбери способность или стреляй по одной клетке'))
   }
  }
@@ -220,7 +239,7 @@ function navy6(v,shell){
      ui6.targets=ui6.targets.includes(i)?ui6.targets.filter(c=>c!==i):[...ui6.targets,i];
      if(ui6.targets.length<Math.min(3,n*n-v.shots.length))return render()
     }
-    const cells=ui6.targets;ui6.targets=[];ui6.power='';send55(v,'move',{i,power,cells})
+    const cells=ui6.targets;ui6.targets=[];ui6.power='';send55(v,'move',{i,power,cells,dir:ui6.dir})
    }
    const b=btn('',fire,'tile6'+(state==='×'?' hit6':state?' miss6':'')+(!k&&v.shield.includes(i)||k&&ui6.targets.includes(i)?' selected6':''),!can&&!edit);
    b.setAttribute('aria-label',coord6(n,i)+' '+(state==='×'?'попадание':state?'вода':ship?'корабль':''));
@@ -232,8 +251,10 @@ function navy6(v,shell){
    const preview=()=>{
     clear();let cells=[i];
     if(edit)cells=place6(o,ships.filter(s=>!s.includes(ui6.drag?.from)),i,len(),horizontal);
-    if(can&&['plane','fish'].includes(power))cells=line6(n,i-i%n,n,true);
-    if(can&&['nuke','radar','bomb','guard'].includes(power))cells=area6(n,i,power==='bomb');
+    if(can&&power==='fish')cells=ray131(n,i,ui6.dir);
+    if(can&&power==='plane')cells=line6(n,i-i%n,n,true);
+    if(can&&power==='nuke')cells=blast131(n,i);
+    if(can&&['radar','bomb','guard'].includes(power))cells=area6(n,i,power==='bomb');
     if(!cells)b.classList.add('invalid6');else for(const c of cells)tiles[c].classList.add('aim6')
    };
    if(edit||can)b.onpointerenter=preview;

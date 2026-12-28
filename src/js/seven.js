@@ -85,7 +85,7 @@ function special7(g,s,a){
  if(!g.source&&a.k==='team7'&&g.type==='alias'&&s===g.lead&&g.until<=Date.now()&&seats().length>=4)g.team=!g.team;
  if(g.pl?.[0]===s&&g.win===null){
   if(g.type==='memory'&&a.k==='deck7'&&!g.moves&&!g.open.length&&Object.hasOwn(decks7,a.deck)){g.deck=a.deck;g.cards=deck7(Math.sqrt(g.cards.length),g.deck)}
-  if(g.type==='precision'&&a.k==='blind7'&&g.results.every(x=>x===null))g.blind=!g.blind
+  if(g.type==='precision'&&a.k==='blind7'&&!g.clock132&&g.results.every(x=>x===null))g.blind=!g.blind
  }
  return false
 }
@@ -123,14 +123,15 @@ function spyUI7(v,add){
 }
 
 // Each command carries endpoints, colour, width, tool and a shared stroke id.
-const ink7={color:'#242137',width:5,tool:0,id:0};
-const pens7=['Кисть','Маркер','Ластик','Линия','Круг','Рамка','Стрелка','Заливка','Пипетка'];
+const ink7={color:'#242137',width:5,radius:24,tool:0,id:0};
+const pens7=['Кисть','Маркер','Ластик','Линия','Круг','Рамка','Стрелка','Заливка','Пипетка','Удалить штрих'];
 function valid7(l){
  return Array.isArray(l)&&[4,8].includes(l.length)&&l.slice(0,4).every((x,i)=>Number.isFinite(x)&&x>=0&&x<=(i%2?480:640))&&(l.length===4||(/^#[a-f0-9]{6}$/i.test(l[4])&&Number.isInteger(l[5])&&l[5]>0&&l[5]<=48&&Number.isInteger(l[6])&&l[6]>=0&&l[6]<=7&&Number.isSafeInteger(l[7])))
 }
 function inkAction7(g,a){
  if(a.paper&&a.paper!==g.paper)return;
  g.redo??=[];
+ if(a.k==='erase132'&&a.paper===g.paper)return erase132(g,a.x,a.y);
  if(a.k==='lines'&&Array.isArray(a.ls)&&g.lines.length+a.ls.length<=3100){
   g.lines.push(...a.ls.filter(valid7));g.redo=[]
  }
@@ -138,6 +139,7 @@ function inkAction7(g,a){
   const group=[g.lines.pop()];
   while(g.lines.length){
    const p=g.lines.at(-1),l=group[0];
+   if(l[6]===9||p[6]===9)break;
    if(l.length===8?p[7]!==l[7]:p[2]!==l[0]||p[3]!==l[1])break;
    group.unshift(g.lines.pop())
   }
@@ -151,15 +153,15 @@ function fill7(c,x,y,color){
  const i=Math.min(479,Math.floor(y))*640+Math.min(639,Math.floor(x)),old=data[i];
  const rgb=Number.parseInt(color.slice(1),16),next=(0xff000000|((rgb&255)<<16)|(rgb&65280)|(rgb>>>16))>>>0;
  if(old===next)return;
- const stack=[i];data[i]=next;
- const visit=j=>{if(data[j]===old){data[j]=next;stack.push(j)}};
+ let area=1;const stack=[i];data[i]=next;
+ const visit=j=>{if(data[j]===old){data[j]=next;stack.push(j);area++}};
  while(stack.length){const j=stack.pop();if(j%640)visit(j-1);if(j%640<639)visit(j+1);visit(j-640);visit(j+640)}
- c.putImageData(image,0,0)
+ if(area>153600&&c.canvas)c.canvas.background132=color;c.putImageData(image,0,0)
 }
 function stroke([x,y,X,Y,color='#242137',width=5,tool=0],c=(document.querySelector('#spectatorCanvas')||canvas).getContext('2d')){
  if(tool===7)return fill7(c,x,y,color);
  c.save();c.lineWidth=width*(tool===1?2:1);c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;
- if(tool===2)c.globalCompositeOperation='destination-out';
+ if(tool===2&&color==='#ffffff')c.globalCompositeOperation='destination-out';
  if(tool===1)c.globalAlpha=.38;
  c.beginPath();
  if(tool===4)c.ellipse((X+x)/2,(Y+y)/2,Math.abs(X-x)/2,Math.abs(Y-y)/2,0,0,2*Math.PI);
@@ -184,7 +186,7 @@ function draw7(e,finish){
  const p=xy7(e),{color,width,tool,id}=ink7,shape=tool>=3&&tool<=6;
  if(!finish&&!shape&&Math.hypot(p[0]-last[0],p[1]-last[1])<2)return;
  if(view.lines.length+batch.length>=3100){last=null;notifyUser('Холст заполнен');return}
- const l=[...last,...p,color,width,tool,id];
+ const l=[...last,...p,tool===2?ink7.base:color,tool===2?ink7.radius:width,tool,id];
  if(shape)canvas.getContext('2d').putImageData(ink7.preview,0,0);
  stroke(l);
  if(shape&&!finish)return;
@@ -193,6 +195,10 @@ function draw7(e,finish){
 canvas.onpointerdown=e=>{
  if(view?.type!=='croc'||view.lead!==me||e.button!==0)return;
  const c=canvas.getContext('2d'),p=xy7(e);
+ if(ink7.tool===9){flush();send({k:'erase132',paper:view.paper,x:p[0],y:p[1]});return}
+ if(ink7.tool===2){
+  ink7.base=canvas.background132||"#ffffff"
+ }
  if(ink7.tool===8){
   const data=c.getImageData(...p,1,1).data;ink7.color=data[3]?'#'+[...data.slice(0,3)].map(i=>i.toString(16).padStart(2,'0')).join(''):'#ffffff';ink7.tool=0;render();return
  }
@@ -206,11 +212,12 @@ canvas.onpointercancel=()=>{last=null;flush();render()};
 function inkSend7(k){flush();send({k,paper:view.paper})}
 function tools7(){
  const choose=(tool,color=ink7.color)=>{ink7.tool=tool;ink7.color=color;render()};
- const slider=el('input',{type:'range',min:1,max:28,value:ink7.width,ariaLabel:'Толщина кисти',oninput:e=>{ink7.width=+e.target.value;size.textContent=ink7.width+' px'}});
- const size=el('b',{},ink7.width+' px');
- const colors=['#242137','#ffffff','#8c8da3','#e73954','#ff8c30','#ffd23f','#35bd70','#11b8c7','#4275fc','#8e4cdc','#f36dac','#94532e'];
+ const prop=ink7.tool===2?'radius':'width';
+ const slider=el('input',{type:'range',min:1,max:prop==='radius'?48:28,value:ink7[prop],ariaLabel:'Толщина',oninput:e=>{ink7[prop]=+e.target.value;size.textContent=ink7[prop]+' px';cursor132()}});
+ const size=el('b',{},ink7[prop]+' px');
+  const colors=['#242137','#ffffff','#8c8da3','#e73954','#ff8c30','#ffd23f','#35bd70','#11b8c7','#4275fc','#8e4cdc','#f36dac','#94532e'];
  const palette=node('palette7',...colors.map(color=>el('button',{title:color,style:'background:'+color,onclick:()=>choose([2,8].includes(ink7.tool)?0:ink7.tool,color)})),el('input',{type:'color',value:ink7.color,onchange:e=>choose(ink7.tool,e.target.value)}));
- return node('tools7',choices7(pens7,t=>choose(pens7.indexOf(t)),t=>t===pens7[ink7.tool]),palette,node('chips7',slider,size),node('chips7',btn('↶ Отмена',()=>inkSend7('undo')),btn('↷ Вернуть',()=>inkSend7('redo7'),'',!view.redo),btn('Очистить',()=>inkSend7('clear')),btn('Сохранить PNG',saveInk7)),btn('Другое слово',()=>inkSend7('newword'),'primary'))
+ return node('tools7',icons132(choose),el('small',{},pens7[ink7.tool]+' · B / E'),palette,node('chips7',slider,size),node('chips7',btn('↶ Отмена',()=>inkSend7('undo')),btn('↷ Вернуть',()=>inkSend7('redo7'),'',!view.redo),btn('Очистить',()=>inkSend7('clear')),btn('Сохранить PNG',saveInk7)),btn('Другое слово',()=>inkSend7('newword'),'primary'))
 }
 function saveInk7(){
  const out=el('canvas',{width:640,height:480}),c=out.getContext('2d');c.fillStyle='white';c.fillRect(0,0,640,480);c.drawImage(canvas,0,0);
@@ -219,6 +226,7 @@ function saveInk7(){
 addEventListener('keydown',e=>{
  if(view?.setup9||document.querySelector('dialog[open]'))return;
  if(e.repeat||e.target?.matches?.('input,select,textarea,[contenteditable]')||catalog552||page!=='Игры')return;
+ if(view?.type==='croc'&&view.lead===me&&!last&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&['KeyB','KeyE'].includes(e.code)){ink7.tool=e.code==='KeyB'?0:2;render();return}
  if(view?.type==='croc'&&view.lead===me&&(e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)){
   e.preventDefault();inkSend7(e.code==='KeyY'||e.shiftKey?'redo7':'undo')
  }
@@ -255,20 +263,7 @@ function extraUI7(v,mine){
   box.append(node('chips7',el('strong',{},'Пары · '+v.points.join(' : ')),locked?el('small',{},(v.deck||'Мозаика')+' · '+n+'×'+n):choices7([4,6,8,10],size=>send({k:'memorySize',size}),x=>x===n)),
    locked?'':choices7(Object.keys(decks7),deck=>send({k:'deck7',deck}),x=>x===(v.deck||'Мозаика')),grid)
  }else if(v.type==='precision'){
-  if(precisionKey!==v.roundKey){precisionKey=v.roundKey;precisionStart=null}
-  const done=finished||v.done[v.p],clock=node('precision-clock',done&&v.p>=0?(v.results[v.p]/1000).toFixed(3):'0.000');
-  const tick=()=>{const ms=performance.now()-precisionStart;clock.textContent=v.blind&&ms>300?'•.•••':(ms/1000).toFixed(3)};
-  const key=btn(precisionStart===null?'Старт · пробел':'Стоп · пробел',()=>{
-   if(precisionStart===null){precisionStart=performance.now();key.textContent='Стоп · пробел';timer=setInterval(tick,16)}
-   else{const ms=performance.now()-precisionStart;precisionStart=null;clearInterval(timer);send({k:'stop',ms:Math.min(ms,60000)})}
-  },'primary stop7',v.p<0||done);
-  if(precisionStart!==null&&!done){tick();timer=setInterval(tick,16)}
-  box.append(el('h2',{},'Цель · '+(v.target/1000).toFixed(3)+' с'),clock);
-  if(!done)box.append(key,btn(v.blind?'Скрытый таймер':'Видимый таймер',()=>send({k:'blind7'}),'',v.p!==0||v.done.some(Boolean)||precisionStart!==null));
-  if(finished)v.results.forEach((ms,i)=>{
-   const d=ms-v.target,bar=node('scale7',el('i',{style:'left:'+Math.min(99,Math.max(1,50+d/10))+'%'}));
-   box.append(el('b',{},v.players[v.pl[i]]+' · '+(ms/1000).toFixed(3)+' с · '+(d===0?'Идеально!':(d>0?'+':'')+d+' мс')),bar)
-  })
+  timer132(v,box);
  }else{
   const labels=['Камень','Бумага','Ножницы'],sign=['✊','✋','✌️'],id=v.roundId+':'+v.round;
   const hands=duel10(v,labels);

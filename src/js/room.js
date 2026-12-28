@@ -114,8 +114,8 @@ function watchScreen(v){
  }else if(v.type==='spy')box.append(el('p',{},'Проголосовали '+v.voted+' из '+v.in.length));
  else if(v.type==='croc'){
   const screen=el('canvas',{width:640,height:480}),ctx=screen.getContext('2d');
-  for(const l of v.lines)stroke(l,ctx)
-  screen.id='spectatorCanvas';box.append(screen,v.last)
+  for(const l of visible132(v.lines))stroke(l,ctx)
+  screen.id='spectatorCanvas';box.append(node("studio7 guess132",feed132(v),screen))
  }else if(v.type==='alias')box.append(el('p',{},'Объясняет '+v.players[v.lead]),el('small',{},'Слушай обсуждение в голосовом чате.'));
  else if(v.type==='precision')box.append(el('p',{},'Цель '+v.target+' мс'),...v.done.map((x,i)=>el('p',{},v.players[v.pl[i]]+' · '+(v.results[i]!=null?v.results[i]+' мс':x?'Готов':'Играет'))));
  else if(v.type==='identity')box.append(...v.questions.slice(-8).map(q=>el('p',{},q.text+' · '+(q.answer||'…'))));

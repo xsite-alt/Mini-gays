@@ -16,8 +16,9 @@ function flight10(shot,n,u){
   add('plane',f,y,u)
  }
  if(k==='fish'){
-  const end=xy(cells.at(-1)??i)[0],t=u/.78;
-  add('fish',-1+(end+1)*t*t,y,t);hit(end,y,.78,1.3)
+  const [ex,ey]=xy(cells.at(-1)??i),t=u/.78,d=shot.dir||0;
+  const sx=[-1,x,n+1,x][d],sy=[y,-1,y,n+1][d];
+  add('fish',sx+(ex-sx)*t*t,sy+(ey-sy)*t*t,t,1,d*Math.PI/2);hit(ex,ey,.78,1.3)
  }
  if(k==='triple')cells.forEach((j,s)=>{
   const [a,b]=xy(j),start=.12*s,t=(u-start)/.55;
@@ -32,7 +33,7 @@ function flight10(shot,n,u){
  if(k==='nuke'){
   const t=u/.6;
   add('missile',x-2.4*(1-t),y-(n+2)*(1-t*t),t,1,Math.atan2(2*(n+2)*t,2.4));
-  hit(x,y,.6,2.9);add('cloud',x,y,(u-.62)/.38)
+  hit(x,y,.6,3.5);add('cloud',x,y,(u-.62)/.38)
  }
  return events
 }

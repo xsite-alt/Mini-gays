@@ -39,7 +39,7 @@ function hangArt(errors){const n=document.createElementNS('http://www.w3.org/200
 const hangWord=el('input',{type:'text',placeholder:'Слово по-русски, 3–20 букв',maxLength:20,autocomplete:'off'}),hangHint=el('input',{placeholder:'Например: предмет на кухне',maxLength:120});
 let hintSent='';const hintInput=el('input',{placeholder:'Напиши подсказку сопернику',maxLength:120});
 const nameInput = el('input', {placeholder: 'Твоё имя', maxLength: 16, value: myName, ariaLabel: 'Твоё имя'});
-const guessInput = el('input', {placeholder: 'Твой вариант', maxLength: 30, autocomplete: 'off', ariaLabel: 'Твой вариант'});
+const guessInput = el('input', {placeholder: 'Твой вариант', maxLength: 100, autocomplete: 'off', ariaLabel: 'Твой вариант'});
 const canvas = el('canvas', {width: 640, height: 480});
 let precisionStart=null, precisionKey='', last = null, timer = null, flushTimer = null, batch = [];
 const point = e => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 640 / r.width), Math.round((e.clientY - r.top) * 480 / r.height)]; };

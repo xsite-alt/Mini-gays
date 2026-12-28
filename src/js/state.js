@@ -28,7 +28,7 @@ let me = room ? -1 : 0, G = null, view = null, note = '', ready = false;
 const flags={};
 const players = {0: 'Игрок 1'};                // хост: место -> имя
 const scores = {}, avatars = {};
-const dev = !room && (location.protocol==='file:' || new URLSearchParams(location.search).has("dev")); const bots = new Set(); let botTimer; let autoBot = true; let history = [];
+let dev=false; const bots = new Set(); let botTimer; let autoBot = true; let history = [];
 let myName = '';
 try { myName = localStorage.getItem('name') || ''; } catch {}
 if (myName && !room) players[0] = myName;

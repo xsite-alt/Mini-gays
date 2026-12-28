@@ -36,7 +36,7 @@ function launch65(t,mode,opts={}){
  const rules={level:level552(),...opts,mode};
  if(isBoard55(t))G={...board55(t,options55(t,rules)),pl:G.pl};
  if(modes6[t])G={...fresh6(t,0,rules),pl:G.pl};
- if(t==='memory'&&opts.size)G.cards=deck7(opts.size);
+ startTeam131(G);if(t==='memory'&&opts.size)G.cards=deck7(opts.size);
  if(t==='rps'&&opts.goal)G.goal=opts.goal;
  lab65.page='Матч';trace65(NAMES[t]+' '+(mode||''))
 }
@@ -71,7 +71,7 @@ function word65(w){
  const g=G;g.setter=1;g.fails=[0,0];g.errors=0;g.solved=0;g.combo=[0,0];g.lastChance=[false,false];set6(g,w||draw6(g),'')
 }
 function report65(){
- return ['MiniGays 13.0 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
+ return ['MiniGays 13.2 · локальная проверка',NAMES[G?.type]||'Каталог',JSON.stringify(G?.o||{}),
  innerWidth+'×'+innerHeight+' · '+(isDark()?'тёмная':'светлая')+' · эффекты '+(reduced()||pref('eco6')==='1'?'снижены':'вкл'),
  'Бот '+(autoBot?'авто':'вручную')+' · '+(pref('botMs55')||800)+' мс',
  JSON.stringify({turn:G?.turn,win:G?.win,errors:G?.fails,energy:G?.energy,shot:G?.shot,phase:G?.phase,topics:G?.cfg?.cats||topics,deck:G?.deck,lines:G?.lines?.length,blind:G?.blind,round:G?.round,mode:evening.event?.kind}),
@@ -97,7 +97,7 @@ function checks65(){
  for(const k in powers6)test(powers6[k][0],()=>{
   const g=fresh6('sea',0,{mode:'arsenal'});g.ready=[true,true];g.fleet[1]=[[43,44,45],[0]];g.energy[0]=10;
   battle6(g,0,{k:'move',i:44,power:k,cells:[44,55,65]});
-  return g.turn===1&&g.shot.power===k&&({radar:g.scan?.[0]?.count===3,plane:g.scan?.[0]?.target===43,guard:g.shield[0].length===9,bomb:g.stats[0]===5,nuke:g.stats[0]===9,fish:g.stats[0]===4,triple:g.stats[0]===3})[k]
+  return g.turn===1&&g.shot.power===k&&({radar:g.scan?.[0]?.count===3,plane:g.scan?.[0]?.target===43,guard:g.shield[0].length===9,bomb:g.stats[0]===5,nuke:g.stats[0]===21,fish:g.stats[0]===4,triple:g.stats[0]===3})[k]
  });
  lab65.checks=results
 }
@@ -111,7 +111,7 @@ function labPanel65(){
  });
  if(!L.open)return box;
  const panel=node('labBody'),row=node('labRow');
- box.append(panel);panel.append(el('b',{},'Лаборатория · 13.0'),el('small',{},'Локально · без записи в профиль'),
+ box.append(panel);panel.append(el('b',{},'Лаборатория · 13.2'),el('small',{},'Локально · без записи в профиль'),
  node('labRow',...['Матч','Игры','Отчёт'].map(x=>btn(x,()=>{L.page=x;L.scroll=0;render()},x===L.page?'primary':''))),row);
  panel.onscroll=()=>L.scroll=panel.scrollTop;
  requestAnimationFrame(()=>panel.scrollTop=L.scroll);
@@ -141,7 +141,7 @@ function labPanel65(){
  if(L.page==='Отчёт'){
   add('Проверить игры',checks65,true);
   row.append(btn('Копировать отчёт',()=>copyValue(report65(),'Отчёт скопирован')));
-  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-13.0.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
+  row.append(btn('Скачать .txt',()=>{const a=el('a',{download:'MiniGays-13.2.txt',href:'data:text/plain;charset=utf-8,'+encodeURIComponent(report65())});a.click()}));
   add('Очистить',()=>{L.log=[];L.checks=[]});
   row.append(el('pre',{},report65()));return box
  }
@@ -260,7 +260,7 @@ function labPanel65(){
  if(g||e)add('В каталог',()=>{G=null;evening.event=null;L.auto=false;L.undo=[];mode5=''});
  return box
 }
-if(dev){
+{
  addEventListener('keydown',ev=>{if(local65()&&ev.key==='F8'){ev.preventDefault();copyValue(report65(),'Отчёт скопирован')}if(local65()&&ev.key==='F2'){ev.preventDefault();lab65.open=!lab65.open;render()}});
  addEventListener('error',ev=>trace65('Ошибка '+ev.message+' · '+ev.lineno));
  addEventListener('unhandledrejection',ev=>trace65('Ошибка '+String(ev.reason)))

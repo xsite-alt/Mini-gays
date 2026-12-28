@@ -123,7 +123,7 @@ function open9(){
     row(label,el('label',{className:'line9'},label,select))
    };
    if(i===0){
-    toggle('Отключить пранки · BETA','block13');
+    toggle('Отключить эффекты от игроков','block13');
     row('Тема светлая тёмная',node('themes9',...['dark','light'].map((key,j)=>{
      const b=btn(j?'Светлая':'Тёмная',()=>{document.documentElement.dataset.theme=key;pref('theme',key);refresh()},'preview9 '+key);
      b.setAttribute('aria-pressed',String(isDark()===!j));return b

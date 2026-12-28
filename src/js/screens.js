@@ -9,6 +9,7 @@ function home552(){
 }
 function resume552(){catalog552=null;go('Игры')}
 function render() {
+  if(last&&view?.type==="croc"&&view.paper===ink7.paper&&view.lead===me&&canvas.isConnected){document.querySelector(".feed132")?.replaceWith(feed132(view));return}
   update9();
   if(!view?.type||catalog552!==view.roundId)catalog552=null;
   if(view?.type&&$app.dataset.screen!==view.type&&!catalog552)page='Игры';
@@ -17,6 +18,10 @@ function render() {
   const route=page+'-'+(view?.type||'home')+'-'+ready;
   const freshRoute=route!==lastRoute;lastRoute=route;
   const focused = document.activeElement;
+  const edit131=focused?.dataset?.answer&&ui6.id===view?.roundId?{
+   key:focused.dataset.answer,start:focused.selectionStart,end:focused.selectionEnd,
+   direction:focused.selectionDirection,scroll:focused.scrollLeft
+  }:null;
   clearInterval(timer);
   document.documentElement.classList.toggle('motionless7',reduced());
 
@@ -73,9 +78,9 @@ function render() {
   if(isBoard55(v.type)&&v.o)return render55(v,changed);
   if(modes6[v.type]){
    render6(v,changed);
-   if(focused?.dataset?.answer&&!changed&&!d55.popup){
+   if(edit131&&!changed&&!d55.popup&&!document.querySelector('dialog[open]')){
     const field=document.querySelector('[data-answer]');
-    if(field){field.focus({preventScroll:true});field.setSelectionRange(focused.selectionStart,focused.selectionEnd)}
+    if(field?.dataset.answer===edit131.key){field.focus({preventScroll:true});field.setSelectionRange(edit131.start,edit131.end,edit131.direction);field.scrollLeft=edit131.scroll}
    }
    return
   }
@@ -115,9 +120,10 @@ function render() {
     const lead = v.lead === me;
     add(el('p', {textContent: lead ? 'Нарисуй: ' + v.word : 'Рисует ' + name(v.lead) + '. Угадывай!'}));
     canvas.getContext('2d').clearRect(0, 0, 640, 480);
-    v.lines.forEach(l=>stroke(l));
-    if(lead)add(node("studio7",canvas,tools7()));
-    else {add(canvas);
+    canvas.background132=null;
+    visible132(v.lines).forEach(l=>stroke(l));
+    if(lead)add(node("studio7",feed132(v),canvas,tools7()));
+    else {add(node("studio7 guess132",feed132(v),canvas));
       add(el('form', {className: 'row', onsubmit: e => {
         e.preventDefault();
         const w = guessInput.value.trim(); guessInput.value = '';
@@ -125,7 +131,7 @@ function render() {
       }}, guessInput, el('button', {textContent: 'Ответить', className: 'primary'})));
       if (focused === guessInput) guessInput.focus();
     }
-    if (v.last) add(el('p', {textContent: v.last}));
+    if(lead)cursor132();
     return score();
   }
   const mine = v.p >= 0 && v.turn === v.p && v.win === null;

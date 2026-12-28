@@ -39,7 +39,7 @@ function record(v){
   recent.unshift({key,code,name:v.players[s],face:v.avatars[s],room:roomId,round:v.roundId});
   recent.splice(20);pref(journalKey+'-people',JSON.stringify(recent))
  }
- if(v.simulated||v.win==null||journal.some(x=>x.id===v.roundId))return;
+ if(v.o?.mode==='coop'||v.simulated||v.win==null||journal.some(x=>x.id===v.roundId))return;
  const result=v.win==='draw'?'draw':(v.type==='spy'?(v.win==='spy')===v.isSpy:v.win===v.p)?'win':'loss';
  const s=v.pl?.[1-v.p],name=v.players[s]||'Компания',code=v.profiles?.[s]?.code||'';
  const before=milestones.map(m=>m[2]());

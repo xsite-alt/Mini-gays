@@ -68,10 +68,10 @@ function stop13(){
  clearTimeout(fxTimer13);active13?.remove();active13=null;
  $app.classList.remove('quake13','tilt13','ice13')
 }
-function show13(fx){
+function show13(fx,ms=3300){
  stop13();
  if(fx==='stop'||on9('block13')||!Object.hasOwn(effects13,fx))return;
- if(reduced()||pref('eco6')==='1')return notifyUser('Пранк · '+effects13[fx]);
+ if(reduced()||pref('eco6')==='1')return notifyUser(effects13[fx]);
  const wrap=active13=node('fx13 '+fx);
  if(fx==='kraken'){
   wrap.innerHTML='<svg viewBox="0 0 900 400"><defs><linearGradient id="ink13" x2="0" y2="1"><stop stop-color="#ab83fc"/><stop offset="1" stop-color="#221356"/></linearGradient></defs>'+
@@ -81,7 +81,7 @@ function show13(fx){
    })+'<path fill="url(#ink13)" d="M310 435Q290 140 450 145Q610 140 590 435Z"/>'+[393,507].map(x=>'<ellipse cx="'+x+'" cy="270" rx="39" ry="26" fill="#ffe197"/><ellipse cx="'+x+'" cy="270" rx="7" ry="25" fill="#131022"/>').join('')+'</svg>'
  }else $app.classList.add(fx+'13');
  wrap.append(btn(effects13[fx]+' · Закрыть ×',stop13));
- document.body.append(wrap);chime('surprise');fxTimer13=setTimeout(stop13,3300)
+ document.body.append(wrap);chime('surprise');fxTimer13=setTimeout(stop13,[1000,2000,3300].includes(ms)?ms:3300)
 }
 async function rpc13(op,recipient=-1,fx='',nonce=null){
  if(!socialClient)throw Error('Дождись подключения профиля');
@@ -89,39 +89,44 @@ async function rpc13(op,recipient=-1,fx='',nonce=null){
  if(error)throw Error('Проверь подключение и установку 13-owner.sql');
  return data
 }
-async function receive13(ticket){
+async function receive13(ticket,ms){
  if(typeof ticket!=='string'||!/^[0-9a-f-]{36}$/.test(ticket)||ticket===last13||Date.now()-checked13<120)return;
  checked13=Date.now();const seq=++serial13;
  try{
   const m=await rpc13('read',-1,'',ticket);
   if(seq!==serial13||!m||m.ticket!==ticket||last13===ticket)return;
-  last13=ticket;if(m.to===-1||m.to===me)show13(m.fx)
+  last13=ticket;if(m.to===-1||m.to===me)show13(m.fx,ms)
  }catch{}
 }
-async function panel13(){
+async function panel13(tab='Эффекты'){
+ if(!await allowed132())return;
  if(!view)return notifyUser('Сначала войди в комнату');
  if(document.querySelector('dialog[open]'))return notifyUser('Закрой открытое окно и нажми Alt + P');
  try{
-  if(!dev&&!await rpc13('check'))return notifyUser('Панель доступна владельцу сайта');
   const dlg=el('dialog',{className:'panel13',onclose:()=>dlg.remove()});
   const target=el('select',{ariaLabel:'Получатель'},el('option',{value:'-1'},'Вся комната'),...Object.keys(view.players).filter(i=>!bots.has(+i)).map(i=>el('option',{value:i},view.players[i])));
-  const msg=el('p',{},dev?'Локальный просмотр':'Длительность до 3,3 с · Esc для выхода');
+  const duration=el('select',{ariaLabel:'Длительность'},...[3300,2000,1000].map(n=>el('option',{value:String(n)},n/1000+' с')));
+  const msg=el('p',{},dev?'Локальный просмотр':'Esc для выхода · пауза 3 с между запусками');
   async function fire(fx){
    try{
-    if(dev){dlg.close();show13(fx);return}
+    if(!await allowed132()){dlg.close();return}
+    if(dev){dlg.close();show13(fx,+duration.value);return}
     if(!online)throw Error('Нет связи с комнатой');
     const m=await rpc13('issue',fx==='stop'?-1:+target.value,fx);
     if(!m)throw Error('Подожди 3 секунды или проверь права');
-    const sent=await channel.send({type:'broadcast',event:'fx13',payload:m.ticket});
+    const sent=await channel.send({type:'broadcast',event:'fx13',payload:{ticket:m.ticket,ms:+duration.value}});
     if(sent!=='ok')throw Error('Нет подтверждения отправки');
-    dlg.close();if(m.to===-1||m.to===me)show13(m.fx);else notifyUser('Отправлено · '+effects13[fx])
+    dlg.close();if(m.to===-1||m.to===me)show13(m.fx,+duration.value);else notifyUser('Отправлено · '+effects13[fx])
    }catch(e){msg.textContent=e.message}
   }
-  dlg.append(node('bar9',el('h2',{},'Пранки · BETA'),btn('×',()=>dlg.close())),target,node('actions13',...Object.entries(effects13).map(([k,title])=>btn(title,()=>fire(k),k==='stop'?'primary':''))),msg);
+  const nav=node('tabs132',...['Эффекты','Лаборатория','Игроки','Матч','Диагностика','BETA'].map(k=>btn(k,()=>{dlg.close();panel13(k)},k===tab?'primary':'')));
+  dlg.append(node('bar9',el('h2',{},'Управление'),btn('×',()=>dlg.close())),nav);
+  if(tab!=='Эффекты')sections132(tab,dlg);
+  else dlg.append(target,duration,node('actions13',...Object.entries(effects13).map(([k,title])=>btn(title,()=>fire(k),k==='stop'?'primary':''))),msg);
   document.body.append(dlg);dlg.showModal()
  }catch(e){notifyUser(e.message)}
 }
 addEventListener('keydown',e=>{
  if(e.key==='Escape')stop13();
- if(e.altKey&&e.code==='KeyP'&&!e.repeat){e.preventDefault();panel13()}
+ if(!e.repeat&&((e.altKey&&e.code==='KeyP')||(e.key==='F2'&&!dev)))panel13(e.key==='F2'?'Лаборатория':'Эффекты')
 });

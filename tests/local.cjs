@@ -6,7 +6,7 @@ const ctx=vm.createContext({console,URLSearchParams,URL,crypto:require('node:cry
 const run=s=>vm.runInContext(s,ctx);
 run(read('tests/dom-stub.js'));
 run("const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,String(v));localStorage.getItem=k=>saved.get(k)??null");
-for(const [,file] of read('index.html').matchAll(/<script src="([^"]+)"/g))run(read(file));
+for(const [,file] of read('index.html').matchAll(/<script src="([^"]+)"/g))run((file.endsWith('main.js')?'dev=true;':'')+read(file));
 run("autoBot=false;players[1]='Bot';bots.add(1);sync();function pick552(i,x){const s=testing552(view)[0].children[i].children[1];s.value=x;s.onchange()}");
 for(const t of ['ttt','four'])for(const [key,win] of [['win',0],['loss',1],['draw','draw']]){
  run("G=null;startGame('"+t+"',0);sync()");

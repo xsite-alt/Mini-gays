@@ -8,7 +8,8 @@ function config9(t,r={},n=2){
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
  if(t==='orbit')o.size=pick('size',[4,5]);
  if(t==='identity')o.voice=r.voice===true;
- if(t==='precision')o.blind=r.blind===true;
+ if(t==='precision')Object.assign(o,{blind:r.blind===true,pace:pick('pace',[0,1,2,3,4,5,6,7]),digits:pick('digits',[3,2,1]),range:pick('range',[3000,0,-1,500,1000,10000,15000,30000,60000]),custom:Number.isInteger(r.custom)?Math.min(60000,Math.max(500,r.custom)):2500,goal:pick('goal',[1,3,5,10])});
+ if(t==='croc')o.skill=pick('skill',[0,1,2,3]);
  if(t==='rps')o.goal=pick('goal',[3,5]);
  if(['alias','croc','spy'].includes(t)){
   o.cats=Object.keys(THEMES).filter(k=>Array.isArray(r.cats)&&r.cats.includes(k));
@@ -25,7 +26,7 @@ function saved9(t){
 }
 function stage9(g,by,r){
  if(!g||g.win!==null)return;
- const ids=g.pl||g.in||seats();
+ const ids=g.pl||g.in||seats();if(evening.event&&r?.mode==='coop')r={...r,mode:'classic'};
  g.prep=false;
  g.setup9={by:ids.includes(by)?by:ids[0],ids:[...ids],ok:[],rev:0,config:config9(g.type,r||{},ids.length),until:0};
  g.setup9.ok=ids.filter(i=>bots.has(i))
@@ -45,7 +46,7 @@ function setupAction9(g,s,a){
  if(a.k==='rule9'&&typeof a.key==='string'&&Object.hasOwn(z.config,a.key)){
   const r={...z.config,[a.key]:a.value};if(a.key==='team'&&!a.value)r.trio=false;
   if(evening.event&&a.key==='training')return;
-  if(a.key==='mode')r.seconds=0;
+  if(a.key==='mode'){if(a.value==='coop'&&evening.event)return true;r.seconds=0}
   z.config=config9(t,r,z.ids.length)
  }else if(t==='spy'&&a.k==='custom9'&&typeof a.words==='string'){
   g.custom9=[...new Set(a.words.slice(0,1500).split(/[,;\n]/).map(x=>x.trim().slice(0,48)).filter(Boolean))];
@@ -68,17 +69,17 @@ function begin9(g){
  if(t==='identity')g.voice=r.voice;
  if(t==='memory'){g.deck=r.deck;g.cards=deck7(r.size,r.deck)}
  if(t==='rps')g.goal=r.goal;
- if(t==='precision')g.blind=r.blind;
+ if(t==='precision')target132(g,r);
  if(t==='spy'){
   g.cfg={...g.cfg,cats:g.custom9?.length?['Свои']:r.cats,custom:g.custom9||[],minutes:r.minutes,level:r.level,hide:r.hide,two:r.two};
   g.in=ids;g.by=g.setup9.by;deal7(g);advance7(g)
  }
  if(t==='alias'||t==='croc'){
   topics=r.cats;
-  if(t==='croc')freshWord(g);
+  if(t==='croc'){g.skill=r.skill;freshWord(g)}
   else{g.trio=r.trio;g.source=r.source;g.letter=r.letter;g.team=r.team;g.duration9=r.duration}
  }
- g.training9=r.training;delete g.setup9;delete g.custom9
+ g.training9=r.training;startTeam131(g);delete g.setup9;delete g.custom9
 }
 let wait9;
 function advance9(){
@@ -141,6 +142,7 @@ function prepare9(v){
  if(modes){
   const cards=node('modes9');
   for(const [k,item] of Object.entries(modes)){
+   if(k==='coop'&&v.evening?.event)continue;
    const title=Array.isArray(item)?item[0]:item;
    const b=btn('',()=>set('mode',k),'mode9',!edit);
    b.setAttribute('aria-pressed',String(r.mode===k));
@@ -168,10 +170,11 @@ function prepare9(v){
  if(t==='hang'){
   field('Язык','lang',[[0,'Русский'],[1,'Українська']]);
   if(r.mode!=='phrase'){field('Категория','cat',[['','Любая'],...Object.keys(shelves6)]);field('Длина','length',[[0,'Любая'],[1,'До 5 букв'],[2,'6–8 букв'],[3,'От 9 букв']])}
-  if(!['race','run'].includes(r.mode))toggle('Проверять по словарю','strict');
-  toggle('Комбо и последний шанс','arcade');
+  if(r.mode==='coop')field('Ходы','together',[[false,'По очереди'],[true,'Одновременно']]);
+  if(!['race','run','coop'].includes(r.mode))toggle('Проверять по словарю','strict');
+  if(r.mode!=='coop')toggle('Комбо и последний шанс','arcade');
   if(r.mode!=='hard')toggle('Подсказки','hints');
-  if(r.mode==='custom')field('Жизни','lives',[3,5,7,10]);
+  if(['custom','coop'].includes(r.mode))field('Жизни','lives',[3,5,7,10]);
   body.append(el('small',{},bank6(r).length?count65(r):'Измени длину или категорию. В этой подборке нет слов.'))
  }
  if(modes6[t]&&r.mode==='custom')field('Таймер','seconds',[[0,'Без таймера'],...[15,30,60,90].map(x=>[x,x+' с'])]);
@@ -181,7 +184,18 @@ function prepare9(v){
  if(t==='ember')field('Искры','amount',[17,21,25]);
  if(t==='orbit')field('Сектор','size',[[4,'4 × 4'],[5,'5 × 5']]);
  if(t==='identity')toggle('Discord · вопросы голосом · BETA','voice');
- if(t==='precision')toggle('Скрытый таймер','blind');
+ if(t==='precision'){
+  field('Режим','pace',pace132.map((x,i)=>[i,x]));
+  field('Цель','range',[[0,'Случайно · 0,5–60 с'],[-1,'Своя'],...[500,1000,3000,5000,10000,15000,30000,60000].map(x=>[x,x/1000+' с'])]);
+  if(r.range===-1)body.append(el('label',{className:'line9'},'Секунды · 0,5–60',el('input',{type:'number',disabled:!edit,min:.5,max:60,step:.001,value:r.custom/1000,onchange:e=>set('custom',Math.round(+e.target.value*1000))})));
+  field('Точность','digits',[[1,'0,1 с'],[2,'0,01 с'],[3,'0,001 с']]);
+  field('Серия','goal',[[1,'Один раунд'],[3,'До 3 побед'],[5,'До 5 побед'],[10,'До 10 побед']])
+ }
+ if(t==='croc'){
+  field('Сложность','skill',[[0,'Смешанная'],[1,'Легко'],[2,'Средне'],[3,'Сложно']]);
+  const pool=new Set(r.cats.flatMap(k=>THEMES[k]).filter(w=>!r.skill||grade132(w)===r.skill));
+  body.append(el('p',{},pool.size?'В подборке · '+pool.size+' заданий':'Для этих тем доступны другие уровни. Будут смешанные задания.'))
+ }
  if(t==='alias'){
   field('Раунд','duration',[30,60,90].map(n=>[n,n+' с']));
   if(z.ids.length>=4&&z.ids.length%2===0)toggle('Командная игра','team');
@@ -191,7 +205,7 @@ function prepare9(v){
  }
  if(t==='alias'&&!pool13(r.cats,r.letter).length)body.append(el('strong',{},'Нет слов на эту букву. Смените букву или темы.'));
  if(r.cats){
-  body.append(el('h3',{},'Темы'),choices7(Object.keys(THEMES),k=>set('cats',r.cats.includes(k)?r.cats.filter(c=>c!==k):[...r.cats,k]),k=>r.cats.includes(k),!edit||!!z.customCount))
+  body.append(el('h3',{},'Темы'),node('chips7',...Object.keys(THEMES).map(k=>btn(k+' · '+THEMES[k].length,()=>set('cats',r.cats.includes(k)?r.cats.filter(c=>c!==k):[...r.cats,k]),r.cats.includes(k)?'primary':'',!edit||!!z.customCount))))
  }
  if(t==='spy'){
   field('Обсуждение','minutes',[1,3,5,10].map(n=>[n,n+' мин']));

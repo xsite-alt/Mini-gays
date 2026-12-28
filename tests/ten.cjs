@@ -6,7 +6,7 @@ const ctx=vm.createContext({console,URLSearchParams,URL,crypto:require('node:cry
 const run=s=>vm.runInContext(s,ctx);
 run(read('tests/dom-stub.js'));
 run("const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,String(v));localStorage.getItem=k=>saved.get(k)??null");
-for(const [,file] of read('index.html').matchAll(/<script src="([^"]+)"/g))run(read(file));
+for(const [,file] of read('index.html').matchAll(/<script src="([^"]+)"/g))run((file.endsWith('main.js')?'dev=true;':'')+read(file));
 run(`autoBot=false;lab65.open=true;
 function visit65(root){return [root,...(root?.children||[]).flatMap(visit65)]}
 function click65(s){

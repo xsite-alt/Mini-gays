@@ -61,7 +61,7 @@ function event5(s,a){
 function settle5(){
  if(!G||G.logged||G.win===null)return;
  G.logged=true;
- const winner=G.pl?.[G.win], label=G.win==='draw'?'Ничья':G.type==='spy'?G.win==='spy'?players[G.spy]+' · шпион':'Мирные':players[winner];
+ const winner=G.pl?.[G.win], label=G.o?.mode==='coop'?'Вместе · '+G.solved:G.win==='draw'?'Ничья':G.type==='spy'?G.win==='spy'?players[G.spy]+' · шпион':'Мирные':players[winner];
  log5(label);
  const e=evening.event;if(!e)return;
  if(e.kind==='series'){
