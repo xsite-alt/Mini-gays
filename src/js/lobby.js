@@ -27,10 +27,10 @@ function lobby(v,count,focused){
  }
  const grid=node('gallery'),tabs=node('tabs');
  function draw(){
- const entries=Object.entries(NAMES).filter(([t,title])=>(catalogFilter==='all'||(catalogFilter==='fav'?favs.has(t):DUEL.includes(t)===(catalogFilter==='two')))&&(title+' '+INFO[t][1]).toLowerCase().includes(catalogQuery.trim().toLowerCase()));
+ const entries=Object.entries(NAMES).filter(([t,title])=>(catalogFilter==='all'||(catalogFilter==='fav'?favs.has(t):t==='chain'||DUEL.includes(t)===(catalogFilter==='two')))&&(title+' '+INFO[t][1]).toLowerCase().includes(catalogQuery.trim().toLowerCase()));
  grid.replaceChildren(...entries.map(([t,title],i)=>{
  const b=btn('',()=>start(t),'tile');b.dataset.kind=t;b.style.setProperty('--tint',pictures[t][0]);
- b.append(node('capacity',icon('people'),DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]));
+ b.append(node('capacity',icon('people'),t==='chain'?'2–3':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]));
  const heart=action(favs.has(t)?'Убрать из любимых':'В любимые','heart',()=>{
    if(favs.has(t))favs.delete(t);else favs.add(t);
    pref('mg-favs',[...favs].join(','));draw()
@@ -42,7 +42,7 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 13.4',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 13.5',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
  $app.append(node('layout',panel,content));draw();if(focused===gameSearch)gameSearch.focus()

@@ -138,7 +138,7 @@ function render() {
   const who = i => name(v.pl[i]);
   let status = v.win === 'draw' ? 'Ничья' : v.win !== null ? (v.win === v.p ? 'Ты победил!' : 'Победил ' + who(v.win))
     : mine ? 'Твой ход' : 'Ходит ' + who(v.turn);
-  if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель: играют ' + who(0) + ' и ' + who(1)}));
+  if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель · играют ' + v.pl.map((_,i)=>who(i)).join(', ')}));
 
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='identity'&&v.setting?'Загадываем друг другу':v.type==='identity'&&v.win===null&&v.questions.at(-1)?.answer===null?(v.questions.at(-1).p===v.p?'Вопрос отправлен':'Твой ответ'):v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));

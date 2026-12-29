@@ -19,3 +19,14 @@
 .trail133 span{background:#8784ff25;border-radius:9px;font-weight:700;overflow-wrap:anywhere;padding:7px 12px}
 .trail133 span:nth-child(even){background:#52d4b624}
 @media(max-width:540px){.side133{flex-wrap:wrap;justify-content:center;gap:4px;padding:7px;font-size:13px}.side133 b{width:100%}.answer133 button{padding:11px}}
+.trio135{gap:clamp(4px,1vw,10px)}
+.trio135 .side133{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;text-align:left;padding:10px}
+.trio135 .side133 b{margin:0;grid-column:2;font-size:14px}
+.trio135 .side133 small{grid-column:1/-1;text-align:center;color:var(--mut)}
+.trio135 .current133 small{color:var(--acc);font-weight:700}
+.trio135 .out135{opacity:.62}
+@media(max-width:600px){
+ .trio135 .side133{display:flex;flex-direction:column;text-align:center;padding:8px 2px}
+ .trio135 .side133 span{max-width:100%}
+ .trio135 .side133 small{font-size:11px}
+}

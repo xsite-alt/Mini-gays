@@ -50,6 +50,7 @@ function stage(rules){
  assert(h("G.type==='chain'&&!G.setup9"))
 }
 const word=(client,w,seq=client('view.words.length'))=>send(client,{k:'word133',id:client('view.roundId'),seq,w})
+send(z,{k:'watch'})
 stage({goal:5})
 word(b,'рот');word(z,'рот');word(h,'яяяяяяяя')
 assert(!h('G.words.length'))

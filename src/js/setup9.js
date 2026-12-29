@@ -4,7 +4,7 @@ function config9(t,r={},n=2){
  if(!r||typeof r!=="object")r={};
  const pick=(k,xs)=>xs.includes(r[k])?r[k]:xs[0];
  const o=isBoard55(t)?options55(t,r):modes6[t]?rules6(t,r):{};
- if(t==='chain')Object.assign(o,{lang:pick('lang',[0,1]),strict:r.strict!==false,goal:pick('goal',[5,10,20,50]),limit:pick('limit',[0,15,30,60]),first:pick('first',[0,1,2])});
+ if(t==='chain')Object.assign(o,{lang:pick('lang',[0,1]),strict:r.strict!==false,goal:pick('goal',[5,10,20,50]),limit:pick('limit',[0,15,30,60]),first:pick('first',n===3?[0,1,2,3]:[0,1,2])});
  if(t==='memory')Object.assign(o,{size:pick('size',[4,6,8,10]),deck:pick('deck',Object.keys(decks7))});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
  if(t==='orbit')o.size=pick('size',[4,5]);
@@ -56,7 +56,7 @@ function setupAction9(g,s,a){
  }else if(a.k==='launch9'&&z.ids.every(i=>i===s||z.ok.includes(i))){
   if(t==='alias'&&!pool13(z.config.cats,z.config.letter).length)return true;
   if(t==='hang'&&!bank6(z.config).length)return true;
-  z.first=z.config.first===2?rnd([0,1]):z.config.first||0;
+  z.first=z.config.first===2?rnd(t==='chain'?z.ids.map((_,i)=>i):[0,1]):t==='chain'&&z.config.first===3?2:z.config.first||0;
   z.until=Date.now()+(z.config.countdown?3000:0);
   if(!z.config.countdown)begin9(g);
   return true
@@ -89,6 +89,10 @@ function advance9(){
  clearTimeout(wait9);
  const g=G,z=g?.setup9;
  if(!z)return;
+ if(g.type==='chain'&&!evening.event&&!z.until&&g.pl.length===2){
+  const third=seats().find(s=>!g.pl.includes(s));
+  if(third!==undefined)g.pl.push(third)
+ }
  const ids=g.pl||g.in||seats();
  if(ids.join()!==z.ids.join()){
   z.ids=[...ids];z.ok=ids.filter(i=>bots.has(i));z.until=0;z.rev++;
@@ -173,9 +177,10 @@ function prepare9(v){
  }
  if(t==='chain'){
 
+  if(z.ids.length===3)body.append(el('p',{},'Втроём · BETA · Ходим по кругу. При сдаче или тайм-ауте игрок выбывает, двое продолжают цепочку.'));
   field('Слов для победы','goal',[5,10,20,50]);
   field('Время на ход','limit',[[0,'Без таймера'],[15,'15 с'],[30,'30 с'],[60,'60 с']]);
-  field('Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
+  field('Первый ход','first',[...z.ids.map((id,i)=>[i===2?3:i,v.players[id]]),[2,'Жребий']]);
   toggle('Проверять по словарю','strict');
   body.append(el('p',{},r.lang?'Місто → озеро → осінь → ніч':'Привет → торт → тартар → рот'),el('small',{},'От 3 до 20 знаков. Ошибка не передаёт ход. Победит тот, кто первым наберёт цель.'));
   if(r.strict)body.append(count133(r.lang))

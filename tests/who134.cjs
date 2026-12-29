@@ -68,6 +68,7 @@ start('identity',{topic:'Предметы',lang:1})
 assert(h("!view.setting&&G.characters[0]!==G.characters[1]&&G.characters.every(w=>pool134('Предметы',1).includes(w))"))
 submit(h,'guess',{w:'лампочкаа'});submit(b,'accept134');assert.equal(b('view.win'),0)
 send(h,{k:'menu'})
+send(z,{k:'watch'})
 for(const t of ['chain','hang']){
  send(h,{k:'stage9',type:t,rules:{countdown:false}})
  cmd(h,'rule9',{key:'lang',value:1});assert.equal(b('view.setup9.config.lang'),1)

@@ -79,7 +79,8 @@ function leave(s) {
   if(G?.setup9&&G.pl?.includes(s)){G=null;sync();return}
   if(G?.type==="alias"){if(G.trio&&seats().length!==6){G.team=false;G.trio=false}if(G.picker===s&&G.options13?.length)deal13(G)}
   if (G) {
-    if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
+    if (G.type==='chain'&&G.pl.length===3&&G.pl.includes(s)&&G.win===null)leaveChain133(G,s);
+    else if (DUEL.includes(G.type)) { if (G.pl.includes(s)) G = null; }
     else if (seats().length < (G.type === 'spy' ? 3 : 2) || (G.type === 'spy' && isSpy7(G,s) && G.win === null)) G = null;
     else if (G.type === 'spy'){G.in=G.in.filter(i=>i!==s);G.votes={};if(G.by===s)G.by=G.in[0];advance7(G)}
     else if (G.lead === s) { G.lead = seats()[0]; if (G.type === 'alias') G.until = 0; else G.lines = []; }
