@@ -47,6 +47,7 @@ run("pref('eco6','1');render()");assert(!run('frame8(view).strike10'));
 run("pref('eco6','0');pref('waves8','on')");
 for(const t of run('Object.keys(NAMES)')){
  run("launch65('"+t+"');sync()");
+ if(t==='sea'){assert.equal(run('backdrop10.dataset.key'),'');assert.equal(run('backdrop10.children.length'),0);continue}
  assert.equal(run('backdrop10.dataset.key'),t);
  assert.equal(run('backdrop10.children.length'),2);
 }

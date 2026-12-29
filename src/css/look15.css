@@ -1,0 +1,25 @@
+.gallery15{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gallery15 button{position:relative;isolation:isolate;overflow:hidden;height:85px;color:white;background:#0b0d19;padding:9px 2px;font-size:12px;text-shadow:0 1px 5px black}
+.gallery15 .picked15{outline:2px solid var(--acc);outline-offset:1px}
+.vista15{position:absolute;inset:0;overflow:hidden;color:var(--light15);pointer-events:none}
+.gallery15 .vista15{z-index:-1}
+.vista15 svg{position:absolute;inset:auto 0 0;width:100%;max-height:90vh}
+.gallery15 svg{width:170%;left:-8%}
+.vista15 i{position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:glow15 9s infinite alternate ease-in-out}
+.gallery15 i{display:none}
+.vista15[data-sky="3"] i{width:12px;height:8px;border-radius:80% 0}
+.vista15[data-sky="4"] i{height:32px;width:1px;animation:rain15 1s linear infinite}
+.vista15[data-sky="5"] i{background:none;border:1px solid;width:14px;height:14px}
+.vista15[data-sky="7"] i{border-radius:0;box-shadow:none}
+@keyframes glow15{from{opacity:.15;transform:translate(-12px,20px)}to{opacity:.95;transform:translate(30px,-11vh) rotate(170deg)}}
+@keyframes rain15{from{opacity:0;transform:translate(0,-10vh) rotate(12deg)}50%{opacity:.6}to{opacity:0;transform:translate(-6vh,18vh) rotate(12deg)}}
+:root[style*="--pick15: #"] button.primary{background:var(--pick15);color:white}
+.duo133.trio135{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+.tags16{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tags16 span{font-size:12px;padding:5px 10px;background:#8882;border-radius:14px}
+.navy6 .scene6,.navy6 .scene6:before,.navy6 .scene6:after{animation:none!important;transition:none!important}
+@media(max-width:550px){.duo133.trio135{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.seaMap16{display:grid;gap:2px;width:min(245px,100%);margin:auto}
+.seaMap16 i{display:grid;place-items:center;aspect-ratio:1;border-radius:3px;background:#4b87ab44;font:700 12px/1 sans-serif}
+.seaMap16 .lit16{background:#207c78;color:white}
+.log65 input[type=range]{width:100%}

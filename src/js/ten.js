@@ -136,9 +136,9 @@ function duel10(v,labels){
  const root=node('hands7'+(v.count8?' clash7':v.strike10?' hit10':''));
  const left=result?.choices[0]??0,right=result?.choices[1]??0;
  root.dataset.move=win<0?'draw':['smash','cover','cut'][result?.choices[win]]||'idle';
- root.style.setProperty('--contact',([.625,.915,.915][left]+[.625,.915,.915][right]));
+ root.style.setProperty('--contact',([.625,.915,.915,.8,.8][left]+[.625,.915,.915,.8,.8][right]));
  for(const i of [0,1]){
-  const pose=i?right:left,svg=hand8(pose,i),hand=el('b',{ariaLabel:labels[pose]},svg);
+  const pose=i?right:left,svg=pose>=3?el("span",{style:"font-size:52px"},pose===3?"🌊":"⚡"):hand8(pose,i),hand=el('b',{ariaLabel:labels[pose]},svg);
   const arm=node(i===win?'winner10':'',el('small',{},v.players[v.pl[i]]),hand);
   if(v.strike10&&pose===2){
    const moving=hand8(pose,i);moving.innerHTML=moving.innerHTML.replaceAll('skin8'+i,'blade10'+i);
@@ -150,7 +150,7 @@ function duel10(v,labels){
  }
  if(v.strike10){
   const flash=el('span',{className:'spark10',ariaHidden:'true'});
-  flash.style.left=50+([.625,.915,.915][left]-[.625,.915,.915][right])*22+'%';
+  flash.style.left=50+([.625,.915,.915,.8,.8][left]-[.625,.915,.915,.8,.8][right])*22+'%';
   for(let j=0;j<12;j++){const ray=el('i',{});ray.style.setProperty('--angle10',30*j+'deg');flash.append(ray)}
   root.append(flash)
  }

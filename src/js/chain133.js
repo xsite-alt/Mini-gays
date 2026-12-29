@@ -29,7 +29,7 @@ function loadLex133(l,data){
  const d=lex133[l];d.data=data;
  if(!inLex133(l,l?'СЛОВО':'ТАРТАР')){d.data=null;d.failed=true}
  if(view&&['chain','hang'].includes(view.type)){
-  if(owner&&G?.type==='chain'&&!G.setup9&&G.cfg.lang===l)sync();
+  if(owner&&G?.type==='chain'&&!G.setup9&&langs16(G).includes(l))sync();
   else render()
  }
 }
@@ -59,17 +59,14 @@ guides9.chain='По очереди называйте слова на после
 pictures.chain=['#65ddca','<g transform="rotate(-12 22 35)"><rect x="3" y="10" width="37" height="47" rx="9" fill="#86f5dc"/><path d="M12 44l9-23 9 23M16 36h11" fill="none" stroke="#214855" stroke-width="4"/></g><g transform="rotate(9 54 37)"><rect x="38" y="19" width="35" height="44" rx="9" fill="#b9a6ff"/><path d="M63 29H49v23h8a6 6 0 1 0 0-12h-8" stroke="#47377b" stroke-width="4" fill="none"/></g>'];
 palette10.chain=['#55ebc8','#aa8bff'];DUEL.push('chain');EXTRA.push('chain');
 function initChain133(g,r={}){
- g.cfg=config9('chain',r,g.pl?.length);g.words=[];g.authors=[];g.out133=[];g.points=Array(g.pl?.length||2).fill(0);g.letter='';g.deadline133=0;g.error133=''
+ g.cfg=config9('chain',r,g.pl?.length);g.words=[];g.authors=[];g.out133=[];g.points=Array(g.pl?.length||2).fill(0);g.letter='';g.deadline133=0;g.error133='';
+ g.faces16=[];g.bank16=g.points.map(()=>g.cfg.limit*1000);
+ if(g.cfg.category==='По кругу')g.current16=rnd(topics16.slice(0,4));
+ if(g.cfg.link==='Жребий')next16(g,'')
 }
 function next133(w){return w.replace(/[ЬЪЫЙ']+$/u,'').slice(-1)}
 function validate133(g,w){
- const l=g.cfg.lang;
- if(w.length<3||w.length>20||!(l?/^[А-ЩЬЮЯЄІЇҐ]+(?:'[А-ЩЬЮЯЄІЇҐ]+)*$/:/^[А-Я]+$/).test(w))return 'Введи одно слово от 3 до 20 знаков на выбранном языке.';
- if(g.letter&&!w.startsWith(g.letter))return 'Нужно слово на «'+g.letter+'».';
- if(g.words.includes(w))return 'Это слово уже было. Попробуй другое.';
- if(!next133(w))return 'Выбери слово с другой концовкой.';
- if(g.cfg.strict&&!dictionary6[l].has(w)&&!inLex133(l,w))return lex133[l].data?'Слова нет в словаре. Ход остаётся у тебя.':'Дождись загрузки словаря.';
- return ''
+ return check16(g,w)
 }
 function nextPlayer133(g){
  for(let d=1;d<=g.pl.length;d++){
@@ -85,15 +82,15 @@ function drop133(g,p,reason){
  if(p===g.turn){
   g.turn=nextPlayer133(g);g.deadline133=0;g.error133=''
  }
- if(g.pl.length-g.out133.length===1){g.win=g.turn;g.reason133=reason}
+ if(g.pl.length-g.out133.length===1){g.win=g.cfg.endless?'draw':g.turn;g.reason133=reason}
 }
 function leaveChain133(g,s){
  const p=g.pl.indexOf(s);
  if(g.win===null)drop133(g,p,'Игрок вышел');
  const shift=i=>i>p?i-1:i;
- g.pl.splice(p,1);g.points.splice(p,1);
+ g.bank16?.splice(p,1);g.pl.splice(p,1);g.points.splice(p,1);
  g.out133=(g.out133||[]).filter(i=>i!==p).map(shift);
- g.turn=shift(g.turn)%2;g.start=shift(g.start)%2;
+ g.turn=shift(g.turn)%g.pl.length;g.start=shift(g.start)%g.pl.length;
  if(typeof g.win==='number')g.win=shift(g.win)
 }
 let timeout133;
@@ -101,8 +98,8 @@ function clock133(){
  clearTimeout(timeout133);
  const g=G;
  if(g?.type!=='chain'||g.win!==null||g.setup9||!g.cfg.limit)return;
- if(g.cfg.strict&&!lex133[g.cfg.lang].data)return;
- g.deadline133||=Date.now()+g.cfg.limit*1000;
+ if(g.cfg.strict&&!g.cfg.category&&langs16(g).some(l=>!lex133[l].data&&!lex133[l].failed))return;
+ g.deadline133||=Date.now()+seconds16(g)*1000;
  const left=g.deadline133-Date.now();
  if(left<=0){drop133(g,g.turn,'Время вышло');clock133()}
  else timeout133=setTimeout(()=>{if(g===G)sync()},left+10)
@@ -114,12 +111,16 @@ function playChain133(g,p,a){
  if(a.k!=='word133'||typeof a.w!=='string'||a.w.length>64)return;
  const w=clean6(a.w);
  g.error133=validate133(g,w);if(g.error133)return;
- (g.authors??=[])[g.words.length]=players[g.pl[p]];g.notice133='';g.words.push(w);g.letter=next133(w);g.deadline133=0;
- if(++g.points[p]>=g.cfg.goal)g.win=p;
+ if(g.cfg.clock==='Шахматы'&&g.deadline133)g.bank16[p]=Math.max(0,g.deadline133-Date.now());
+ (g.faces16??=[]).push(avatars[g.pl[p]]);(g.authors??=[])[g.words.length]=players[g.pl[p]];g.notice133='';g.words.push(w);g.deadline133=0;
+ g.points[p]+=g.cfg.bonus&&w.length>=8?2:1;next16(g,w);
+ if(g.win!==null)return;
+ if(!g.cfg.endless&&g.points[p]>=g.cfg.goal)g.win=p;
  else g.turn=nextPlayer133(g)
 }
 function chainBot133(g){
- const w=nouns133[g.cfg.lang].find(w=>!validate133(g,w));
+ const pool=choices16(g),level=crew15.get(g.pl[g.turn])?.level??1;
+ const w=level>=2?pool.reduce((a,b)=>a.length>b.length?a:b,''):rnd(pool);
  act(g.pl[g.turn],{k:w?'word133':'give133',id:g.id,seq:g.words.length,w});sync()
 }
 const draft133={};
@@ -127,11 +128,11 @@ function chainUI133(v,mine){
  const l=v.cfg.lang,done=v.win!==null,last=v.words.at(-1),n=v.words.length;
  const box=node('chain133'),key=v.roundId+'-'+n+'-'+v.pl[v.turn];
  if(draft133.key!==key)Object.assign(draft133,{key,text:''});
- const trio=v.pl.length===3,next=nextPlayer133(v);
+ const trio=v.pl.length>=3,next=nextPlayer133(v);
  box.append(node('duo133'+(trio?' trio135':''),...v.pl.map((s,i)=>{
   const out=v.out133?.includes(i),active=i===v.turn&&!done;
   const label=out?'Выбыл':done?(v.win===i?'Победа':'Финиш'):active?'Ходит':i===next?'Следующий':'В очереди';
-  return node('side133'+(active||v.win===i?' current133':'')+(out?' out135':''),avatar4(v.avatars[s]),el('span',{},v.players[s]),el('b',{},v.points[i]+' / '+v.cfg.goal),...(trio?[el('small',{},label)]:[]))
+  return node('side133'+(active||v.win===i?' current133':'')+(out?' out135':''),avatar4(v.avatars[s]),el('span',{},v.players[s]),el('b',{},v.points[i]+(v.cfg.endless?'':' / '+v.cfg.goal)),...(trio?[el('small',{},label)]:[]))
  })));
  if(v.notice133&&!done)box.append(el('small',{role:'status'},v.notice133));
  const time=el('strong',{});box.append(node('head133',el('span',{},done?'Игра завершена':last?'Следующая буква':'Первое слово'),time));
@@ -144,9 +145,10 @@ function chainUI133(v,mine){
  else box.append(node('letter133',v.letter||'А–Я'));
  if(last){
   const i=last.lastIndexOf(v.letter);
-  box.append(node('last133',last.slice(0,i),el('b',{},last[i]),last.slice(i+1)))
+  box.append(i<0||!v.letter?node('last133',last):node('last133',last.slice(0,i),el('b',{},v.letter),last.slice(i+v.letter.length)))
  }else box.append(el('p',{},l?'Наприклад, місто → озеро':'Например, привет → торт → тартар → рот'));
- if(v.cfg.strict)box.append(count133(l));else box.append(el('small',{},'Свободный ввод'));
+ tools16(v,box,mine);
+ if(!v.cfg.category){if(v.cfg.strict)box.append(...langs16(v).map(count133));else box.append(el('small',{},'Свободный ввод'))}
  if(mine){
   const feedback=el('small',{role:'status',className:'bad6'},v.error133||'');
   const input=el('input',{type:'text',value:draft133.text,placeholder:v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=''}});
@@ -159,7 +161,7 @@ function chainUI133(v,mine){
   box.append(form,feedback,btn('Сдаться',()=>{if(confirm(trio&&!v.out133?.length?'Выйти из борьбы? Остальные продолжат вдвоём.':'Сдать партию?'))act('give133')},'resign133'));
   if(innerWidth>720)requestAnimationFrame(()=>{if(input.isConnected&&!document.querySelector('dialog[open]'))input.focus({preventScroll:true})})
  }
- if(n)box.append(el('b',{},'Цепочка · '+n),node('trail133',...v.words.map((w,i)=>el('span',{title:v.authors?.[i]??v.players[v.pl[(v.start+i)%v.pl.length]]},w.toLowerCase())).reverse()));
+ if(n)box.append(el('b',{},'Цепочка · '+n),node('trail133',...v.words.map((w,i)=>el('span',{title:v.authors?.[i]??v.players[v.pl[(v.start+i)%v.pl.length]]},(v.faces16?.[i]||'')+' '+w.toLowerCase())).reverse()));
  if(!done)box.append(el('small',{},l?'Наприкінці пропускаємо Ь і Й.':'В конце пропускаем Ь, Ъ, Ы и Й. Ё считается Е.'));
  return box
 }

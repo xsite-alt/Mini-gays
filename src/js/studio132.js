@@ -73,7 +73,7 @@ function feed132(v){
  const list=node('feed132'),items=(v.feed||[]).slice().reverse();
  list.append(el('b',{},'Догадки · '+items.length));
  if(!items.length)list.append(el('small',{},'Здесь появятся ответы игроков'));
- for(const m of items)list.append(node('bubble132'+(m.ok?' right132':'')+(m===items[0]&&m.id!==newest132?' enter132':''),avatar4(m.face),node('',el('b',{},m.name),el('div',{},(m.ok?'✓ ':'')+m.w))));
+ for(const m of items)list.append(node('bubble132'+(m.ok?' right132':'')+(m===items[0]&&m.id!==newest132?' enter132':''),avatar4(m.face),node('',el('b',{},m.name),el('div',{},(m.ok?'✓ ':m.near?'Почти! · ':'')+m.w))));
  newest132=items[0]?.id;return list
 }
 const actors132='кот пёс панда лиса волк медведь заяц слон бегемот зебра утка енот черепаха дельфин кит акула жираф мышь крыса крот ёж хомяк белка сова орёл ворона попугай пингвин тигр лев кенгуру гусь курица цыплёнок аист чайка бобр выдра альпака лама крокодил хамелеон ящерица динозавр муравей жук комар муха пчела шмель паук лягушка улитка осьминог краб тюлень морж обезьяна горилла робот космонавт повар врач пират капитан моряк пожарный полицейский клоун фокусник маг рыцарь принцесса король королева дракон русалка гном великан привидение вампир зомби инопланетянин снежинка снеговик ангел демон тролль циклоп богатырь ведьма фея эльф мим детектив художник музыкант певец танцор футболист хоккеист боксёр пловец лыжник учитель школьник фотограф садовник парикмахер строитель турист курьер водитель бабушка дедушка малыш'.split(' ');
@@ -123,6 +123,7 @@ function timer132(v,box){
  const now=()=>performance.now()-precisionStart;
  const tick=()=>{
   const ms=now(),x=elapsed132(ms,m,t,v.roundKey);
+  if(c.distract16&&!reduced())clock.style.color=['#4796fe','#c065df','#1cb798','#ed7766'][Math.floor(ms/370)%4];
   clock.textContent=m===7?(ms<t?'Запомни':'Повтори'):v.blind||m===2&&ms>t*.4?'•.'+'•'.repeat(c.digits):fmt(m===3?t-x:x)
  };
  const key=btn(precisionStart===null?'Старт':'Стоп',()=>{
@@ -180,6 +181,8 @@ function livePanel132(){
  requestAnimationFrame(()=>panel.scrollTop=lab65.scroll);
  const title=s=>row.append(el('strong',{},s));
  if(owner&&!desk14)row.append(btn('Отдельное окно · BETA',()=>openDesk14(),'primary'));
+ row.append(btn(token.compact?'Развернуть':'Компактно',()=>{token.compact=!token.compact;render()}));
+ if(token.compact&&game&&owner){row.append(peek136(game,token));return box}
  row.append(btn('Эффекты',()=>panel13()),btn('Диагностика',()=>panel13('Диагностика')));
  if(!owner){title('Для управления матчем попроси друга передать тебе роль хоста в лобби.');return box}
  if(game)row.append(peek136(game,token));
@@ -205,6 +208,7 @@ function livePanel132(){
   startGame(t,0);stage9(G,0,{...saved9(t),training:true})
  };
  if(!game){
+  controls15(row,add,title);
   title('Подготовка с друзьями');
   for(const t of Object.keys(NAMES))add(NAMES[t],()=>launch(t));
  }else{
@@ -221,7 +225,7 @@ function livePanel132(){
      if(!new13(t))add('Ничья',()=>finish65('draw'))
     }
     const flip=(k,name)=>add(name,()=>g[k]=!g[k],!!g[k]);
-    if(t==='chain'){add('Подобрать слово',()=>{const w=nouns133[g.cfg.lang].find(w=>!validate133(g,w));if(w)playChain133(g,g.turn,{k:'word133',id:g.id,seq:g.words.length,w})})}
+    if(t==='chain'){add('Подобрать слово',()=>{const w=choices16(g)[0];if(w)playChain133(g,g.turn,{k:'word133',id:g.id,seq:g.words.length,w})})}
     else if(t==='sea'){
      if(!g.ready.every(Boolean))add('Сразу в бой',fleet65);
      add('∞ Энергия',()=>{g.infinite=!g.infinite;if(g.infinite){g.o.powers=true;g.energy[p]=10;g.nuked[p]=false}},g.infinite);
@@ -276,7 +280,7 @@ function details136(g){
  if(t==='identity')return ['Твоя карточка',g.characters[p]||'Соперник загадывает…',g.answers?.[p]?.join(' · ')];
  if(t==='hang')return ['Загадано',g.word||'Ждём слово'];
  if(t==='chain'){
-  const pool=nouns133[g.cfg.lang],words=[];
+  const pool=choices16(g),words=[];
   if(g.win===null)for(const w of pool){
    if((!g.letter||w.startsWith(g.letter))&&!validate133(g,w))words.push(w);
    if(words.length===3)break

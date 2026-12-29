@@ -21,14 +21,14 @@ function lineWin(b, w, h, n) {
 }
 function winningCells(b,w,h,n){for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const p=b[y*w+x];if(p===null)continue;const a=[];for(let k=0;k<n;k++){const xx=x+dx*k,yy=y+dy*k;if(xx>=w||yy<0||yy>=h||b[yy*w+xx]!==p)break;a.push(yy*w+xx)}if(a.length===n)return a}return []}
 const seats = () => Object.keys(players).map(Number).filter(s=>!spectators[s]);
-const nextSeat = s => { const all = seats(); return all[(all.indexOf(s) + 1) % all.length]; };
+const nextSeat = s => { const all = seats().sort((a,b)=>Number(bots.has(a))-Number(bots.has(b))); return all[(all.indexOf(s) + 1) % all.length]; };
 function freshWord(g) { if(g.type==='alias')deal13(g);else g.word=drawWord132(g.skill);if(g.lines){g.lines=[];g.redo=[];g.paper=uid()} }
 function startGame(type, by, start = 0) {
-  const all = seats();
+  const all = seats().sort((a,b)=>Number(bots.has(a))-Number(bots.has(b)));
   if (all.length < (type === 'spy' ? 3 : 2)) return;
   if (DUEL.includes(type)) {
     const pl=all.includes(0)&&by!==0?[0,by]:[by,all.find(s=>s!==by)];
-    if(type==='chain'&&all.length>=3)pl.push(all.find(s=>!pl.includes(s)));
+    if(type==='chain')pl.push(...all.filter(s=>!pl.includes(s)));
     G = Object.assign(newGame(type, start), {pl});
     if(type==='chain')initChain133(G);
   } else if (type === 'alias') G = {type, win: null, lead: by, word: '', until: 0};
@@ -77,7 +77,7 @@ function applyAction9(seat, a) {
   if(modes6[G.type])return act6(G,p,a);
   if(isBoard55(G.type))return act55(p,a);
   if(G.win===null&&a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=deck7(a.size,G.deck);return;}
-  if (a.k === 'again') { if (G.win !== null) {if(G.type==='identity'){const old=G;G={...newGame('identity',1-old.start),pl:old.pl,id:uid()};init134(G,config9('identity',old));return}if(G.type==='chain'){const old=G;G={...newGame('chain',(old.start+1)%old.pl.length),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
+  if (a.k === 'again') { if (G.win !== null) {if(G.type==='identity'){const old=G;G={...newGame('identity',1-old.start),pl:old.pl,id:uid()};init134(G,config9('identity',old));return}if(G.type==='chain'){const old=G;G={...newGame('chain',(old.start+1)%old.pl.length),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,five:G.five,lock16:G.lock16,shuffle16:G.shuffle16,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
   else if (G.win !== null) return;
   else if(G.type==='chain')playChain133(G,p,a);
   else if(new13(G.type))play13(G,p,a);
@@ -85,8 +85,11 @@ function applyAction9(seat, a) {
 }
 function extraAct(p,a){const g=G;
  if(g.type==='rps'&&p===0&&a.k==='goal'&&[3,5].includes(a.goal)&&g.round===1&&g.choices.every(x=>x===null))g.goal=a.goal;
- if(g.type==='rps'&&a.k==='choose'&&[0,1,2].includes(a.i)&&g.choices[p]===null){g.choices[p]=a.i;if(g.choices.every(x=>x!==null)){const [x,y]=g.choices;const w=x===y?-1:(x-y+3)%3===1?0:1;g.last={choices:[x,y],w};(g.log7??=[]).push(g.last);if(w>=0&&++g.points[w]>=(g.goal||3))g.win=w;g.choices=[null,null];g.round++;}}
- if(g.type==='memory'&&a.k==='flip'&&p===g.turn&&!g.pending&&Number.isInteger(a.i)&&a.i>=0&&a.i<g.cards.length&&!g.matched.includes(a.i)&&!g.open.includes(a.i)){g.open.push(a.i);if(g.open.length===2){g.moves=(g.moves||0)+1;const [x,y]=g.open;if(g.cards[x]===g.cards[y]){g.matched.push(x,y);g.owners??={};g.owners[x]=g.owners[y]=p;g.points[p]++;g.open=[];if(g.matched.length===g.cards.length)g.win=g.points[0]===g.points[1]?'draw':g.points[0]>g.points[1]?0:1;}else{g.pending=true;setTimeout(()=>{if(G!==g)return;g.open=[];g.pending=false;g.turn=1-p;sync();},1100);}}}
+ if(g.type==='rps'&&a.k==='choose'&&(g.five?[0,1,2,3,4]:[0,1,2]).includes(a.i)&&(!g.lock16||g.last?.choices[p]!==a.i)&&g.choices[p]===null){g.choices[p]=a.i;if(g.choices.every(x=>x!==null)){const [x,y]=g.choices;const w=x===y?-1:[[2,4],[0,3],[1,4],[0,2],[1,3]][x].includes(y)?0:1;g.last={choices:[x,y],w};(g.log7??=[]).push(g.last);if(w>=0&&++g.points[w]>=(g.goal||3))g.win=w;g.choices=[null,null];g.round++;}}
+ if(g.type==='memory'&&a.k==='flip'&&p===g.turn&&!g.pending&&Number.isInteger(a.i)&&a.i>=0&&a.i<g.cards.length&&!g.matched.includes(a.i)&&!g.open.includes(a.i)){g.open.push(a.i);if(g.open.length===2){g.moves=(g.moves||0)+1;const [x,y]=g.open;if(g.cards[x]===g.cards[y]){g.matched.push(x,y);g.owners??={};g.owners[x]=g.owners[y]=p;g.points[p]++;g.open=[];if(g.matched.length===g.cards.length)g.win=g.points[0]===g.points[1]?'draw':g.points[0]>g.points[1]?0:1;}else{g.pending=true;setTimeout(()=>{if(G!==g)return;if(g.shuffle16){
+ const pile=shuffled5(g.cards.filter((_,i)=>!g.matched.includes(i)));
+ g.cards=g.cards.map((x,i)=>g.matched.includes(i)?x:pile.pop())
+ }g.open=[];g.pending=false;g.turn=1-p;sync();},1100);}}}
  if(g.type==='precision'&&a.k==='stop')stop132(g,p,a);
  if(g.type==='identity')play134(g,p,a);
 }
@@ -111,11 +114,11 @@ function party(seat, a) {
     if (a.k === 'guess' && seat !== G.lead) {
       const norm = w => String(w).trim().toLowerCase().replaceAll('ё', 'е');
       if(typeof a.w!=='string'||!a.w.trim()||a.w.length>100)return;
-      G.feed=[...(G.feed||[]),{id:uid(),name:players[seat],face:avatars[seat],w:a.w.trim(),ok:norm(a.w)===norm(G.word)}].slice(-40);
+      G.feed=[...(G.feed||[]),{id:uid(),name:players[seat],face:avatars[seat],w:a.w.trim(),near:near16(norm(a.w),norm(G.word)),ok:norm(a.w)===norm(G.word)}].slice(-40);
       if (norm(a.w) === norm(G.word)) {
         point(seat, 1); point(G.lead, 1);
         G.last = players[seat] + ' угадал слово «' + G.word + '»';
-        G.lead = seat; G.lines = []; freshWord(G);
+        if(dev||!bots.has(seat))G.lead = seat; G.lines = []; freshWord(G);
       } else G.last = players[seat] + ': ' + String(a.w).slice(0, 30);
     }
   }
@@ -142,12 +145,12 @@ function countVotes() {
 }
 /* Что видит игрок: чужие секреты ему не отправляются */
 function viewFor(seat) {
-  const base = {evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
+  const base = {botIds9:[...bots],evening,hostId:cid,profiles:{...profiles},spectators:{...spectators},roundId:G?.id,flags:{...flags},you: seat, players: {...players}, avatars: {...avatars}, topics, scores: {...scores}, type: G?.type ?? null};
   if (!G) return base;
   if(G.setup9)return {...base,win:null,setup9:{...G.setup9,left:Math.max(0,G.setup9.until-Date.now())},pl:G.pl,p:G.pl?.indexOf(seat),playing:G.setup9.ids.includes(seat),botIds9:[...bots]};
   Object.assign(base,{training9:G.training9,duration9:G.duration9});
   const v = {...base, prep:G.prep&&G.win===null,win: G.win, simulated:G.simulated,streak:G.streak};
-  if (G.type === 'alias') Object.assign(v, {trio:G.trio,letter:G.letter,source:G.source,picker:G.options13?.length?G.picker:null,options13:seat===G.picker&&G.until>Date.now()?G.options13:[],token13:G.token13,team:G.team,summary:G.until>Date.now()?[]:G.summary||[],lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
+  if (G.type === 'alias') Object.assign(v, {forbid16:G.until>Date.now()?G.forbid16:null,trio:G.trio,letter:G.letter,source:G.source,picker:G.options13?.length?G.picker:null,options13:seat===G.picker&&G.until>Date.now()?G.options13:[],token13:G.token13,team:G.team,summary:G.until>Date.now()?[]:G.summary||[],lead: G.lead, left: Math.max(0, G.until - Date.now()), word: seat === G.lead && G.until > Date.now() ? G.word : ''});
   if (G.type === 'croc') Object.assign(v, {feed:G.feed,paper:G.paper,redo:G.redo?.length,lead: G.lead, lines: [...G.lines], last: G.last, word: !G.prep&&seat === G.lead ? G.word : ''});
   if (G.type === 'spy') {
     const playing = G.in.includes(seat), spy = isSpy7(G,seat),visible=G.win!==null||G.opened.includes(seat);
@@ -157,9 +160,9 @@ function viewFor(seat) {
   if (!DUEL.includes(G.type)) return v;
   const p = G.pl.indexOf(seat);
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
-  if(G.type==='chain')Object.assign(v,{cfg:G.cfg,start:G.start,words:G.words,authors:G.authors,out133:G.out133,notice133:G.notice133,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:Math.max(0,G.deadline133-Date.now())});
+  if(G.type==='chain')Object.assign(v,{cfg:G.cfg,start:G.start,words:G.words,faces16:G.faces16,current16:G.current16,authors:G.authors,out133:G.out133,notice133:G.notice133,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:G.cfg.clock==="Бомба"?0:Math.max(0,G.deadline133-Date.now())});
   if(new13(G.type))Object.assign(v,{pile:G.pile,track:G.track,pos:G.pos,points:G.points,last13:G.last13});
-  if(G.type==='rps')Object.assign(v,{log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
+  if(G.type==='rps')Object.assign(v,{five:G.five,lock16:G.lock16,log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{points:G.points,previous132:G.previous132,clock132:G.clock132,blind:G.blind,roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
   if(G.type==='identity')Object.assign(v,project134(G,p));

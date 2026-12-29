@@ -73,14 +73,16 @@ function margin10(t,side){
 const backdrop10=node('backdrop10');
 backdrop10.setAttribute('aria-hidden','true');document.body.append(backdrop10);
 function season10(){
+ if(skin15())return 'none';
  const key=pref('season10'),month=new Date().getMonth();
  if(['winter','spring','summer','fall','none'].includes(key))return key;
  if(pref('winter')==='on'||(winterDates()&&pref('winter')!=='off'))return 'winter';
  return month>=2&&month<5?'spring':month>=5&&month<8?'summer':month>=8&&month<11?'fall':'none'
 }
 function scene10(t,season){
- const enabled=t&&palette10[t]&&pref('art10')!=='off'&&!(isBoard55(t)&&pref('back55')==='1'||t==='hang'&&pref('paper6')==='2'||t==='sea'&&(pref('water6')==='5'||pref('waves8')==='off'));
- const key=enabled?t:(!t&&['spring','summer','fall'].includes(season)?season:'');
+ const enabled=t!=='sea'&&t&&palette10[t]&&pref('art10')!=='off'&&!(isBoard55(t)&&pref('back55')==='1'||t==='hang'&&pref('paper6')==='2');
+ const sky=!t&&skin15();
+ const key=sky?'vista'+sky:enabled?t:(!t&&['spring','summer','fall'].includes(season)?season:'');
  const root=document.documentElement;
  root.classList.toggle('illustrated10',!!enabled);
  backdrop10.className='backdrop10 '+(on9('parallax10')&&!reduced()&&pref('eco6')!=='1'?'depth10 ':'')+(pref('live10')==='off'?'freeze10 ':'')+key;
@@ -88,6 +90,7 @@ function scene10(t,season){
  if(backdrop10.dataset.key===key)return;
  backdrop10.dataset.key=key;backdrop10.replaceChildren();
  if(!key)return;
+ if(sky){backdrop10.append(vista15(sky));return}
  const colors=palette10[key]||({spring:['#ff92ba','#96f8cb'],fall:['#ff853c','#ffce55'],summer:['#68efec','#faf576']})[key];
  for(const j of [0,1]){
   const layer=node('margin10');

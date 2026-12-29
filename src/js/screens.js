@@ -38,7 +38,7 @@ function render() {
   document.documentElement.classList.toggle('winter-on',festive);
   add(node('top',brand4(),navigation(),garland(),node('row',
     action('Настройки сайта','gear',open9,page==='Настройки'?'on':'',true),
-    action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('season10',festive?'none':'winter');render()},festive?'on':'',true),
+    action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('skin15','0');pref('season10',festive?'none':'winter');render()},festive?'on':'',true),
     volume9(action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true)),
     action(isDark()?'Светлая тема':'Тёмная тема',isDark()?'sun':'moon',switchTheme,'',true))));
   if(view&&ready){remember14(view);changes(view);if(!dev)record(view);if(socialClient)queueMicrotask(publishSeat)}
@@ -109,6 +109,7 @@ function render() {
       const end = Date.now() + v.left, clock = el('p',{className:'aliasClock7'});
       const tick = () => clock.textContent = 'Осталось ' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с · объясняет ' + name(v.lead);
       tick(); timer = setInterval(tick, 250); add(clock);
+      if(v.forbid16)add(el('p',{},'Нельзя говорить · '+v.forbid16.join(' · ')));
       if(v.picker!=null){
        add(node('arena',el('h3',{},'Выбирает '+name(v.picker)),...v.options13.map((w,i)=>btn(w,()=>send({k:'pick13',i,token:v.token13}),'primary'))));return score()
       }

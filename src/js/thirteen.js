@@ -52,6 +52,7 @@ Object.assign(THEMES,{
 const pool13=(cats,letter)=>cats.flatMap(k=>THEMES[k]||[]).filter(w=>!letter||w.toUpperCase().startsWith(letter));
 function deal13(g){
  const pool=pool13(topics,g.letter);
+ if(g.taboo16)g.forbid16=shuffled5(['это','как','когда','такой','например','типа','похоже','вот','можно','очень','человек','обычно']).slice(0,3);
  const picker=seats().sort((a,b)=>Number(bots.has(a))-Number(bots.has(b))).find(s=>s!==g.lead&&(!g.team||(team7(s)===team7(g.lead))===(g.source==='peer')));
  g.options13=[];g.picker=picker;
  if(['peer','enemy'].includes(g.source)&&picker!=null&&!bots.has(picker)){

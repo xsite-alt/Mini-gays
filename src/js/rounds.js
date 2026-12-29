@@ -7,8 +7,8 @@ function rules6(t,r={}){
  const o={mode,level:pick6(r.level,[0,1,2,3],1),seconds:mode==='blitz'?45:custom?pick6(r.seconds,[0,15,30,60,90],0):0};
  if(t==='hang')return {...o,together:r.together===true,arcade:mode!=='coop'&&r.arcade===true,lang:r.lang===1?1:0,cat:mode==='phrase'?'':pick6(r.cat,Object.keys(shelves6),''),length:mode==='phrase'?0:pick6(r.length,[0,1,2,3],0),lives:mode==='hard'?3:mode==='run'?10:custom||mode==='coop'?pick6(r.lives,[3,5,7,10],7):7,hints:mode!=='hard'&&r.hints!==false,strict:r.strict!==false};
  const n=mode==='mini'?7:mode==='big'?15:custom?pick6(r.n,[7,8,10,12,15],10):10;
- const fleet=custom?pick6(r.fleet,[0,1,2],0):0;
- return {...o,n,fleet,ships:fleet===1?[3,2,2,1,1]:fleet===2?[4,3,2,1]:n<10?[3,2,2,1,1,1]:[4,3,3,2,2,2,1,1,1,1,...(n>10?[5,4,3,2,1]:[])],powers:['arsenal','chaos'].includes(mode)||custom&&!!r.powers}
+ const fleet=custom?pick6(r.fleet,[0,1,2,3,4],0):0;
+ return {...o,n,fleet,extras16:custom&&!!r.powers&&!!r.extras16,ships:fleet===3?[n-1]:fleet===4?[5,3,2,1]:fleet===1?[3,2,2,1,1]:fleet===2?[4,3,2,1]:n<10?[3,2,2,1,1,1]:[4,3,3,2,2,2,1,1,1,1,...(n>10?[5,4,3,2,1]:[])],powers:['arsenal','chaos'].includes(mode)||custom&&!!r.powers}
 }
 function fresh6(t,start,r){
  const g={type:t,start,turn:start,win:null,o:rules6(t,r),began:0};
@@ -35,12 +35,12 @@ function check6(w,o){
 }
 let recent6=[];
 function draw6(g){
- const list=bank6(g.o),pool=list.filter(w=>!recent6.includes(w));
+ const list=g.pack16||bank6(g.o),pool=list.filter(w=>!recent6.includes(w));
  return rnd(pool.length?pool:list)
 }
 function set6(g,w,h){
  recent6=[w,...recent6.filter(s=>s!==w)].slice(0,18);
- if(g.o.mode==='run'&&dev&&bots.has(g.pl[1-g.setter]))g.setter=1-g.setter;
+ if(g.o.mode==='run'&&bots.has(g.pl[1-g.setter]))g.setter=1-g.setter;
  g.excluded=[[],[]];g.lastChance=[false,false];g.combo=[0,0];g.reward=[false,false];g.word=w;g.hint=g.o.hints?String(h||'').trim().slice(0,100):'';g.turn=1-g.setter;
  g.began||=Date.now();g.tries=[[],[]];g.used=[];g.deadline=g.o.seconds?Date.now()+1000*g.o.seconds:0
 }
@@ -79,12 +79,12 @@ function guess6(g,p,a){
  const o=g.o,race=o.mode==='race',play=race||o.mode==='run';
  if(!g.word){
   if(a.k==='free7'&&p===g.setter&&!play){o.strict=!o.strict;return}
-  if(dev&&a.k==='swap6'&&p===g.setter&&bots.has(g.pl[1-p])&&!play){
+  if(a.k==='swap6'&&p===g.setter&&bots.has(g.pl[1-p])&&!play){
    g.setter=g.turn=1-p;return
   }
   if(p!==g.setter||!['word','random6'].includes(a.k))return;
   const w=play||a.k==='random6'?draw6(g):clean6(a.w);
-  if(w&&!check6(w,o))set6(g,w,play?'':a.h);
+  if(w&&(g.pack16?.includes(w)||!check6(w,o)))set6(g,w,play?'':a.h);
   return
  }
  if(a.k==='hint'&&o.hints&&!play&&p===g.setter){g.hint=String(a.h||'').trim().slice(0,100);return}
@@ -187,9 +187,22 @@ function battle6(g,p,a){
    if(g.ready[q]){g.began=Date.now();g.allow=ships.length;g.deadline=g.o.seconds?g.began+g.o.seconds*1000:0}
   }return
  }
+ if(g.ready[q]&&p===g.turn&&g.o.extras16&&['emp16','fix16'].includes(a.k)){
+  if(g.jam16===p||g.energy[p]<4||g[a.k]?.[p])return;
+  if(a.k==='fix16'){
+   const c=damaged16(f,g.shots[q]);if(c==null)return;
+   g.shots[q]=g.shots[q].filter(x=>x!==c)
+  }else g.jam16=q;
+  (g[a.k]??=[false,false])[p]=true;
+  g.energy[p]-=4;g.turn=q;g.shield[q]=[];g.shot=null;g.turns++;
+  g.event16=a.k==='fix16'?'Восстановлена одна палуба':'ЭМИ · ход без способностей';
+  (g.timeline16??=[]).push([p,a.k,-1,[]]);
+  if(g.o.seconds)g.deadline=Date.now()+g.o.seconds*1000;
+  return
+ }
  if(!g.ready[q]||p!==g.turn||a.k!=='move'||!Number.isInteger(i)||i<0||i>=n*n)return;
  const power=a.power||'',shots=g.shots[p],enemy=g.fleet[q].flat(),targets=Array.from({length:n},(_,x)=>i-i%n+x),intact=c=>enemy.includes(c)&&!shots.includes(c);
- if(power&&(!g.o.powers||!Object.hasOwn(powers6,power)||price6({o:g.o,bonus:g.free[p]},power)>g.energy[p]||power==='nuke'&&g.nuked[p]))return;
+ if(power&&(g.jam16===p||!g.o.powers||!Object.hasOwn(powers6,power)||price6({o:g.o,bonus:g.free[p]},power)>g.energy[p]||power==='nuke'&&g.nuked[p]))return;
  let cells=[i],intel='',hit=false;
  if(power==='radar'){intel=coord6(n,i)+' · целых палуб в зоне — '+area6(n,i).filter(intact).length;cells=[]}
  if(power==='plane'){const c=targets.find(intact);intel=c==null?'В ряду чисто':'Цель обнаружена · '+coord6(n,c);cells=[]}
@@ -217,7 +230,13 @@ function battle6(g,p,a){
  for(const c of fired)if(!blocked.includes(c)){shots.push(c);g.stats[p]++;if(enemy.includes(c))hit=true}
  const dead=sunk6(g,q);
  for(const s of dead)for(const c of s)for(const j of area6(n,c))if(!shots.includes(j))shots.push(j);
+ g.jam16=null;g.event16=null;
  g.shot={p,i,power,dir,cells:fired,blocked,hit,id:++g.turns,sank:dead.some(s=>s.some(c=>fired.includes(c)))};
+ g.hits16??=[0,0];
+ const marks=fired.filter(c=>!blocked.includes(c)).map(c=>[c,+enemy.includes(c)]);
+ g.hits16[p]+=marks.filter(m=>m[1]).length;
+ (g.timeline16??=[]).push([p,power,power==='guard'?-1:i,marks]);
+ g.timeline16=g.timeline16.slice(-600);
  g.log65=[{turn:g.turns,p,power,i:power==='guard'?-1:i,hits:fired.filter(c=>!blocked.includes(c)&&enemy.includes(c)).length,sank:g.shot.sank,blocked:blocked.length},...(g.log65||[])].slice(0,8);
  if((dev||live132())&&g.infinite&&g.pl?.[p]===0){g.energy[p]=10;g.nuked[p]=false}
  if(dead.length===ships.length){g.win=p;return}
@@ -234,7 +253,7 @@ function seaView6(g,p){
  const i=Math.max(0,p),q=1-i,show=p>=0||g.win!==null,dead=[sunk6(g,i),sunk6(g,q)];
  const publicBoards=[i,q].map(k=>Array.from({length:g.o.n**2},(_,c)=>!g.shots[1-k].includes(c)?'':g.fleet[k].flat().includes(c)?'×':'•'));
  const ships=show?g.fleet[i]:dead[0];
- return {scan:p>=0?g.scan?.[i]:null,log65:g.log65||[],unlimited:(dev||live132())&&g.infinite&&g.pl?.[p]===0,ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null||(dev||live132())&&g.reveal&&g.pl?.[p]===0?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
+ return {jam16:g.jam16===p,event16:g.event16,emp16:g.emp16?.[p],fix16:g.fix16?.[p],hits16:g.hits16,timeline16:g.win!==null?g.timeline16:undefined,scan:p>=0?g.scan?.[i]:null,log65:g.log65||[],unlimited:(dev||live132())&&g.infinite&&g.pl?.[p]===0,ready:g.ready,publicBoards,ships,mine:ships.flat(),enemy:g.win!==null||(dev||live132())&&g.reveal&&g.pl?.[p]===0?g.fleet[q]:dead[1],shot:g.shot?.power==='guard'&&g.shot.p!==p?{...g.shot,i:-1}:g.shot,shots:g.shots[i],incoming:g.shots[q],hits:g.shots[i].filter(c=>publicBoards[1][c]==='×'),sunk:dead[1].flat(),lost:dead.map(f=>f.map(s=>s.length)),energy:g.energy[i],bonus:g.free[i],shield:p>=0?g.shield[i]:[],intel:p>=0?g.intel[i]:'',nuked:g.nuked[i],allow:g.allow,stats:g.stats}
 }
 function hunt6(v){
  const {o,shots,hits,sunk}=v,n=o.n,free=Array.from({length:n*n},(_,i)=>i).filter(c=>!shots.includes(c)),wounds=hits.filter(c=>!sunk.includes(c));
@@ -247,7 +266,7 @@ function hunt6(v){
   }
   free.sort((a,b)=>score[b]-score[a]);i=rnd(free.slice(0,Math.max(1,Math.ceil(free.length*[1,.55,.18,.05][o.level]))))
  }
- const power=o.powers&&!ends.length&&o.level>0?['nuke','bomb','fish'].find(k=>!(k==='nuke'&&v.nuked)&&price6(v,k)<=v.energy&&(k!=='fish'||v.bonus===k)):'';
+ const power=o.powers&&!v.jam16&&!ends.length&&o.level>0?['nuke','bomb','fish'].find(k=>!(k==='nuke'&&v.nuked)&&price6(v,k)<=v.energy&&(k!=='fish'||v.bonus===k)):'';
  return {k:'move',i,power}
 }
 let alarm6;
@@ -267,7 +286,7 @@ function act6(g,p,a){
   const r=a.k==='again'?g.o:a.rules||{};
   if(g.type==='hang'&&!bank6(rules6('hang',r)).length)return;
   G={...fresh6(g.type,a.k==='again'?1-g.start:g.start,r),pl:g.pl};
-  startTeam131(G);if(dev)pref('level552',G.o.level);
+  if(a.k==='again'&&g.pack16)G.pack16=g.pack16;startTeam131(G);if(dev)pref('level552',G.o.level);
   return
  }
  if(g.win!==null)return;

@@ -4,7 +4,7 @@ const modes5={spin:'Рулетка',vote:'Голосование',series:'Сер
 const shuffled5=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const partySend=(op,data={})=>send({k:'party5',op,...data});
 function pool5(n,pair){
- return Object.keys(NAMES).filter(t=>DUEL.includes(t)?n===2||pair||(t==='chain'&&n===3):n>=(t==='spy'?3:2))
+ return Object.keys(NAMES).filter(t=>DUEL.includes(t)?n===2||pair||(t==='chain'&&n>=3):n>=(t==='spy'?3:2))
 }
 function event5(s,a){
  const e=evening.event, all=seats();
@@ -51,8 +51,8 @@ function event5(s,a){
  if(a.op!=='play'||e.done)return;
  const t=e.kind==='series'?e.games[e.index]:e.game;
  if(!t)return;
- const trio=t==='chain'&&['spin','vote'].includes(e.kind)&&e.ids.length===3;
- const pl=(e.queue||e.ids).slice(0,trio?3:2);
+ const trio=t==='chain'&&['spin','vote'].includes(e.kind)&&e.ids.length>=3;
+ const pl=(e.queue||e.ids).slice(0,trio?e.ids.length:2);
  if(!pl.every(i=>all.includes(i)))return;
  if(DUEL.includes(t))G={...newGame(t,e.kind==='series'?e.index%2:0),pl};
  else startGame(t,pl[0]);
@@ -139,7 +139,7 @@ function eventCard(v,e){
   for(let i=0;i<e.queue.length;i+=2)box.append(node(i===0?'current5':'mut',pair(e.queue.slice(i,i+2))));
   if(e.next.length&&!e.done)box.append(node('mut','Прошли дальше · '+e.next.map(i=>v.players[i]).join(', ')));
   if(e.results.length)box.append(el('details',{},el('summary',{},'Завершённые встречи'),...e.results.map(r=>el('p',{},pair(r.pair)+' → '+v.players[r.winner]))))
- }else box.append(node('current5',can?NAMES[e.game]+(DUEL.includes(e.game)?' · '+(e.game==='chain'&&e.ids.length===3?'Втроём':pair(e.ids.slice(0,2))):''):'Выбираем игру…'));
+ }else box.append(node('current5',can?NAMES[e.game]+(DUEL.includes(e.game)?' · '+(e.game==='chain'&&e.ids.length>=3?e.ids.length+' игроков':pair(e.ids.slice(0,2))):''):'Выбираем игру…'));
  if(e.done)box.append(node('current5',e.label));
  else if(!playing&&owner&&can)box.append(btn(next,()=>partySend('play',{setup9:true}),'primary'));
  else if(playing&&v.win!==null&&owner)box.append(btn(e.kind==='cup'&&v.win==='draw'?'Переиграть':'Следующая встреча',()=>partySend('advance',{setup9:true}),'primary'));

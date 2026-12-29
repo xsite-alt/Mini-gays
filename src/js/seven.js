@@ -29,7 +29,7 @@ function spyGame7(all,by){
  return {type:'spy',by,win:null,in:all,phase:'setup',spy:null,place:'',votes:{},out:null,ready7:[],opened:[],cfg:{cats:['Локации'],minutes:3,two:false,hide:false,level:0,custom:[]}}
 }
 const isSpy7=(g,s)=>s===g.spy||s===g.second;
-const ready7=g=>g.in.filter(s=>g.ready7.includes(s)||dev&&bots.has(s));
+const ready7=g=>g.in.filter(s=>g.ready7.includes(s)||bots.has(s));
 function deal7(g){
  const c=g.cfg,pool=c.cats.flatMap(k=>(k==='Свои'?c.custom:THEMES[k]).map(w=>({w,k})));
  const options=pool.filter(({w})=>!c.level||(c.level===1?w.length<=7:w.length>7));
@@ -37,7 +37,12 @@ function deal7(g){
  if(!list.length)return;
  g.place=sample7(list.map(x=>x.w));g.category=list.find(x=>x.w===g.place).k;
  g.spy=rnd(g.in);g.second=c.two&&g.in.length>=5?rnd(g.in.filter(i=>i!==g.spy)):null;
- g.phase='deal';g.votes={};g.opened=g.in.filter(i=>dev&&bots.has(i));g.revotes=0
+ g.tasks16={};
+ if(c.mission16){
+  const tasks=shuffled5(['Спроси о запахе','Упомяни зиму','Задай вопрос про цвет','Узнай, сколько это стоит','Упомяни необычный звук','Сравни с чем-то из детства','Узнай, что будет ночью','Спроси про опасность']);
+  for(const s of g.in)g.tasks16[s]=tasks.pop()
+ }
+ g.phase='deal';g.votes={};g.opened=g.in.filter(i=>bots.has(i));g.revotes=0
 }
 function advance7(g){
  if(g.phase==='deal'&&g.in.every(s=>g.opened.includes(s))){
@@ -49,7 +54,7 @@ function advance7(g){
 function spyView7(g,s){
  if(owner)advance7(g);
  const end=g.win!==null;
- return {phase:g.phase,by:g.by,cfg:{...g.cfg,custom:s===g.by?g.cfg.custom:[]},ready7:ready7(g),opened:g.opened.includes(s),total:g.opened.length,left:g.paused65||Math.max(0,(g.until||0)-Date.now()),category:!g.cfg.hide||end?g.category:'',second:end?g.second:null,ballots:end?g.votes:null}
+ return {task16:g.opened.includes(s)?g.tasks16?.[s]:undefined,phase:g.phase,by:g.by,cfg:{...g.cfg,custom:s===g.by?g.cfg.custom:[]},ready7:ready7(g),opened:g.opened.includes(s),total:g.opened.length,left:g.paused65||Math.max(0,(g.until||0)-Date.now()),category:!g.cfg.hide||end?g.category:'',second:end?g.second:null,ballots:end?g.votes:null}
 }
 function special7(g,s,a){
  if(['menu','name','avatar'].includes(a.k))return false;
@@ -111,6 +116,7 @@ function spyUI7(v,add){
  const shown=v.opened&&shown7===v.roundId,clock=el('b',{className:'timer7'});
  box.append(el('small',{},v.category||'СЕКРЕТНО'),el('h1',{className:'file7'},shown?(v.isSpy?'Ты шпион':v.place):'Досье закрыто'),
  btn(shown?'Скрыть роль':'Открыть роль',()=>{shown7=shown?'':v.roundId;if(!v.opened)action('open7');else render()},'primary'));
+ if(shown&&v.task16)box.append(el('p',{},'Твоё задание · '+v.task16));
  if(v.phase==='deal'){box.append(el('p',{},'Открыли досье · '+v.total+' / '+v.in.length));return}
  if(v.phase==='talk'){
   const end=Date.now()+v.left,tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=n>c.minutes*60?'Начало через '+(n-c.minutes*60):'Обсуждение · '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
@@ -188,9 +194,10 @@ function draw7(e,finish){
  if(view.lines.length+batch.length>=3100){last=null;notifyUser('Холст заполнен');return}
  const l=[...last,...p,tool===2?ink7.base:color,tool===2?ink7.radius:width,tool,id];
  if(shape)canvas.getContext('2d').putImageData(ink7.preview,0,0);
- stroke(l);
+ const pair=pref('mirror16')==='on'&&view.lines.length+batch.length<3099?[l,[639-l[0],l[1],639-l[2],...l.slice(3)]]:[l];
+ for(const item of pair)stroke(item);
  if(shape&&!finish)return;
- batch.push(l);last=p;flushTimer||=setTimeout(flush,65)
+ batch.push(...pair);last=p;flushTimer||=setTimeout(flush,65)
 }
 canvas.onpointerdown=e=>{
  if(view?.type!=='croc'||view.lead!==me||e.button!==0)return;
@@ -217,7 +224,7 @@ function tools7(){
  const size=el('b',{},ink7[prop]+' px');
   const colors=['#242137','#ffffff','#8c8da3','#e73954','#ff8c30','#ffd23f','#35bd70','#11b8c7','#4275fc','#8e4cdc','#f36dac','#94532e'];
  const palette=node('palette7',...colors.map(color=>el('button',{title:color,style:'background:'+color,onclick:()=>choose([2,8].includes(ink7.tool)?0:ink7.tool,color)})),el('input',{type:'color',value:ink7.color,onchange:e=>choose(ink7.tool,e.target.value)}));
- return node('tools7',icons132(choose),el('small',{},pens7[ink7.tool]+' · B / E'),palette,node('chips7',slider,size),node('chips7',btn('↶ Отмена',()=>inkSend7('undo')),btn('↷ Вернуть',()=>inkSend7('redo7'),'',!view.redo),btn('Очистить',()=>inkSend7('clear')),btn('Сохранить PNG',saveInk7)),btn('Другое слово',()=>inkSend7('newword'),'primary'))
+ return node('tools7',icons132(choose),switch9('Зеркало · BETA',pref('mirror16')==='on',()=>{pref('mirror16',pref('mirror16')==='on'?'off':'on');render()}),btn('Повтор рисунка',sketch16,'',!view?.lines?.length),el('small',{},pens7[ink7.tool]+' · B / E'),palette,node('chips7',slider,size),node('chips7',btn('↶ Отмена',()=>inkSend7('undo')),btn('↷ Вернуть',()=>inkSend7('redo7'),'',!view.redo),btn('Очистить',()=>inkSend7('clear')),btn('Сохранить PNG',saveInk7)),btn('Другое слово',()=>inkSend7('newword'),'primary'))
 }
 function saveInk7(){
  const out=el('canvas',{width:640,height:480}),c=out.getContext('2d');c.fillStyle='white';c.fillRect(0,0,640,480);c.drawImage(canvas,0,0);
@@ -266,11 +273,12 @@ function extraUI7(v,mine){
   timer132(v,box);
  }else{
   const labels=['Камень','Бумага','Ножницы'],sign=['✊','✋','✌️'],id=v.roundId+':'+v.round;
+  if(v.five){labels.push('Волна','Молния');sign.push('🌊','⚡');box.append(el('small',{},'Волна > камень, ножницы · Молния > волна, бумага'))}
   const hands=duel10(v,labels);
   box.append(el('strong',{},'Раунд '+(v.round-Number(finished))+' · '+v.points.join(' : ')),hands);
   if(v.last)box.append(el('strong',{className:'verdict8'},v.last.w<0?'Ничья':'+1 · '+v.players[v.pl[v.last.w]]));
   if(!finished&&!v.locked&&v.round===1&&v.p===0)box.append(choices7(['До 3 побед','До 5 побед'],x=>send({k:'goal',goal:+x[3]}),x=>+x[3]===v.goal));
-  if(!finished)box.append(node('chips7',...labels.map((s,i)=>btn(sign[i]+'  '+s,()=>send({k:'choose',i}),'',v.p<0||v.chosen))));
+  if(!finished)box.append(node('chips7',...labels.map((s,i)=>btn(sign[i]+'  '+s,()=>send({k:'choose',i}),'',v.p<0||v.chosen||v.lock16&&v.last?.choices[v.p]===i))));
   if(v.log7.length)box.append(el('details',{},el('summary',{},'История · '+v.log7.length),...v.log7.map((r,i)=>el('p',{},(i+1)+' · '+r.choices.map(j=>sign[j]).join(' / ')+' · '+(r.w===-1?'Ничья':v.players[v.pl[r.w]])))))
  }
  return box

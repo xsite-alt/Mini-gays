@@ -27,14 +27,14 @@ function pool134(topic,l){
 const tidy134=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().replace(/\s+/g,' '):'';
 const key134=x=>clean6(tidy134(x)).normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
 function init134(g,r){
- g.voice=r.voice;g.manual=r.manual;g.topic=r.topic;g.lang=r.lang;g.answers=[[],[]];g.rev134=0;
+ g.keep16=r.keep16;g.limit16=r.limit16;g.voice=r.voice;g.manual=r.manual;g.topic=r.topic;g.lang=r.lang;g.answers=[[],[]];g.rev134=0;
  const pool=shuffled5(pool134(r.topic,r.lang));
  g.characters=g.manual?['','']:pool.slice(0,2);
  if(g.manual)for(let i=0;i<2;i++)if(bots.has(g.pl[i]))g.characters[1-i]=pool[i]
 }
 function project134(g,p){
  const other=1-p,setting=g.manual&&g.characters.some(x=>!x)&&g.win===null;
- return {voice:g.voice,manual:g.manual,setting,lang:g.lang||0,topic:g.topic||'Микс',rev134:g.rev134||0,
+ return {limit16:g.limit16,keep16:g.keep16,voice:g.voice,manual:g.manual,setting,lang:g.lang||0,topic:g.topic||'Микс',rev134:g.rev134||0,
   other:p>=0?g.characters[other]:'',aliases:p>=0?g.answers?.[other]||[]:[],own:g.win!==null&&p>=0?g.characters[p]:'',
   peerReady:p>=0&&!!g.characters[p],guesses:g.guesses,questions:g.questions}
 }
@@ -54,11 +54,11 @@ function play134(g,p,a){
  if(a.k==='ask'&&p===g.turn&&!pending&&tidy134(a.text)){
   g.questions.push({p,text:tidy134(a.text).slice(0,120),answer:null})
  }else if(a.k==='answer'&&pending&&q.p!==p&&['Да','Нет','Не знаю','Скорее да','Скорее нет'].includes(a.text)){
-  q.answer=a.text;g.turn=p
+  q.answer=a.text;g.turn=g.keep16&&a.text==="Да"?j:p
  }else if(a.k==='guess'&&p===g.turn&&!pending&&key134(a.w)&&a.w.length<=60){
   g.guesses[p]++;
   if([g.characters[p],...(g.answers?.[p]||[])].some(x=>key134(x)===key134(a.w)))g.win=p;
-  else{g.questions.push({p,text:'Попытка · '+tidy134(a.w),answer:'Нет',guess:true});g.turn=j}
+  else{g.questions.push({p,text:'Попытка · '+tidy134(a.w),answer:'Нет',guess:true});g.turn=j;if(g.limit16&&g.guesses[p]>=g.limit16)g.win=j}
  }else if(a.k==='accept134'&&q?.guess&&q.p!==p&&a.id===g.id&&a.rev134===g.rev134){
   q.answer='Засчитано';g.win=q.p
  }else if(a.k==='voice134'&&g.voice&&!pending&&p!==g.turn&&a.id===g.id&&a.rev134===g.rev134){
@@ -125,6 +125,10 @@ function who134(v,mine){
    note(guess?'Неверная попытка передаёт ход другу.':'Задай вопрос о себе. Enter отправит его другу.')
   }else if(v.voice)box.append(btn('Друг угадал голосом',()=>{if(confirm('Засчитать победу игроку '+friend+'?'))sendAction('voice134')}));
   else note('Ждём вопрос или догадку от '+friend)
+ }
+ if(p>=0&&!v.setting&&v.win===null){
+  if(v.limit16)note('Осталось попыток · '+(v.limit16-v.guesses[p]));
+  box.append(field('notes','Мои заметки · видны только мне',250))
  }
  if(v.questions.length)box.append(node('log134',...v.questions.slice().reverse().map(x=>node('entry134',el('small',{},x.p===p?'Ты':friend),el('span',{},x.text),el('b',{},x.answer||'…')))));
  return box

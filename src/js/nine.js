@@ -56,7 +56,7 @@ function volume9(b){
  },{passive:false});return b
 }
 function update9(){
- mix9();sea9();
+ style15();mix9();sea9();
  const root=document.documentElement;
  root.classList.toggle('large9',on9('large9'));
  root.classList.toggle('quiet9',pref('eco6')==='1');
@@ -119,15 +119,18 @@ function open9(){
    function row(name,x){if(q?!((name+' '+tabs[i]).toLowerCase().includes(q)):i!==tab)return;box.append(x);n++}
    const toggle=(name,k,yes=on9(k),beta=false,apply=v=>pref(k,v?'on':'off'))=>row(name,switch9(name,yes,()=>{apply(!yes);refresh()},false,beta));
    const pick=(label,k,opts)=>{
-    const select=el('select',{ariaLabel:label,onchange:e=>{pref(k,e.target.value);if(k==='season10')pref('winter','auto');refresh()}},...opts.map(([value,title])=>el('option',{value,selected:pref(k)===value},title)));
+    const select=el('select',{ariaLabel:label,onchange:e=>{pref(k,e.target.value);if(k==='season10'){pref('skin15','0');pref('winter','auto')}refresh()}},...opts.map(([value,title])=>el('option',{value,selected:pref(k)===value},title)));
     row(label,el('label',{className:'line9'},label,select))
    };
    if(i===0){
     toggle('Отключить эффекты от игроков','block13');
     row('Тема светлая тёмная',node('themes9',...['dark','light'].map((key,j)=>{
-     const b=btn(j?'Светлая':'Тёмная',()=>{document.documentElement.dataset.theme=key;pref('theme',key);refresh()},'preview9 '+key);
+     const b=btn(j?'Светлая':'Тёмная',()=>{document.documentElement.dataset.theme=key;pref('day15','off');pref('theme',key);refresh()},'preview9 '+key);
      b.setAttribute('aria-pressed',String(isDark()===!j));return b
     })));
+    toggle('Светлая тема с 8 до 20 · BETA','day15');
+    pick('Цвет кнопок','accent15',[['auto','Игровой'],['mint','Мята'],['rose','Роза'],['blue','Лазурь']]);
+    row('Фон каталога',node('sky15',el('h4',{},'Фон каталога · BETA'),gallery15(refresh)));
     toggle('Анимации','motion',motion,false,v=>{motion=v;pref('motion',v?'on':'off')});
     pick('Сезон каталога','season10',[['auto','По календарю'],['winter','Зима'],['spring','Весна'],['summer','Лето'],['fall','Осень'],['none','Без сезона']]);
     toggle('Тематические фоны игр','art10',pref('art10')!=='off');
@@ -135,7 +138,7 @@ function open9(){
     pick('Яркость иллюстраций','strength10',[['65','Обычная'],['35','Приглушённая'],['100','Яркая']]);
     toggle('Параллакс от курсора','parallax10',on9('parallax10'),true);
     toggle('Эмоции аватаров','emotes10',pref('emotes10')!=='off');
-    toggle('Живой фон моря','waves8',pref('waves8')!=='off',true);
+
     toggle('Крупный текст','large9',on9('large9'),true)
    }
    if(i===1){

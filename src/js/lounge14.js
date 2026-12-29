@@ -1,6 +1,6 @@
 'use strict';
 const times14={ttt:'1–3',four:'3–6',sea:'8–15',hang:'3–8',chain:'5–15',spy:'3–10',memory:'3–10',croc:'2–5',alias:'1–3',rps:'1–2',precision:'1–3',identity:'3–10',ember:'1–3',orbit:'2–5'};
-const fits14=(t,n)=>n>=(t==='spy'?3:2)&&n<=(t==='chain'?3:DUEL.includes(t)?2:8);
+const fits14=(t,n)=>n>=(t==='spy'?3:2)&&n<=(t==='chain'?8:DUEL.includes(t)?2:8);
 const recent14=()=>[...new Set((pref('recent14')||'').split(',').filter(t=>Object.hasOwn(NAMES,t)))].slice(0,4);
 function remember14(v){
  if(!v?.type||v.setup9||v.prep||isWatching(v)||dev)return;

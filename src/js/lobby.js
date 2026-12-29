@@ -38,7 +38,7 @@ function lobby(v,count,focused){
  grid.replaceChildren(...entries.map(([t,title],i)=>{
  const b=btn('',()=>start(t),'tile');b.dataset.kind=t;b.style.setProperty('--tint',pictures[t][0]);
  b.title=guides9[t]+' Примерно '+times14[t]+' мин.';
- b.append(node('capacity',icon('people'),t==='chain'?'2–3':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]),el('small',{className:'time14'},'≈ '+times14[t]+' мин'));
+ b.append(node('capacity',icon('people'),t==='chain'?'2–8':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]),el('small',{className:'time14'},'≈ '+times14[t]+' мин'));
  const desc=b.children[3];
  b.onmouseenter=b.onfocus=()=>{desc.textContent=guides9[t]};
  b.onmouseleave=b.onblur=()=>{desc.textContent=INFO[t][1]};
@@ -53,7 +53,7 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 14.0',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 16.0',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  const recent=recent14();
  const shortcuts=node('short14',...(!v.type&&recent.length?[el('small',{},'Недавние'),...recent.map(t=>btn(NAMES[t].split(' · ')[0],()=>start(t)))]:[]),btn('Поиск · Ctrl K',picker14,'find14'));

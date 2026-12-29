@@ -1,5 +1,5 @@
 'use strict';
-function switchTheme(e){
+function switchTheme(e){pref('day15','off');
  const rect=e.currentTarget.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
  const apply=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;pref('theme',t);render()};
  if(reduced()||!document.startViewTransition)return apply();
