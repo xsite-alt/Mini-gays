@@ -62,13 +62,16 @@ function member45(v,s,edit){
  const myself=s===me;
  const role=[v.scores[s]>0&&v.scores[s]===Math.max(...Object.values(v.scores))?'★ Лидер':'',s===0?'Хост':'',v.spectators?.[s]?'Зритель':v.flags?.[s]?'Готов':''].filter(Boolean).join(' · ')||'Игрок';
  const canTransfer=owner&&online&&!myself&&!v.type&&!v.evening?.event&&!dev;
- return node('member',framed(v.avatars[s],v.profiles?.[s]?.rim),node('who',el('b',{},v.players[s]+(myself?' (ты)':'')),el('small',{className:v.flags?.[s]?'available':''},role)),el('strong',{title:'Очки'},String(v.scores[s]||0)),myself?action('Изменить профиль','edit',edit,'',true):canTransfer?action('Передать хоста','crown',()=>askTransfer(s),'',true):null)
+ const latency=!dev&&s!==0?el('span',{title:'Время до хоста и обратно',className:'ms14'},latency14(s)):null;
+ if(latency)latency.dataset.latency=String(s);
+ return node('member',framed(v.avatars[s],v.profiles?.[s]?.rim),node('who',el('b',{},v.players[s]+(myself?' (ты)':'')),el('small',{className:v.flags?.[s]?'available':''},role,latency)),el('strong',{title:'Очки'},String(v.scores[s]||0)),myself?action('Изменить профиль','edit',edit,'',true):canTransfer?action('Передать хоста','crown',()=>askTransfer(s),'',true):null)
 }
 function askTransfer(s){
  if(!owner||G||evening.event||transfer||!players[s])return;
  const to=Object.keys(cids).find(id=>cids[id]===s);
  if(!to||!present.has(to))return notifyUser('Игрок не в сети');
  if(!confirm('Предложить роль хоста игроку '+players[s]+'?'))return;
+ if(desk14)stopDesk14();
  transfer={to,id:uid(),s};const pending=transfer;
  emit('offer45',{to,id:transfer.id,from:cid});
  notifyUser('Ждём ответ хоста · 15 секунд');

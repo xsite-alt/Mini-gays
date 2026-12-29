@@ -9,6 +9,7 @@ function home552(){
 }
 function resume552(){catalog552=null;go('Игры')}
 function render() {
+  refresh14();
   if(last&&view?.type==="croc"&&view.paper===ink7.paper&&view.lead===me&&canvas.isConnected){document.querySelector(".feed132")?.replaceWith(feed132(view));return}
   update9();
   if(!view?.type||catalog552!==view.roundId)catalog552=null;
@@ -40,7 +41,7 @@ function render() {
     action(festive?'Выключить зимнее оформление':'Включить зимнее оформление','snow',()=>{pref('season10',festive?'none':'winter');render()},festive?'on':'',true),
     volume9(action(sound?'Выключить звук':'Включить звук',sound?'sound':'mute',()=>{sound=!sound;pref('sound',sound?'on':'off');render()},'',true)),
     action(isDark()?'Светлая тема':'Тёмная тема',isDark()?'sun':'moon',switchTheme,'',true))));
-  if(view&&ready){changes(view);if(!dev)record(view);if(socialClient)queueMicrotask(publishSeat)}
+  if(view&&ready){remember14(view);changes(view);if(!dev)record(view);if(socialClient)queueMicrotask(publishSeat)}
   if(page!=='Игры'){
    $app.className=freshRoute?'enter4':'';
    $app.dataset.game='home';
@@ -48,13 +49,14 @@ function render() {
   }
   if (!ready || !view) return add(connectionPanel());
   clearTimeout(loadLimit);
-  if(local65())add(labPanel65());else if(live132())add(livePanel132());
+  if(local65())add(labPanel65());else if(!desk14&&live132())add(livePanel132());
   const v = view.setup9?view:view.type==='rps'?frame8(view):view.type==='sea'?navalFrame7(view):view, name = s => v.players[s] ? (v.avatars[s] ? v.avatars[s] + ' ' : '') + v.players[s] : 'вышедший игрок', count = Object.keys(v.players).filter(s=>!v.spectators?.[s]).length;
   const score=()=>add(node('game-score',...(v.pl?v.pl.map(String):Object.keys(v.players).filter(s=>!v.spectators?.[s])).map(s=>{
     const idx=v.pl?.indexOf(+s),face=idx>=0?face6(v,idx):framed(v.avatars[s]);face.dataset.seat=s;
     return node('',el('span',{className:'scoreName4'},face,v.players[s]),el('strong',{},String(v.scores[s]||0)))
   })));
 
+  if(v.type&&!catalog552&&owner&&!v.evening?.event&&!v.setup9&&v.win!==null)add(btn('Сменить игру · Ctrl K',picker14,'swap14'));
   if(!v.setup9&&!isBoard55(v.type))sounds(v);
   if (!v.type || v.type !== $app.dataset.screen) seen = new Set();
   const phase9=v.setup9?(v.setup9.until?'count':'setup'):'game';
@@ -95,6 +97,11 @@ function render() {
   if(v.prep){add(prepare7(v));return score()}
   if(v.type==='spy')return spyUI7(v,add);
   if(['alias','croc'].includes(v.type)&&!v.left)add(topics7(v));
+  if(!desk14&&masked14&&masked14===v.roundId&&v.lead===me&&['alias','croc'].includes(v.type)){
+   add(btn('Показать слово здесь',()=>{
+    if(confirm('Слово будет видно на демонстрации. Показать?')){masked14='';tab('shield14','');render()}
+   }))
+  }
   if (v.type === 'alias') {
     const lead = v.lead === me;
     alias7(v,add);if(v.letter){add(el('p',{},'Первая буква · '+v.letter));if(!v.left&&!pool13(v.topics,v.letter).length){add(el('p',{},'Смените тему. Нет слов на эту букву.'));return score()}}
@@ -106,7 +113,7 @@ function render() {
        add(node('arena',el('h3',{},'Выбирает '+name(v.picker)),...v.options13.map((w,i)=>btn(w,()=>send({k:'pick13',i,token:v.token13}),'primary'))));return score()
       }
       if (lead) {
-        add(el('div', {className: 'word heroWord7', textContent: v.word, style: 'letter-spacing:normal'}), el('p', {textContent: 'Кто угадал?'}),
+        add(el('div', {className: 'word heroWord7', textContent: masked14&&masked14===v.roundId?'Объясни слово':v.word, style: 'letter-spacing:normal'}), el('p', {textContent: 'Кто угадал?'}),
           el('div', {className: 'row'}, ...Object.keys(v.players).map(Number).filter(s => s !== me&&!v.spectators?.[s]&&(!v.team||team7(s,v)===team7(me,v))).map(s => btn(name(s), () => send({k: 'got', s}), 'primary')),
             btn('Пропустить (−1)', () => send({k: 'skip'}))));
       } else add(el('p', {textContent: 'Угадывай вслух!'}));
@@ -118,7 +125,7 @@ function render() {
   }
   if (v.type === 'croc') {
     const lead = v.lead === me;
-    add(el('p', {textContent: lead ? 'Нарисуй: ' + v.word : 'Рисует ' + name(v.lead) + '. Угадывай!'}));
+    add(el('p', {textContent: lead ? (masked14&&masked14===v.roundId?'Рисуй без букв и цифр':'Нарисуй: ' + v.word) : 'Рисует ' + name(v.lead) + '. Угадывай!'}));
     canvas.getContext('2d').clearRect(0, 0, 640, 480);
     canvas.background132=null;
     visible132(v.lines).forEach(l=>stroke(l));

@@ -45,7 +45,10 @@ function setupAction9(g,s,a){
  if(a.k==='pass9'&&z.ids.includes(a.to)&&!bots.has(a.to)){
   z.by=a.to;if(t==='spy'){delete g.custom9;z.customCount=0}z.rev++;z.ok=z.ids.filter(i=>bots.has(i));return true
  }
- if(a.k==='rule9'&&typeof a.key==='string'&&Object.hasOwn(z.config,a.key)){
+ if(a.k==='preset14'&&!evening.event&&a.rules&&typeof a.rules==='object'){
+  z.config=config9(t,a.rules,z.ids.length);
+  if(t==='spy'){delete g.custom9;z.customCount=0;delete userWords9[g.id]}
+ }else if(a.k==='rule9'&&typeof a.key==='string'&&Object.hasOwn(z.config,a.key)){
   const r={...z.config,[a.key]:a.value};if(a.key==='team'&&!a.value)r.trio=false;
   if(evening.event&&a.key==='training')return;
   if(a.key==='mode'){if(a.value==='coop'&&evening.event)return true;r.seconds=0}
@@ -243,6 +246,8 @@ function prepare9(v){
   if(z.customCount)body.append(el('p',{},'Свой набор · '+z.customCount),edit?btn('Вернуть темы',()=>act('custom9',{words:''})):'')
  }
  toggle('Отсчёт перед стартом','countdown');if(!v.evening?.event)toggle('Тренировка без очков','training');
+ if(tips14[t])side.append(tip14(t));
+ if(edit&&!v.evening?.event)side.append(presets14(t,r,act));
  side.append(el('h3',{},'Участники · '+z.ids.length));
  for(const i of z.ids){
   const leader=i===z.by;

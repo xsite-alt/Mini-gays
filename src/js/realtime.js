@@ -73,6 +73,7 @@ function send(a) {
 }
 function fail(text) { note = text; ready = false; view = null; render(); }
 function leave(s) {
+  samples14.delete(s);
   if(evening.event?.ids.includes(s))evening.event=null;
   if(G?.type==='alias'&&!spectators[s]&&seats().length<=4)G.team=false;
   delete spectators[s];delete profiles[s];delete flags[s];delete players[s]; delete scores[s]; delete avatars[s];
@@ -98,7 +99,7 @@ function onDraw(ls) {
 const net136={source:'—',sdk:false,rt:'WAIT',track:'WAIT',host:'?',http:'не проверен'};
 let joinTimer,joinTries=0,epoch136=0;
 function report136(){
- return ['MiniGays 13.6',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
+ return ['MiniGays 14.0',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
 }
 async function probe136(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
@@ -140,6 +141,7 @@ function connect() {
   initFriends(client);
   channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
 
+  network14(channel);
   channel.on('broadcast',{event:'fx13'},({payload})=>receive13(payload?.ticket||payload,payload?.ms));
   channel.on('broadcast',{event:'ping9'},({payload:m})=>{if(owner&&m?.to===cid&&cids[m.from]!=null)emit('pong9',{to:m.from,time:m.time})});
   channel.on('broadcast',{event:'pong9'},({payload:m})=>{if(m?.to===cid&&m.time===pingAt9)ping9=Date.now()-m.time});
@@ -151,6 +153,7 @@ function connect() {
     channel.on('broadcast', {event: 'join'}, ({payload: m}) => {
       if(!owner||!m||typeof m.cid!=='string'||!/^[a-z0-9]{1,16}$/.test(m.cid)||m.cid===cid)return;
       let seat = Object.hasOwn(cids,m.cid)?cids[m.cid]:null;
+      if(seat&&timers[m.cid])notifyUser(players[seat]+' снова в комнате');
       if (!seat) {
         seat = [1,2,3,4,5,6,7].find(s => !Object.hasOwn(players,s));
         if (!seat) return emit('full', {to: m.cid});

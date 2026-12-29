@@ -99,9 +99,13 @@ async function receive13(ticket,ms){
  }catch{}
 }
 async function panel13(tab='Эффекты'){
+ const entry=desk14;
+ if(entry&&!attached14())return;
  if(!await allowed132())return;
+ if(desk14!==entry||entry&&(!attached14()||!live132()))return;
+ const dest=entry?.doc||document;
  if(!view)return notifyUser('Сначала войди в комнату');
- if(document.querySelector('dialog[open]'))return notifyUser('Закрой открытое окно и нажми Alt + P');
+ if(dest.querySelector('dialog[open]'))return notifyUser('Закрой открытое окно и нажми Alt + P');
  try{
   const dlg=el('dialog',{className:'panel13',onclose:()=>dlg.remove()});
   const target=el('select',{ariaLabel:'Получатель'},el('option',{value:'-1'},'Вся комната'),...Object.keys(view.players).filter(i=>!bots.has(+i)).map(i=>el('option',{value:i},view.players[i])));
@@ -123,12 +127,12 @@ async function panel13(tab='Эффекты'){
   dlg.append(node('bar9',el('h2',{},'Управление'),btn('×',()=>dlg.close())),nav);
   if(tab!=='Эффекты')sections132(tab,dlg);
   else dlg.append(target,duration,node('actions13',...Object.entries(effects13).map(([k,title])=>btn(title,()=>fire(k),k==='stop'?'primary':''))),msg);
-  document.body.append(dlg);dlg.showModal()
+  dest.body.append(dlg);dlg.showModal()
  }catch(e){notifyUser(e.message)}
 }
 addEventListener('keydown',e=>{
  if(e.key==='Escape')stop13();
  if(e.repeat)return;
- if(e.altKey&&e.code==='KeyP')panel13();
+ if(e.altKey&&e.code==='KeyP'){if(attached14())desk14.win.focus();else panel13()}
  if(e.key==='F2'&&!dev&&!document.querySelector('dialog[open]'))toggleLive132()
 });

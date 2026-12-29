@@ -12,6 +12,7 @@ function sections132(tab,dlg){
  },'',disabled||!owner);
  if(tab==='Лаборатория'){
   dlg.append(el('p',{},'Комната '+roomId+' · '+Object.values(view.players).join(' · ')),
+   owner&&!dev?btn('Отдельное окно · BETA',()=>openDesk14(dlg),'primary'):el('small',{},'Отдельное окно доступно хосту'),
    btn(lab65.open?'Скрыть панель · F2':'Открыть здесь · F2',()=>{dlg.close();toggleLive132()},'primary'))
  }else if(tab==='Игроки'){
   for(const id of Object.keys(view.players)){
@@ -150,6 +151,7 @@ function live132(){
  return !dev&&lab65.open&&online&&ready&&access132?.room===roomId&&access132.client===socialClient
 }
 function closeLive132(){
+ discard14();
  clearInterval(lease132);access132=null;lab65.open=false;
  if(owner&&G&&G.training9){
   G.infinite=G.repeat=G.reveal=false;view=viewFor(0)
@@ -159,10 +161,10 @@ function closeLive132(){
 async function toggleLive132(){
  if(live132())return closeLive132();
  if(dev||opening132||!ready||!view||!online)return;
- const token={room:roomId,client:socialClient};
+ const startDesk=desk14,token={room:roomId,client:socialClient};
  opening132=true;
  const granted=await allowed132();opening132=false;
- if(!granted||!online||!ready||token.room!==roomId||token.client!==socialClient)return;
+ if(startDesk!==desk14||startDesk&&(!owner||!attached14())||!granted||!online||!ready||token.room!==roomId||token.client!==socialClient)return;
  clearInterval(lease132);
  access132=token;lab65.open=true;lab65.scroll=0;page='Игры';
  lease132=setInterval(async()=>{
@@ -177,6 +179,7 @@ function livePanel132(){
  panel.onscroll=()=>lab65.scroll=panel.scrollTop;
  requestAnimationFrame(()=>panel.scrollTop=lab65.scroll);
  const title=s=>row.append(el('strong',{},s));
+ if(owner&&!desk14)row.append(btn('Отдельное окно · BETA',()=>openDesk14(),'primary'));
  row.append(btn('Эффекты',()=>panel13()),btn('Диагностика',()=>panel13('Диагностика')));
  if(!owner){title('Для управления матчем попроси друга передать тебе роль хоста в лобби.');return box}
  if(game)row.append(peek136(game,token));
@@ -222,7 +225,7 @@ function livePanel132(){
     else if(t==='sea'){
      if(!g.ready.every(Boolean))add('Сразу в бой',fleet65);
      add('∞ Энергия',()=>{g.infinite=!g.infinite;if(g.infinite){g.o.powers=true;g.energy[p]=10;g.nuked[p]=false}},g.infinite);
-     flip('repeat','Мой ход всегда');flip('reveal','Видеть флот');
+     flip('repeat','Мой ход всегда');if(!desk14)flip('reveal','Видеть флот');
      add('Одна палуба',()=>{fleet65();g.shots[p]=g.fleet[1-p].flat().slice(1);g.stats[p]=g.shots[p].length;g.turn=p});
      title('Выбор способности');
      for(const k in powers6)add(powers6[k][0],()=>{fleet65();g.turn=p;g.o.powers=true;g.energy[p]=10;g.nuked[p]=false;ui6.id=g.id;ui6.power=k;ui6.targets=[]},ui6.power===k)
@@ -304,7 +307,8 @@ function peek136(g,token){
   const [label,answer,detail]=token.hidden?['Скрыто']:details136(g);
   box.append(node('row',el('small',{},label),toggle));
   if(answer)box.append(el('b',{},answer));
-  if(detail)box.append(el('small',{},detail))
+  if(detail)box.append(el('small',{},detail));
+  if(desk14&&!token.hidden){const extra=extra14(g);if(extra)box.append(extra)}
  }
  draw();return box
 }

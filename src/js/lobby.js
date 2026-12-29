@@ -11,6 +11,12 @@ function lobby(v,count,focused){
  panel.append(...[node('roomlabel',dev?'Тестовая комната':'Твоя комната'),node('pin',roomId,dev?null:copy),dev?null:action('Скопировать ссылку','copy',invite,'primary'),dev?null:join,me===0&&!dev?el('small',{},'Оставь вкладку открытой, пока играете.'):null,node('membersTitle','Игроки',el('small',{},Object.keys(v.players).length+' / 8')),list,v.type||v.spectators?.[me]?null:btn(v.flags?.[me]?'✓ Готов · отменить':'Я готов',()=>send({k:'lobbyReady'}),'readyBtn')].filter(Boolean));
  panel.append(btn(v.spectators?.[me]?'Вернуться в игру':'Стать зрителем',()=>send({k:'watch'}),'watchBtn',!!v.evening?.event||!!v.type),reactBar());
  if(history.length)panel.append(el('details',{},el('summary',{},'История матчей'),...history.slice(0,10).map(h=>el('p',{},h.time+' · '+h.game+' · '+h.result))));
+ const members=panel.querySelector?.('.membersTitle');
+ if(members){
+  const fold=btn('',()=>{pref('fold14',list.hidden?'off':'on');show()});
+  function show(){list.hidden=on9('fold14');fold.textContent=list.hidden?'Показать':'Свернуть';fold.setAttribute('aria-expanded',!list.hidden)}
+  members.append(fold);show()
+ }
  const start=t=>{if(v.type){if(t===v.type)return resume552();return notifyUser("Заверши текущую партию, чтобы выбрать другую игру")} if(v.evening?.event)return notifyUser('Сначала заверши выбранный режим');if(v.spectators?.[me]&&!dev)return notifyUser('Зритель ждёт запуска игры');const min=t==='spy'?3:2;if(local65()&&count<min&&!v.spectators?.[me]&&Object.keys(players).length+min-count<=8){
   while(seats().length<min)addBot65();
   send({k:'stage9',type:t,rules:saved9(t)});return
@@ -28,9 +34,14 @@ function lobby(v,count,focused){
  const grid=node('gallery'),tabs=node('tabs');
  function draw(){
  const entries=Object.entries(NAMES).filter(([t,title])=>(catalogFilter==='all'||(catalogFilter==='fav'?favs.has(t):t==='chain'||DUEL.includes(t)===(catalogFilter==='two')))&&(title+' '+INFO[t][1]).toLowerCase().includes(catalogQuery.trim().toLowerCase()));
+ entries.sort(([a],[b])=>Number(favs.has(b))-Number(favs.has(a))||Number(fits14(b,count))-Number(fits14(a,count)));
  grid.replaceChildren(...entries.map(([t,title],i)=>{
  const b=btn('',()=>start(t),'tile');b.dataset.kind=t;b.style.setProperty('--tint',pictures[t][0]);
- b.append(node('capacity',icon('people'),t==='chain'?'2–3':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]));
+ b.title=guides9[t]+' Примерно '+times14[t]+' мин.';
+ b.append(node('capacity',icon('people'),t==='chain'?'2–3':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]),el('small',{className:'time14'},'≈ '+times14[t]+' мин'));
+ const desc=b.children[3];
+ b.onmouseenter=b.onfocus=()=>{desc.textContent=guides9[t]};
+ b.onmouseleave=b.onblur=()=>{desc.textContent=INFO[t][1]};
  const heart=action(favs.has(t)?'Убрать из любимых':'В любимые','heart',()=>{
    if(favs.has(t))favs.delete(t);else favs.add(t);
    pref('mg-favs',[...favs].join(','));draw()
@@ -42,8 +53,10 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 13.6',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 14.0',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
- content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
+ const recent=recent14();
+ const shortcuts=node('short14',...(!v.type&&recent.length?[el('small',{},'Недавние'),...recent.map(t=>btn(NAMES[t].split(' · ')[0],()=>start(t)))]:[]),btn('Поиск · Ctrl K',picker14,'find14'));
+ content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),shortcuts,node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
  $app.append(node('layout',panel,content));draw();if(focused===gameSearch)gameSearch.focus()
 }

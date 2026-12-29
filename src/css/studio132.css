@@ -40,3 +40,21 @@
 .peek136 .row{justify-content:space-between;gap:4px}
 .peek136 b{font-size:18px;line-height:1.3;user-select:text}
 .peek136 small{color:var(--mut)}
+body.desk14{display:block;background:radial-gradient(ellipse at 30% 0,#282641,transparent 450px),#10111a;color:#f4f4ff;overflow:auto}
+.desk14 main#app{max-width:760px;margin:auto;padding:20px}
+.desk14 #app .lab65{position:static;display:flex;align-items:stretch}
+.desk14 #app .labBody{width:100%;max-height:none;padding:16px}
+.desk14 .labBody>b,.desk14 .labBody>small{display:none}
+.desk14 .peek136{order:-1;margin-bottom:10px;padding:18px;gap:10px}
+.desk14 .peek136 b{font-size:clamp(22px,5vw,32px)}
+.heading14 small{font-size:11px;font-weight:750;letter-spacing:.18em;color:#a9a1fa}
+.heading14 h1{font-size:26px;margin:6px 0 14px}
+.roster14{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:14px}
+.roster14>div{display:flex;justify-content:space-between;gap:8px;padding:12px;background:#ffffff0d;border-radius:12px;font-size:14px}
+.roster14 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map14{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px}
+.map14>div{display:grid;place-items:center;background:#0e1326;border-radius:5px;aspect-ratio:1;min-width:0}
+.map14 svg{width:80%;height:80%}
+.map14 .spent14{opacity:.4}
+.desk14 .active14{background:#24564f;color:#aaffeb}
+.extra14{font-size:14px;line-height:1.6}
