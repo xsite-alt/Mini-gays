@@ -95,17 +95,38 @@ function onDraw(ls) {
   if (view?.type !== 'croc') return;
   const valid=ls.filter(valid7);view.lines.push(...valid); valid.forEach(l=>stroke(l));
 }
-let joinTimer,joinTries=0;
+const net136={source:'—',sdk:false,rt:'WAIT',track:'WAIT',host:'?',http:'не проверен'};
+let joinTimer,joinTries=0,epoch136=0;
+function report136(){
+ return ['MiniGays 13.6',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
+}
+async function probe136(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+ try{
+  const r=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_KEY},signal:controller.signal,cache:'no-store',credentials:'omit'});
+  net136.http=String(r.status)
+ }catch{net136.http=controller.signal.aborted?'тайм-аут':'нет ответа'}
+ finally{clearTimeout(timeout);paintNet136()}
+}
+function paintNet136(){
+ if(!ready&&typeof document!=='undefined'){
+  document.querySelector('.net136')?.paint136?.()
+ }
+}
+
 function stopJoin(){
  clearTimeout(joinTimer);joinTimer=null;joinTries=0
 }
 function hello(){
- if(owner||!online||joinTimer||joinTries>=5)return;
- joinTries++;
+ if(owner||!online||joinTimer)return;
+ joinTries++;paintNet136();
  joinTimer=setTimeout(()=>{
   joinTimer=null;
-  if(!owner&&online&&!ready&&joinTries<5)hello()
- },2000);
+  if(!owner&&online&&!ready){
+   if(joinTries===5)fail('Канал открыт, но хост не ответил. Повторяем вход автоматически.')
+   hello()
+  }
+ },joinTries>=5?6500:2000);
  emit('join',{cid,n:myName,a:myAvatar})
 }
 
@@ -115,6 +136,7 @@ function connect() {
   if (!window.supabase) return fail('Не загрузилась сетевая библиотека. Проверь интернет и обнови страницу.');
   if (!room) { if (!dev) restore(); if(myName)players[0]=myName;if(myAvatar)avatars[0]=myAvatar; roomId ||= Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''); }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storageKey:'mg35-user',detectSessionInUrl:false}});
+  net136.sdk=true;net136.rt='CONNECTING';paintNet136();
   initFriends(client);
   channel = client.channel('minigays-' + roomId, {config: {presence: {key: cid}}});
 
@@ -154,7 +176,7 @@ function connect() {
   {
     channel.on('broadcast', {event: 'view'}, ({payload: m}) => {
       if (owner||m.to !== cid) return;
-      stopJoin();view = m.v; me = view.you;if(!myName&&page!=='Профиль')nameInput.value=view.players[me]; ready = true; note = ''; render();
+      stopJoin();net136.host='OK';view = m.v; me = view.you;if(!myName&&page!=='Профиль')nameInput.value=view.players[me]; ready = true; note = ''; render();
     });
     channel.on('broadcast', {event: 'full'}, ({payload: m}) => { if (m.to === cid){stopJoin();fail('Комната заполнена (8 игроков).')} });
   }
@@ -168,21 +190,27 @@ function connect() {
       return;
     }
     const host = Object.entries(state).find(([, m]) => m.some(x => x.host));
+    net136.host=host?'в сети':'не виден';paintNet136();
     if (host) { clearTimeout(timers.host); delete timers.host; if (!ready) hello(); }
     else timers.host ||= setTimeout(() => { delete timers.host; fail('Хоста нет в комнате. Попроси его открыть свою вкладку: ты подключишься сам.'); }, ready ? GRACE : 8000);
   });
 
   channel.subscribe(async status => {
+    const epoch=++epoch136;
+    net136.rt=['SUBSCRIBED','CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)?status:'UNKNOWN';
+    net136.track='WAIT';paintNet136();
     if (status === 'SUBSCRIBED') {
       stopJoin();online = true;
       try{
        const result=await channel.track({host: owner});
-       if(result==='error'||result==='timed out')throw Error()
-      }catch{online=false;return fail('Realtime не подтвердил вход. Обнови страницу.')}
+       if(epoch!==epoch136)return;
+       if(result==='error'||result==='timed out')throw Error();
+       net136.track='OK';paintNet136()
+      }catch{if(epoch!==epoch136)return;stopJoin();net136.track='ERROR';online=false;return fail('Realtime не подтвердил вход. Обнови страницу.')}
       if (!owner) return hello();
       note = location.origin + location.pathname + '?room=' + roomId; ready = true; sync();
     } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-      stopJoin();online = false;
+      stopJoin();clearTimeout(timers.host);delete timers.host;online = false;
       fail(status==='CLOSED'?'Канал комнаты закрыт. Повтори вход.':'Связь прервалась. Пробуем подключиться снова…');
     }
   });

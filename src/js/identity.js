@@ -50,6 +50,7 @@ function updates(){
  const popup=el('dialog',{className:'news'});
  popup.append(node('newsTop',el('h2',{},'Что нового'),btn('Закрыть',()=>popup.close())));
  for(const [title,copy] of [
+ ["13.6 · Подключение","Резервная загрузка, повторный вход при задержке ответа и диагностика сети прямо на экране подключения."],
  ["13.5 · Слова втроём","Играйте по кругу вдвоём или втроём. Можно выбрать первого игрока или бросить жребий. Если один из троих выбывает, двое продолжают с той же буквы."],
  ["13.4 · Кто я?","Загадывайте друг другу что угодно, добавляйте синонимы и засчитывайте устные ответы в Discord. Выбор русского и украинского словарей вынесен в начало настроек."],
  ["13.3 · Слова","Дуэль на последнюю букву. Выберите язык, цель и время на ход. В Виселице теперь тоже можно проверять ответы по расширенному словарю."],
@@ -105,13 +106,55 @@ function connectionPanel(){
  box.role='status';
  if(err)box.append(node('row',room?btn('На главную',()=>location.assign(location.pathname),'primary'):null,invalid?null:btn('Повторить',()=>location.reload(),room?'':'primary')));
  else box.classList.add('waiting');
+ if(!invalid)box.append(networkBox136());
  return box
 }
 function boot(){
  if(booted||entryPending)return;
  booted=true;
  if(dev){connect();return}
- loadLimit=setTimeout(()=>{if(!ready&&!note)fail('Сервер долго не отвечает. Проверь подключение и попробуй ещё раз.')},16000);
- const sdk=el('script',{src:'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',onload:connect,onerror:()=>fail('Не удалось загрузить игру. Проверь интернет и повтори попытку.')});
- document.head.append(sdk)
+ loadLimit=setTimeout(()=>{if(!ready&&!note)fail('Соединение занимает больше 16 секунд. Проверь сеть ниже.')},16000);
+ loadSDK136()
+}
+function loadSDK136(){
+ let started=false;
+ function load(i){
+  const base=['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'][i];
+  net136.source=i?'unpkg':'jsDelivr';
+  let tried=false;
+  const next=()=>{
+   if(started||tried)return;
+   tried=true;
+   if(!i)load(1);
+   else fail('Не удалось загрузить сетевую библиотеку с двух серверов.')
+  };
+  const wait=setTimeout(next,6500);
+  const sdk=el('script',{src:base+'@supabase/supabase-js@2/dist/umd/supabase.js',onload:()=>{
+   clearTimeout(wait);
+   if(started)return;
+   if(!window.supabase?.createClient)return next();
+   started=true;net136.source=i?'unpkg':'jsDelivr';net136.sdk=true;
+   try{connect()}catch{net136.rt='INIT_ERROR';fail('Не удалось запустить подключение. Обнови страницу.')}
+  },onerror:()=>{clearTimeout(wait);next()}});
+  document.head.append(sdk)
+ }
+ load(0)
+}
+function networkBox136(){
+ const summary=el('small',{role:'status'}),info=el('p',{});
+ const paint=()=>{
+  summary.textContent=report136();
+  info.textContent=!net136.sdk?'Загружаем сетевую библиотеку. Если загрузка зависла, проверь блокировщики.':
+   net136.rt!=='SUBSCRIBED'?'Подключаемся к Realtime. Если не получается, попробуй мобильную точку доступа.':
+   net136.track!=='OK'?'Ждём подтверждения присутствия.':!owner?'Ждём хоста. Проверь код и попроси друга оставить вкладку открытой.':'Запускаем комнату.'
+ };
+ paint();
+ const check=btn('Проверить сеть',async()=>{
+  check.disabled=true;
+  try{await probe136()}finally{check.disabled=false;paint()}
+ });
+ const box=node('net136',info,summary,node('row',check,btn('Скопировать отчёт',()=>copyValue(report136(),'Отчёт скопирован'))));
+ box.paint136=paint;
+ if(!note)box.append(btn('Повторить вход',()=>location.reload()));
+ return box
 }

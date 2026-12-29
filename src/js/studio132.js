@@ -179,6 +179,7 @@ function livePanel132(){
  const title=s=>row.append(el('strong',{},s));
  row.append(btn('Эффекты',()=>panel13()),btn('Диагностика',()=>panel13('Диагностика')));
  if(!owner){title('Для управления матчем попроси друга передать тебе роль хоста в лобби.');return box}
+ if(game)row.append(peek136(game,token));
  if(evening.event){title('Заверши серию или турнир для тестирования отдельной игры.');return box}
  const roster=JSON.stringify([players,spectators,cids]);
  const valid=()=>token===access132&&live132()&&owner&&!transfer&&!evening.event&&G===game&&roster===JSON.stringify([players,spectators,cids]);
@@ -258,4 +259,52 @@ function livePanel132(){
  for(const i of seats())add(players[i]+' +1',()=>scores[i]=(scores[i]||0)+1,false,false);
  add('Обнулить',()=>{for(const i in scores)scores[i]=0},false,false);
  return box
+}
+
+// Read only the current host's state. Never include these notes in viewFor or saved games.
+function details136(g){
+ const t=g.type,p=g.pl?.indexOf(0)??0,q=1-p;
+ const name=s=>players[s]||'—';
+ if(g.setup9)return ['Подготовка',g.setup9.ok.length+' подтвердили готовность'];
+ if(t==='croc')return ['Рисует · '+name(g.lead),g.prep?'Ожидаем старт':g.word];
+ if(t==='alias')return ['Объясняет · '+name(g.lead),g.until>Date.now()?g.word||'Выбор слова':'Между раундами',g.until>Date.now()?g.options13?.join(' · '):''];
+ if(t==='spy')return ['Локация',g.place||'Ожидаем раздачу',g.spy!=null?'Шпион · '+g.in.filter(i=>isSpy7(g,i)).map(name).join(', '):''];
+ if(p<0)return ['Просмотр','Ты зритель'];
+ if(t==='identity')return ['Твоя карточка',g.characters[p]||'Соперник загадывает…',g.answers?.[p]?.join(' · ')];
+ if(t==='hang')return ['Загадано',g.word||'Ждём слово'];
+ if(t==='chain'){
+  const pool=nouns133[g.cfg.lang],words=[];
+  if(g.win===null)for(const w of pool){
+   if((!g.letter||w.startsWith(g.letter))&&!validate133(g,w))words.push(w);
+   if(words.length===3)break
+  }
+  return ['Варианты · '+(g.letter||'любая буква'),words.join(' · ')||'—','Цепочка · '+g.words.length]
+ }
+ if(t==='rps')return ['Жест соперника',['Камень','Бумага','Ножницы'][g.choices[q]]||'Выбирает…','Раунд '+g.round];
+ if(t==='precision')return ['Цель · '+g.target+' мс',g.results[q]==null?'Ждём соперника':g.results[q]+' мс'];
+ if(t==='memory'){
+  const i=g.open[0]??g.cards.findIndex((_,j)=>!g.matched.includes(j)),n=Math.sqrt(g.cards.length);
+  return ['Пара · строка × столбец',i<0?'Все открыты':g.cards.flatMap((c,j)=>c===g.cards[i]?[(1+Math.floor(j/n))+' × '+(1+j%n)]:[]).join('  ↔  ')]
+ }
+ if(t==='sea'){
+  const afloat=(g.fleet[q]||[]).filter(ship=>ship.some(i=>!g.shots[p].includes(i)));
+  return ['Флот соперника',afloat.length+' на плаву',afloat.map(ship=>ship.length).sort().reverse().join(' · ')]
+ }
+ if(isBoard55(t))return ['Ход · '+name(g.pl[g.turn]),'Свободно клеток · '+g.b.filter(x=>x===null).length,'Сделано ходов · '+g.ply];
+ if(t==='ember')return ['Осталось искр · '+g.pile,g.pile%4?'Взять · '+g.pile%4:'Кратно четырём'];
+ if(t==='orbit')return ['Соседние звёзды',moves13(g).map(i=>g.track[i]).join(' · ')||'Тупик'];
+ return [NAMES[t],'—']
+}
+function peek136(g,token){
+ const box=node('peek136');
+ function draw(){
+  box.replaceChildren();
+  if(!live132()||token!==access132||!owner||transfer||G!==g)return;
+  const toggle=btn(token.hidden?'Показать':'Скрыть',()=>{token.hidden=!token.hidden;draw()});
+  const [label,answer,detail]=token.hidden?['Скрыто']:details136(g);
+  box.append(node('row',el('small',{},label),toggle));
+  if(answer)box.append(el('b',{},answer));
+  if(detail)box.append(el('small',{},detail))
+ }
+ draw();return box
 }
