@@ -255,7 +255,7 @@ function livePanel132(){
     else if(t==='alias'||t==='croc'){
      add('Смена ведущего',()=>{g.lead=nextSeat(g.lead);if(t==='alias'){g.until=0;g.summary=[];g.word=''}else freshWord(g)});
      if(t==='croc'||g.until>Date.now())add('Другое слово',()=>freshWord(g))
-    }else if(new13(t))add('Проверить ход',()=>act(g.pl[g.turn],{k:'step13',id:g.id,i:moves13(g)[0]}));
+    }else if(table19(t))add("Проверить ход",()=>act(g.pl[g.turn],bot19(g)));else if(new13(t))add('Проверить ход',()=>act(g.pl[g.turn],{k:'step13',id:g.id,i:moves13(g)[0]}));
     if(['croc','spy','memory'].includes(t))testAdapters65.get(t)?.controls?.({g,change:add});
     if(['sea','four','ttt','memory','identity'].includes(t))add('Сменить ход',()=>{if(!g.pending)g.turn=1-g.turn})
    }
@@ -298,6 +298,7 @@ function details136(g){
   return ['Флот соперника',afloat.length+' на плаву',afloat.map(ship=>ship.length).sort().reverse().join(' · ')]
  }
  if(isBoard55(t))return ['Ход · '+name(g.pl[g.turn]),'Свободно клеток · '+g.b.filter(x=>x===null).length,'Сделано ходов · '+g.ply];
+ if(table19(t))return ['Ходов · '+g.seq19,g.log19.at(-1)?.[1]||'Начало партии'];
  if(t==='ember')return ['Осталось искр · '+g.pile,g.pile%4?'Взять · '+g.pile%4:'Кратно четырём'];
  if(t==='orbit')return ['Соседние звёзды',moves13(g).map(i=>g.track[i]).join(' · ')||'Тупик'];
  return [NAMES[t],'—']

@@ -84,6 +84,7 @@ function checks65(){
   if(isBoard55(t))return Object.keys(presets55[t]).every(mode=>advance55(board55(t,options55(t,{mode})),0)?.ply===1);
   if(t==='hang')return [0,1].every(lang=>Object.keys(modes6.hang).every(mode=>{const o=rules6(t,{lang,mode}),a=bank6(o);return a.length&&a.every(w=>!check6(w,o))}));
   if(t==='sea')return Object.keys(modes6.sea).every(mode=>{const o=rules6(t,{mode});return shuffle6(o).length===o.ships.length});
+  if(table19(t))return options19(newGame(t)).length>0;
   if(new13(t)){
    const g=newGame(t);let left=30;
    while(g.win===null&&left--)play13(g,g.turn,{k:'step13',id:g.id,i:moves13(g)[0]});
@@ -161,6 +162,7 @@ function labPanel65(){
   if(g.setup9){label('Подготовка · меняй правила в центре');add('В каталог',()=>G=null);return box}
   add('Подготовка',()=>{launch65(t);stage9(G,me,saved9(t))});
   const modes=presets55[t]||modes6[t];
+  if(table19(t)&&g.win===null)add('Проверить ход',()=>act(g.pl[g.turn],bot19(g)));
   if(new13(t)&&!g.setup9) add("Проверить ход",()=>{if(g.win===null)act(g.pl[g.turn],{k:"step13",id:g.id,i:moves13(g)[0]})});
   if(modes&&!e)pick('Режим',modes,g.o.mode,x=>launch65(t,x));
   if(g.win===null&&!g.preview65){

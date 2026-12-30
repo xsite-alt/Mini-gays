@@ -1,0 +1,145 @@
+'use strict';
+const engines19={nines:nines19,durak:durak19,draughts:squares19,chess:squares19,corridor:routes19};
+const table19=t=>Object.hasOwn(engines19,t);
+for(const [t,title,color,second,minutes,icon,desc,guide] of [
+ ['durak','Дурак','#4cdeb5','#ffc683','5–12','<g transform="rotate(-15 35 38)"><rect x="11" y="10" width="37" height="51" rx="6" fill="#64debb"/><path d="M17 17h25v37H17Z" fill="none" stroke="#166b65" stroke-width="2"/></g><g transform="rotate(11 48 38)"><rect x="30" y="10" width="37" height="51" rx="6" fill="#fff7db"/><path fill="#ef466a" d="M49 22L60 36L49 50L38 36Z"/></g>','Подкидной или переводной','Бей старшей картой той же масти или козырем. Подкидывай достоинства со стола. Перевести можно картой того же достоинства до первой защиты, если у соперника хватит карт. Чтобы закончить атаку, нажми «Бито» или «Отдать».'],
+ ['nines','Девятка','#ef7993','#edac77','3–6','<g transform="rotate(-9 42 34)"><rect x="20" y="5" width="43" height="59" fill="#fff4df" rx="7"/><path fill="#c33561" d="M42 16L55 34L42 52L29 34Z"/><text x="36" y="40" fill="#fff" font-size="18">9</text></g>','Разложи карты по мастям','Начни с бубновой девятки. Каждую масть открывает девятка. Выкладывай соседние карты в обе стороны от неё. Нет доступных карт — пропусти ход. Выигрывает тот, кто первым выложит все свои карты.'],
+ ['draughts','Шашки','#ff9972','#ffdc91','5–15','<ellipse cx="30" cy="44" rx="24" ry="16" fill="#b44433"/><ellipse cx="30" cy="38" rx="24" ry="16" fill="#ff906c"/><ellipse cx="48" cy="28" rx="24" ry="16" fill="#9e642b"/><ellipse cx="48" cy="22" rx="24" ry="16" fill="#ffe6a4"/><ellipse cx="48" cy="22" rx="16" ry="10" fill="none" stroke="#cc8e45" stroke-width="3"/>','Русские шашки','Ходи по диагонали. Бить обязательно, можно назад. Продолжай серию той же шашкой. На последней линии сразу становишься дамкой. Дамка ходит на любое расстояние.'],
+ ['chess','Шахматы','#b694ff','#90d6ff','10–35','<path d="M14 57H66V64H14ZM21 52C25 41 34 39 35 30L21 39L11 29L30 10L29 2L43 9Q66 14 60 52Z" fill="#d6caff"/><path d="M42 15Q56 24 53 44" fill="none" stroke="#9972ec" stroke-width="5"/><circle cx="32" cy="20" r="3" fill="#503ea1"/>','Поставь мат королю','Белые ходят первыми. Выбери фигуру и подсвеченную клетку. Для рокировки передвинь короля на две клетки. При превращении пешки выбери новую фигуру. Пат, троекратный повтор и правило 50 ходов дают ничью автоматически.'],
+ ['corridor','Коридор','#53d8ff','#ff9862','4–10','<path d="M10 55V12H43V31H64V57H34V36H20" fill="none" stroke="#6bdaf6" stroke-width="8"/><circle cx="10" cy="56" r="8" fill="#ffe195"/><circle cx="64" cy="12" r="8" fill="#ff9077"/>','Проложи путь через барьеры','Дойди до противоположного края. За ход шагни или установи стенку между клетками. Полностью перекрыть путь нельзя. Соседа можно перепрыгнуть, а если за ним стена — обойти сбоку. Рывок позволяет один раз пройти две свободные клетки.']
+]){
+ NAMES[t]=title+' · BETA';INFO[t]=['✦',desc];pictures[t]=[color,icon];guides9[t]=desc;tips14[t]=guide;times14[t]=minutes;
+ DUEL.push(t);EXTRA.push(t);palette10[t]=[color,second]
+}
+function init19(g,r={}){
+ g.rule19=r;g.seq19=0;g.log19=[];g.start=r.first===2?rnd([0,1]):r.first??g.start;
+ g.turn=g.start;engines19[g.type].init(g,r)
+}
+function options19(g){
+ if(g.win!==null)return [];
+ return engines19[g.type].list(g)
+}
+function view19(g,p){
+ const v={seq19:g.seq19,log19:g.log19,reason:g.reason,actions:p===g.turn?options19(g):[]};
+ if(g.type==='nines')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),rows:g.rows,opening:g.opening};
+ if(g.type==='durak')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),left:g.deck.length,trump:g.trump,bottom:g.bottom,attack:g.attack,transfer:g.transfer,table:g.table,taking:g.taking,discard:g.discard};
+ if(g.type==='corridor')return {...v,pos:g.pos,stock:g.stock,size:g.size,walls:g.walls,boost:g.boost,last:g.last};
+ return {...v,white:g.white,board:g.board,check:g.check,last:g.last,force:g.force}
+}
+const coord19=(i,n=8)=>String.fromCharCode(97+i%n)+(n-Math.floor(i/n));
+const ranks19=['2','3','4','5','6','7','8','9','10','В','Д','К','Т'],suits19='♣♦♠♥';
+const name19=i=>ranks19[i>>2]+suits19[i%4];
+const verbs19={lay:'Карта',skip:'Пропуск',attack:'Атака',pass:'Перевод',beat:'Защита',take:'Беру',give:'Отдать',end:'Бито'};
+const icons19=' ♟♞♝♜♛♚';
+function describe19(g,m){
+ if(m.kind)return verbs19[m.kind]+(m.i!=null?' '+name19(m.i):'');
+ if(g.type==='corridor')return m.j!=null?(m.dash?'Рывок ':'Шаг ')+coord19(m.j,g.size):'Стена '+coord19(m.i,g.size)+(m.x?' ↕':' ↔');
+ return coord19(m.i)+(m.cap!=null||g.board[m.j]?' × ':' → ')+coord19(m.j)+(m.up?' '+(g.type==='chess'?icons19[m.up]:'Дамка'):'')
+}
+function play19(g,p,a){
+ if(g.win!==null||p!==g.turn||a.id!==g.id||a.seq!==g.seq19)return;
+ if(a.k==='resign19'){g.win=1-p;g.reason='Сдача';return}
+ if(a.k!=='move19'||!Number.isInteger(a.index))return;
+ const m=options19(g)[a.index];if(!m)return;
+ g.seq19++;g.log19.push([p,describe19(g,m)]);g.log19=g.log19.slice(-40);
+ engines19[g.type].play(g,m)
+}
+function bot19(g){
+ const moves=options19(g),choice=engines19[g.type].bot(g,moves.slice(),crew15.get(g.pl[g.turn])?.level??1);
+ return {k:'move19',id:g.id,seq:g.seq19,index:moves.indexOf(choice)}
+}
+let selection19={};
+function layout19(v,mine){
+ const box=node('table19 '+v.type),key=v.roundId+'-'+v.seq19;
+ if(selection19.key!==key)selection19={key,mode:'step'};
+ const st=selection19,choose=(x)=>{Object.assign(st,x);render()};
+ const play=m=>send({k:'move19',id:v.roundId,seq:v.seq19,index:v.actions.indexOf(m)});
+ if(['nines','durak'].includes(v.type))cards19(v,box,play);
+ else if(v.type==='corridor')maze19(v,box,play,st,choose);
+ else field19(v,box,play,st,choose);
+ const last=v.log19.at(-1);
+ if(v.reason)box.append(el('b',{},v.reason));
+ if(last)box.append(el('details',{className:'history19'},el('summary',{},v.seq19+' · '+v.players[v.pl[last[0]]]+' · '+last[1]),...v.log19.slice(0,-1).reverse().map(([p,text])=>el('p',{},v.players[v.pl[p]]+' · '+text))));
+ box.append(el('details',{},el('summary',{},'Как играть'),el('p',{},tips14[v.type])));
+ if(mine)box.append(btn('Сдаться',()=>{if(confirm('Сдать партию?'))send({k:'resign19',seq:v.seq19,id:v.roundId})},'quit19'));
+ return box
+}
+function cards19(v,box,play){
+ const on=v.win===null&&v.turn===v.p;
+ const by=(kind,i)=>v.actions.find(m=>m.kind===kind&&m.i===i);
+ const card=(i,action)=>{
+  const b=btn('',()=>action&&play(action),'card19'+(i%2?' red19':'')+(action?' ready19':''),!action);
+  b.append(el('b',{},ranks19[i>>2]),el('span',{},suits19[i%4]));b.title=name19(i);return b
+ };
+ if(v.type==='nines'){
+  box.append(node('pills19',...v.pl.map((s,p)=>el('b',{},v.players[s]+' · '+v.counts[p]))));
+  const field=node('runs19');
+  for(let suit=0;suit<4;suit++)for(let rank=4;rank<=12;rank++){
+   const i=rank*4+suit,m=by('lay',i),used=v.rows[suit].includes(i);
+   field.append(btn(name19(i),()=>play(m),(suit%2?'ruby19 ':'')+(used?'laid19':m?'free19':''),!m))
+  }
+  box.append(field);
+  if(v.p>=0){
+   const skip=by('skip');
+   if(skip)box.append(btn('Нет карт для хода · Пропустить',()=>play(skip),'primary'));
+   else if(on)box.append(el('small',{},v.opening!=null?'Начни с 9♦':'Выбери подсвеченную карту'));
+   box.append(node('hand19',...v.hand.slice().sort((a,b)=>a%4-b%4||a-b).map(i=>card(i,by('lay',i)))))
+  }
+  return
+ }
+ const other=v.p===0?1:0;
+ box.append(node('pills19',el('b',{},v.players[v.pl[other]]+' · '+v.counts[other]),el('span',{},'Колода '+v.left+' · '+(v.left?name19(v.bottom):suits19[v.trump])),el('span',{},'Бито '+v.discard)));
+ const table=node('felt19',...v.table.map(pair=>node('pair19',...pair.map(i=>card(i)))));
+ if(!v.table.length)table.append(el('b',{},v.transfer?'Переводной':'Подкидной'));
+ box.append(table);
+ if(v.p<0){box.append(el('p',{},v.players[v.pl[1]]+' · '+v.counts[1]));return}
+ const hint=!on?'':v.taking?'Подкинь ещё или отдай карты':v.attack===v.p?v.table.length?'Подкинь или нажми «Бито»':'Выбери карту для атаки':'Побей первую открытую карту или возьми';
+ const controls=node('row',...v.actions.filter(m=>m.kind==='pass'||m.i==null).map(m=>btn(m.kind==='pass'?'Перевести '+name19(m.i):verbs19[m.kind],()=>play(m),'primary')));
+ const cost=i=>Number(i%4===v.trump)*100+i%4*13+(i>>2);
+ box.append(el('small',{},hint),controls,node('hand19',...v.hand.slice().sort((a,b)=>cost(a)-cost(b)).map(i=>card(i,by('beat',i)||by('attack',i)||by('pass',i)))));
+}
+function field19(v,box,play,st,choose){
+ const c=v.type==='chess',flip=v.p>=0&&v.p!==v.white,grid=node('grid19'),moves=v.actions;
+ const label=v.check?'Шах':v.force!=null?'Продолжи взятие':!c&&moves[0]?.cap!=null?'Взятие обязательно':'';
+ box.append(node('pills19',el('b',{},'○ '+v.players[v.pl[v.white]]),el('strong',{},label),el('b',{},'● '+v.players[v.pl[1-v.white]])));
+ const selected=v.force??st.i;
+ for(let a=0;a<64;a++){
+  const i=flip?63-a:a,k=v.board[i],dest=moves.filter(m=>m.i===selected&&m.j===i),can=moves.some(m=>m.i===i);
+  const b=btn('',()=>{if(dest.length===1)play(dest[0]);else if(dest.length)choose({promote:i});else choose({i:selected===i?null:i,promote:null})},'sq19'+((i+(i>>3))%2?' dark19':'')+(selected===i?' sel19':'')+(dest.length?' dest19':'')+([v.last?.i,v.last?.j].includes(i)?' prev19':''),!can&&!dest.length);
+  if(k)b.append(el('span',{className:(k>0?'light19':'black19')+(c?' piece19':' disk19')},c?icons19[Math.abs(k)]:Math.abs(k)===2?'♛':''));
+  b.title=coord19(i);b.ariaLabel=b.title+(k?' '+(k>0?'белые ':'чёрные ')+(c?['','пешка','конь','слон','ладья','ферзь','король'][Math.abs(k)]:Math.abs(k)===2?'дамка':'шашка'):'');
+  if(a%8===0||a>=56)b.append(el('small',{},(a%8===0?b.title[1]:'')+(a>=56?b.title[0]:'')));
+  grid.append(b)
+ }
+ box.append(grid);
+ if(st.promote!=null)box.append(node('row','Превратить в',...moves.filter(m=>m.i===selected&&m.j===st.promote).map(m=>btn(icons19[m.up]+' '+['','','Конь','Слон','Ладья','Ферзь'][m.up],()=>play(m),'primary'))))
+}
+function maze19(v,box,play,st,choose){
+ const n=v.size,grid=node('maze19'),mode=st.mode;
+ grid.style.gridTemplateColumns='repeat('+n+',1fr)';
+ box.append(node('pills19',...v.pl.map((s,p)=>el('b',{},(p?'🟠 ↓ ':'🔵 ↑ ')+v.players[s]+' · стен '+v.stock[p]+(v.boost[p]?' · ⚡':'')))));
+ if(v.actions.length)box.append(node('row',...[['step','Шаг'],['h','Стена ↔'],['v','Стена ↕']].map(([k,label])=>btn(label,()=>choose({mode:k,anchor:null}),mode===k?'primary':'',k!=='step'&&!v.stock[v.p]))));
+ for(let j=0;j<n*n;j++){
+  const move=v.actions.find(m=>m.j===j),p=v.pos.indexOf(j);
+  const b=btn(move?.dash?'⚡':'',()=>play(move),'room19'+(mode==='step'&&move?' can19':'')+(j<n?' north19':j>=n*(n-1)?' south19':''),mode!=='step'||!move);
+  if(p>=0)b.append(node('runner19 runner'+p));
+  b.ariaLabel=coord19(j,n);grid.append(b)
+ }
+ const wall=(m,preview,selected=false)=>{
+  const x=m.i%n,y=Math.floor(m.i/n),b=btn('',()=>choose({anchor:m.i}),'wall19'+(selected?' chosen19':preview?' ghost19':''),!preview);
+  b.style.cssText='left:'+(x+m.x)*100/n+'%;top:'+(y+1-m.x)*100/n+'%;width:'+(m.x?'9px':200/n+'%')+';height:'+(m.x?200/n+'%':'9px')+';transform:'+(m.x?'translateX(-50%)':'translateY(-50%)');
+  if(preview&&!selected){
+   b.style[x?'height':'width']=92/n+'%';
+   b.style[x?'width':'height']='16px'
+  }
+  b.ariaLabel='Стена '+coord19(m.i,n);
+  grid.append(b)
+ };
+ v.walls.forEach(m=>wall(m,false));
+ const places=mode==='step'?[]:v.actions.filter(m=>m.x===+(mode==='v'));
+ const selected=places.find(m=>m.i===st.anchor);
+ places.forEach(m=>wall(m,true));
+ if(selected)wall(selected,false,true);
+ box.append(grid);
+ if(mode!=='step')box.append(selected?node('row',btn('Поставить стенку',()=>play(selected),'primary'),btn('Отмена',()=>choose({mode:'step',anchor:null}))):el('small',{},places.length?'Выбери начало стенки и подтверди установку.':'Здесь нет свободного места. Выбери другое направление.'))
+}

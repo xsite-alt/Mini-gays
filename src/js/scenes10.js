@@ -14,7 +14,10 @@ function margin10(t,side){
  const group=(s,cls='float10')=>'<g class="'+cls+'">'+s+'</g>';
  const text=(s,x,y,size)=>'<text fill="currentColor" font-size="'+size+'" font-weight="800" x="'+x+'" y="'+y+'">'+s+'</text>';
  let art='';
- if(t==='chain'){
+ if(table19(t)){
+  const glyph=t==='chess'?(side?'♞':'♛'):['durak','nines'].includes(t)?(side?'♦':'♣'):t==='draughts'?'◉':'';
+  art=group('<g transform="translate(55 270) scale(3)">'+pictures[t][1]+'</g>')+group(glyph?text(glyph,115,590,92):path('M65 500H246V570H142V540',11))
+ }else if(t==='chain'){
   art=group(repeats10(5,j=>{
    const x=side?155+60*Math.sin(j*2):145-60*Math.sin(j*2),y=126+j*105;
    return '<g transform="translate('+x+' '+y+') rotate('+(j%2?12:-14)+')"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="'+fill+'" stroke="currentColor" stroke-width="3"/>'+text((side?'СЛОВА':'БУКВЫ')[j],-19,18,52)+'</g>'

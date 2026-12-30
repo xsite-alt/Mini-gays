@@ -53,7 +53,7 @@ function lobby(v,count,focused){
  for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 16.0',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 19.0',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  const recent=recent14();
  const shortcuts=node('short14',...(!v.type&&recent.length?[el('small',{},'Недавние'),...recent.map(t=>btn(NAMES[t].split(' · ')[0],()=>start(t)))]:[]),btn('Поиск · Ctrl K',picker14,'find14'));

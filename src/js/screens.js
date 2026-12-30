@@ -93,7 +93,7 @@ function render() {
   if(event)add(eventCard(v,event));
 
   add(reactBar());
-  if(isWatching(v)&&!['ttt','four','hang','memory','ember','orbit','chain'].includes(v.type)){add(watchScreen(v));return score()}
+  if(isWatching(v)&&!table19(v.type)&&!['ttt','four','hang','memory','ember','orbit','chain'].includes(v.type)){add(watchScreen(v));return score()}
   if(v.prep){add(prepare7(v));return score()}
   if(v.type==='spy')return spyUI7(v,add);
   if(['alias','croc'].includes(v.type)&&!v.left)add(topics7(v));
@@ -150,7 +150,7 @@ function render() {
 
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='identity'&&v.setting?'Загадываем друг другу':v.type==='identity'&&v.win===null&&v.questions.at(-1)?.answer===null?(v.questions.at(-1).p===v.p?'Вопрос отправлен':'Твой ответ'):v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
-    if(v.type==='chain')add(chainUI133(v,mine));else if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));
+    if(table19(v.type))add(layout19(v,mine));else if(v.type==='chain')add(chainUI133(v,mine));else if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));
     if(v.type==='identity'){
      add(who134(v,mine));
      if(focused?.dataset?.who&&!changed){
@@ -158,7 +158,7 @@ function render() {
       f?.focus({preventScroll:true});f?.setSelectionRange(focused.selectionStart,focused.selectionEnd)
      }
     }
-    score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again'}),'primary'));return;
+    score();if(!event&&v.win!==null&&v.p>=0)add(btn('Реванш',()=>send({k:'again',id:v.roundId}),'primary'));return;
   }
   score();
   if (!event && v.win !== null && v.p >= 0) add(el('div', {className: 'row'}, btn('Сыграть ещё', () => send({k: 'again'}), 'primary')));

@@ -1,0 +1,67 @@
+.table19{width:min(100%,700px);margin:12px auto 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;--tone:#bba3fe;--measure:min(100%,clamp(330px,59dvh,650px));--surface:#302a4c}
+.table19.draughts{--tone:#ffbc82;--surface:#4a2f29}
+.table19.corridor{--tone:#74e5fa;--surface:#0f263d}
+.table19.durak{--tone:#83e7c2;--surface:#103d35}
+.table19 .row{margin:0;justify-content:center}
+.table19 summary{font-size:13px;cursor:pointer;color:var(--mut)}
+.table19 details{max-width:520px}
+.table19 details p{line-height:1.5;font-size:14px}
+.table19 .quit19{font-size:12px;background:none;color:var(--mut);padding:7px 13px}
+.pills19{display:flex;flex-wrap:wrap;justify-content:space-around;width:var(--measure);gap:7px;font-size:13px}
+.pills19 strong{color:var(--bad)}
+.grid19,.maze19{display:grid;width:var(--measure);position:relative;isolation:isolate;aspect-ratio:1;grid-template-columns:repeat(8,1fr);background:var(--surface);border-radius:12px;container-type:inline-size;box-shadow:0 0 0 5px var(--surface),0 0 0 6px color-mix(in srgb,var(--tone) 50%,transparent),0 18px 42px #0003;overflow:hidden;margin:4px auto 9px}
+.table19 :is(.grid19,.maze19) button{margin:0;border:none;min-height:0;min-width:0;display:grid;place-items:center;padding:0;box-shadow:none;opacity:1;filter:none;transform:none;line-height:1;transition:background-color .16s}
+.table19 .grid19 .sq19{background:#dddaf2;position:relative;border-radius:0;color:#251d3a}
+.table19 .grid19 .dark19{background:#7a6b9d;color:#fff}
+.table19.draughts .sq19{background:#f2dabe}
+.table19.draughts .dark19{background:#985f49}
+.table19 .grid19 .prev19{box-shadow:inset 0 0 0 40px #ffde5a55}
+.table19 .grid19 .sel19,.table19 .grid19 .sq19:enabled:hover{box-shadow:inset 0 0 0 4px #fff691}
+.sq19 small{position:absolute;left:4%;top:4%;font-size:clamp(8px,1.7cqw,12px);opacity:.8}
+.sq19 .piece19,.sq19 .disk19{font:10.1cqw/1 'DejaVu Sans','Segoe UI Symbol',serif;position:absolute;filter:drop-shadow(0 2px 1px #24183d60)}
+.piece19.light19{color:#fffcef;-webkit-text-stroke:1px #372c57}
+.piece19.black19{color:#231936;-webkit-text-stroke:.45px #c6baf0}
+.sq19 .disk19{border-radius:50%;width:74%;aspect-ratio:1;display:grid;place-items:center;font-size:5.5cqw;border:3px double #ffffff68}
+.disk19.light19{background:linear-gradient(#fff7df,#f2c685);color:#79472f;box-shadow:0 3px #a3683d}
+.disk19.black19{background:linear-gradient(#49394b,#140f1d);color:#ffe4a4;box-shadow:0 3px #100716}
+.dest19:after{content:'';position:absolute;inset:35%;background:#147d60;border-radius:50%;box-shadow:0 0 0 2px #b7ffe8}
+.dest19:has(span):after{inset:4%;background:none;border:3px solid #f45c4c;box-shadow:none}
+.table19 .maze19 .room19{background:#234562;position:relative;margin:4%;border-radius:15%;color:white}
+.table19 .maze19 .north19{background:#265980}
+.table19 .maze19 .south19{background:#704139}
+.table19 .maze19 .can19{background:#207a80;outline:2px solid #81f4e7;outline-offset:-3px}
+.table19 .maze19 .can19:hover{background:#109b93}
+.runner19{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;box-shadow:0 4px #12264b,0 0 14px #72d3ff7a;background:radial-gradient(circle at 35% 25%,white,#5ec8ff 28%,#165ad6 78%)}
+.runner19.runner1{background:radial-gradient(circle at 35% 25%,#fff7d6,#ffac57 28%,#d43d18 78%)}
+.table19 .maze19 .wall19{position:absolute;background:#ffd590;border:1px solid #76462a;border-radius:6px;z-index:2}
+.table19 .maze19 .ghost19{background:#6df4df88;border:1px solid #0c3b45;z-index:3}
+.table19 .maze19 .ghost19:hover,.table19 .maze19 .ghost19:focus-visible{background:#acffed;z-index:4}
+.durak .pills19{width:100%;justify-content:center;gap:20px}
+.felt19,.hand19{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
+.felt19{position:relative;width:100%;background:radial-gradient(ellipse at 50% 20%,#216b56,#113d36);padding:24px 10px;min-height:175px;border-radius:22px;box-shadow:inset 0 0 0 4px #16443c,inset 0 0 0 5px #d8b67899,inset 0 0 26px #031e22}
+.felt19>b{color:#bfe9d5;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+.table19 .card19{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:#fffcf3;color:#182036;font:800 clamp(14px,3vw,21px)/1 system-ui;aspect-ratio:5/7;width:clamp(44px,8.4vw,75px);border-radius:9px;box-shadow:0 4px 6px #0118;padding:6px;border:1px solid #d4d2c4;opacity:1}
+.table19 .card19.red19{color:#ce3150}
+.card19 span{align-self:center;font:1.6em/1 'Segoe UI Symbol',serif;margin:auto}
+.hand19{gap:6px;padding-top:5px}
+.hand19 .card19:disabled{filter:brightness(.76)}
+.hand19 .card19.ready19{box-shadow:0 0 0 2px #41cc99,0 5px 9px #0003}
+.table19 .hand19 .ready19:hover{transform:translateY(-7px)}
+.pair19{position:relative;margin-right:12px;margin-bottom:16px}
+.pair19 .card19+button{position:absolute;top:20%;left:19%;transform:rotate(8deg)}
+@media(max-width:550px){.table19{padding-inline:6px}.table19 .row button{font-size:12px;padding:9px}.durak .pills19{gap:8px}.table19 .card19{padding:4px}.pills19{font-size:11px}}
+.grid19,.maze19{grid-auto-rows:minmax(0,1fr)}
+.table19 .maze19 .chosen19{pointer-events:none;z-index:5;background:#84ffe5;box-shadow:0 0 16px #44ffd3;border:1px solid #24857d}
+.table19 .maze19 .ghost19{background:#73fff430}
+.table19 .maze19 .ghost19:before{content:"";width:7px;height:7px;border-radius:50%;background:#b2fff4}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motionless7,.quiet9) .pair19 .card19,html:not(.motionless7,.quiet9) .prev19 span{animation:appear19 .23s ease-out}
+}
+@keyframes appear19{from{opacity:.4;translate:0 -6px}}
+.nines .pills19{width:100%}
+.runs19{display:grid;width:100%;grid-template-columns:repeat(9,1fr);gap:4px;background:linear-gradient(130deg,#492039,#281629);padding:10px;border-radius:16px}
+.runs19 button{color:#fff6ef;background:#ffffff0a;font-size:clamp(11px,2.6vw,19px);padding:14px 0;font-weight:bold;border-radius:6px;border:1px dashed #ffdaca88;opacity:.42}
+.runs19 .laid19,.runs19 .free19{color:#191a2a;background:#fff9e9;opacity:1;border:0}
+.runs19 .laid19.ruby19{color:#d5335f}
+.runs19 .free19{background:#8ef1c8}
+.nines .hand19 .card19{width:clamp(35px,6vw,62px);font-size:clamp(12px,2.4vw,17px);padding:3px}

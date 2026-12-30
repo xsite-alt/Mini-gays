@@ -93,7 +93,7 @@ function art(t){
  precision:'<path d="M44 22v3M44 53v3M27 39h3M58 39h3" stroke="#cfffee" stroke-width="3"/><circle cx="44" cy="39" r="4" fill="#ebfff6"/>',
  identity:'<path d="M21 25q0-14 12-13h8" stroke="#ffdbdf" stroke-width="3"/>'
  };
- box.innerHTML='<svg aria-hidden="true" viewBox="0 0 88 70" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">'+base+extra[t]+'</svg>';return box
+ box.innerHTML='<svg aria-hidden="true" viewBox="0 0 88 70" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">'+base+(extra[t]||'')+'</svg>';return box
 }
 let noticeTimer;
 function notifyUser(msg){

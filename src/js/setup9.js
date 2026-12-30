@@ -7,6 +7,10 @@ function config9(t,r={},n=2){
  if(t==='chain')Object.assign(o,{lang:pick('lang',[0,1]),strict:r.strict!==false,goal:pick('goal',[5,10,20,50]),limit:pick('limit',[0,15,30,60]),first:pick('first',Array.from({length:n+1},(_,i)=>i))});
  if(t==='chain')Object.assign(o,{mix:r.mix===true,category:pick('category',['',...topics16,'По кругу']),link:pick('link',['Последняя','Жребий','Две буквы']),clock:pick('clock',['Обычный','Ускорение','Шахматы','Бомба']),bonus:r.bonus===true,ban:pick('ban',['','А','О','Е','И','С','Т','Р']),endless:r.endless===true});
  if(t==='memory')Object.assign(o,{shuffle16:!!r.shuffle16,size:pick('size',[4,6,8,10]),deck:pick('deck',Object.keys(decks7))});
+ if(table19(t))o.first=pick('first',[0,1,2]);
+ if(t==='nines')o.anyNine=!!r.anyNine;
+ if(t==='durak')Object.assign(o,{deck:pick('deck',[36,52,24]),transfer:r.transfer===true,low:r.low!==false});
+ if(t==='corridor')Object.assign(o,{size:pick('size',[9,7,11]),boost:r.boost!==false});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
  if(t==='orbit')o.size=pick('size',[4,5]);
  if(t==='identity')Object.assign(o,{keep16:!!r.keep16,limit16:pick("limit16",[0,3,5,10]),voice:r.voice===true,manual:r.manual===true,lang:pick('lang',[0,1]),topic:pick('topic',topics134)});
@@ -65,7 +69,7 @@ function setupAction9(g,s,a){
  }else if(a.k==='launch9'&&z.ids.every(i=>i===s||z.ok.includes(i))){
   if(t==='alias'&&!pool13(z.config.cats,z.config.letter).length)return true;
   if(t==='hang'&&!bank6(z.config).length)return true;
-  z.first=z.config.first===2?rnd(t==='chain'?z.ids.map((_,i)=>i):[0,1]):t==='chain'&&z.config.first>=3?z.config.first-1:z.config.first||0;
+  z.first=z.config.low?0:z.config.first===2?rnd(t==='chain'?z.ids.map((_,i)=>i):[0,1]):t==='chain'&&z.config.first>=3?z.config.first-1:z.config.first||0;
   z.until=Date.now()+(z.config.countdown?3000:0);
   if(!z.config.countdown)begin9(g);
   return true
@@ -78,6 +82,7 @@ function begin9(g){
  if(modes6[t])Object.assign(g,fresh6(t,0,r));
  if(t==='chain'){if(evening.event)r.endless=false;initChain133(g,r);g.start=g.turn=first}
  if(new13(t))init13(g,r);
+ if(table19(t))init19(g,{...r,first});
  if(t==='identity')init134(g,r);
  if(t==='memory'){g.shuffle16=r.shuffle16;g.deck=r.deck;g.cards=deck7(r.size,r.deck)}
  if(t==='rps')Object.assign(g,{goal:r.goal,five:r.five,lock16:r.lock16});
@@ -230,6 +235,15 @@ function prepare9(v){
   field('До побед','goal',[3,5]);toggle('Пять жестов · BETA','five');toggle('Без повторов подряд · BETA','lock16');
   if(r.five)body.append(el('small',{},'Волна бьёт камень и ножницы. Молния бьёт волну и бумагу.'))
  }
+ if(t==='durak'){
+  field('Правила','transfer',[[false,'Подкидной'],[true,'Переводной']]);
+  field('Карт в колоде','deck',[24,36,52]);toggle('Начинает младший козырь','low')
+ }
+ if(t==='corridor'){
+  field('Поле','size',[7,9,11].map(n=>[n,n+' × '+n]));toggle('Один рывок за игру · BETA','boost')
+ }
+ if(t==='nines')toggle('Разрешить любую девятку на старте · BETA','anyNine');
+ if(table19(t)&&!r.low&&(t!=='nines'||r.anyNine))field(['chess','draughts'].includes(t)?'Белые':'Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
  if(t==='ember')field('Искры','amount',[17,21,25]);
  if(t==='orbit')field('Сектор','size',[[4,'4 × 4'],[5,'5 × 5']]);
  if(t==='identity'){
