@@ -5,15 +5,15 @@ function config9(t,r={},n=2){
  const pick=(k,xs)=>xs.includes(r[k])?r[k]:xs[0];
  const o=isBoard55(t)?options55(t,r):modes6[t]?rules6(t,r):{};
  if(t==='chain')Object.assign(o,{lang:pick('lang',[0,1]),strict:r.strict!==false,goal:pick('goal',[5,10,20,50]),limit:pick('limit',[0,15,30,60]),first:pick('first',Array.from({length:n+1},(_,i)=>i))});
- if(t==='chain')Object.assign(o,{mix:r.mix===true,category:pick('category',['',...topics16,'По кругу']),link:pick('link',['Последняя','Жребий','Две буквы']),clock:pick('clock',['Обычный','Ускорение','Шахматы','Бомба']),bonus:r.bonus===true,ban:pick('ban',['','А','О','Е','И','С','Т','Р']),endless:r.endless===true});
+ if(t==='chain')Object.assign(o,{mix:r.mix===true,category:pick('category',['',...topics16,'По кругу']),link:pick('link',['Последняя','Жребий','Две буквы','Три буквы','Одна буква']),clock:pick('clock',['Обычный','Ускорение','Шахматы','Бомба']),bonus:r.bonus===true,ban:pick('ban',['','А','О','Е','И','С','Т','Р']),endless:r.endless===true});
  if(t==='memory')Object.assign(o,{shuffle16:!!r.shuffle16,size:pick('size',[4,6,8,10]),deck:pick('deck',Object.keys(decks7))});
  if(table19(t))o.first=pick('first',[0,1,2]);
  if(t==='nines')o.anyNine=!!r.anyNine;
  if(t==='durak')Object.assign(o,{deck:pick('deck',[36,52,24]),transfer:r.transfer===true,low:r.low!==false});
  if(t==='corridor')Object.assign(o,{size:pick('size',[9,7,11]),boost:r.boost!==false});
  if(t==='blackjack')o.house=r.house===true;
- if(t==='sudoku')o.blanks=pick('blanks',[24,36,51]);
- if(t==='boxes')o.size=pick('size',[4,3,5,6]);
+ if(t==='sudoku')o.blanks=pick('blanks',[24,16,36,44,51]);
+ if(t==='boxes')o.size=pick('size',[4,3,5,6,7,8,9,10]);
  if(t==='orbit')o.diag=r.diag===true;
  if(t==='ember')Object.assign(o,{reverse:r.reverse===true,maxTake:pick('maxTake',[3,2,4])});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
@@ -30,7 +30,7 @@ function config9(t,r={},n=2){
  o.source=pick('source',['auto','peer',...(n>=4&&r.team?['enemy']:[])]);
  o.team=o.trio||n>=4&&n%2===0&&r.team===true;o.duration=pick('duration',[60,30,90])}
  if(t==='spy')Object.assign(o,{mission16:!!r.mission16,minutes:pick('minutes',[3,1,5,10]),two:n>=5&&r.two===true,hide:r.hide===true,level:pick('level',[0,1,2])});
- return {...o,training:r.training===true,countdown:r.countdown!==false}
+ return {...o,...config24(t,r),training:r.training===true,countdown:r.countdown!==false}
 }
 function saved9(t){
  if(t==='identity'){try{return {manual:true,...JSON.parse(pref('last9-'+t)||'{}')}}catch{return {manual:true}}}
@@ -41,7 +41,7 @@ function stage9(g,by,r){
  const ids=g.pl||g.in||seats();if(evening.event&&r?.mode==='coop')r={...r,mode:'classic'};
  g.prep=false;
  g.setup9={by:ids.includes(by)?by:ids[0],ids:[...ids],ok:[],rev:0,config:config9(g.type,r||{},ids.length),until:0};
- g.setup9.ok=ids.filter(i=>bots.has(i))
+ expand24(g);g.setup9.ok=g.setup9.ids.filter(i=>bots.has(i))
 }
 function setupAction9(g,s,a){
  const z=g.setup9,t=g.type;
@@ -62,6 +62,10 @@ function setupAction9(g,s,a){
   const r={...z.config,[a.key]:a.value};if(a.key==='team'&&!a.value)r.trio=false;
   if(evening.event&&a.key==='training')return;
   if(a.key==='mode'){if(a.value==='coop'&&evening.event)return true;r.seconds=0}
+  if(t==='chain'&&r.ban){
+   if(a.key==='ban'){if(r.need24===r.ban)r.need24='';if(r.end24===r.ban)r.end24=''}
+   else if(r.need24===r.ban||r.end24===r.ban)r.ban=''
+  }
   z.config=config9(t,r,z.ids.length)
   if(t==='hang'&&['mode','lang','length','cat'].includes(a.key)){delete g.custom9;z.customCount=0}
  }else if(t==='hang'&&a.k==='custom9'&&typeof a.words==='string'&&z.config.mode!=='phrase'){
@@ -79,7 +83,7 @@ function setupAction9(g,s,a){
   if(!z.config.countdown)begin9(g);
   return true
  }else return true;
- z.rev++;z.ok=z.ids.filter(i=>bots.has(i));return true
+ expand24(g);z.rev++;z.ok=z.ids.filter(i=>bots.has(i));return true
 }
 function begin9(g){
  const {config:r,first,ids}=g.setup9,t=g.type;
@@ -109,6 +113,9 @@ function advance9(){
  clearTimeout(wait9);
  const g=G,z=g?.setup9;
  if(!z)return;
+ if(z.config.all24&&multi24[g.type]&&!evening.event&&!z.until){
+  const old=z.ids,ok=z.ok;expand24(g);z.ids=old;z.ok=ok
+ }
  if(g.type==='chain'&&!evening.event&&!z.until&&g.pl.length<8){
   g.pl.push(...seats().filter(s=>!g.pl.includes(s)))
  }
@@ -199,8 +206,9 @@ function prepare9(v){
   if(z.ids.length>2)body.append(el('p',{},'Ходим по кругу. При сдаче или тайм-ауте игрок выбывает, остальные продолжают.'));
   toggle('Два словаря · RU + UA','mix');
   field('Подборка','category',[['','Все слова'],...topics16,'По кругу']);
-  field('Начало слова','link',['Последняя','Жребий','Две буквы']);
-  if(r.link==='Две буквы')body.append(el('small',{},'Если в подборке нет продолжения, берём одну букву.'));
+  field('Начало слова','link',['Последняя','Жребий','Две буквы','Три буквы','Одна буква']);
+  if(r.link==='Одна буква')body.append(el('small',{},'Первая буква первого слова остаётся на всю игру.'));
+  if(['Две буквы','Три буквы'].includes(r.link))body.append(el('small',{},'Если в подборке нет продолжения, берём одну букву.'));
   field('Запретить букву','ban',[['','Нет'],'А','О','Е','И','С','Т','Р']);
   if(!v.evening?.event)toggle('Бесконечная цепочка · БЕТА','endless');
   if(!r.endless)toggle('Два очка за 8+ букв','bonus');
@@ -248,10 +256,10 @@ function prepare9(v){
   field('Поле','size',[7,9,11].map(n=>[n,n+' × '+n]));toggle('Один рывок за игру · BETA','boost')
  }
  if(t==='nines')toggle('Разрешить любую девятку на старте · BETA','anyNine');
- if(table19(t)&&!r.low&&(t!=='nines'||r.anyNine))field(['chess','draughts'].includes(t)?'Белые':'Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
- if(t==='blackjack')field('Стол','house',[[false,'Дуэль'],[true,'С дилером']]);
- if(t==='boxes')field('Квадраты','size',[3,4,5,6].map(n=>[n,n+' × '+n]));
- if(t==='sudoku')field('Пустые клетки','blanks',[24,36,51]);
+ if(table19(t)&&z.ids.length===2&&!r.low&&(t!=='nines'||r.anyNine))field(['chess','draughts'].includes(t)?'Белые':'Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
+ if(t==='blackjack')field('Стол','house',[[false,'Между игроками'],[true,'С дилером']]);
+ if(t==='boxes')field('Ширина','size',[3,4,5,6,7,8,9,10]);
+ if(t==='sudoku'&&!r.mini24)field('Пустые клетки · до','blanks',[16,24,36,44,51]);
  if(t==='orbit')field('Диагонали','diag',[[false,'Нет'],[true,'Да']]);
  if(t==='ember'){
   field('Последняя искра','reverse',[[false,'Победа'],[true,'Поражение']]);
@@ -304,6 +312,8 @@ function prepare9(v){
   }
   if(z.customCount)body.append(el('p',{},'Свой набор · '+z.customCount),edit?btn('Вернуть темы',()=>act('custom9',{words:''})):'')
  }
+ if(variants24[t])body.append(advanced24(t,r,edit,set));
+ if(multi24[t]&&r.all24)body.append(el('small',{},'За столом · '+z.ids.map(id=>v.players[id]).join(', ')+(t==='durak'?'. Подкидывает атакующий. Побеждает первый без карт.':'')));
  toggle('Отсчёт перед стартом','countdown');if(!v.evening?.event)toggle('Тренировка без очков','training');
  if(tips14[t])side.append(tip14(t));
  if(edit&&!v.evening?.event)side.append(presets14(t,r,act));

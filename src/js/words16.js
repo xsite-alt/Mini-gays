@@ -7,8 +7,15 @@ function langs16(g){return g.cfg.mix?[0,1]:[g.cfg.lang]}
 function pool16(g,cat=topic16(g)){
  return [...new Set(langs16(g).flatMap(l=>cat?[...packs16[l][cat]]:nouns133[l]))]
 }
+function extraWord24(g,w){
+ const r=g.cfg;
+ if(r.need24&&!w.includes(r.need24))return 'Добавь букву «'+r.need24+'».';
+ if(r.end24&&!w.endsWith(r.end24))return 'Нужно закончить на «'+r.end24+'».';
+ if(r.long24&&w.length<=(g.words.at(-1)?.length||0))return 'Слово должно быть длиннее предыдущего.';
+ return ''
+}
 function choices16(g){
- return pool16(g).filter(w=>(!g.letter||w.startsWith(g.letter))&&!g.words.includes(w)&&(!g.cfg.ban||!w.includes(g.cfg.ban)))
+ return pool16(g).filter(w=>(!g.letter||w.startsWith(g.letter))&&!g.words.includes(w)&&!extraWord24(g,w)&&(!g.cfg.ban||!w.includes(g.cfg.ban)))
 }
 function next16(g,w){
  const r=g.cfg;
@@ -18,9 +25,12 @@ function next16(g,w){
   const cats=topics16.slice(0,4).filter(t=>pool16(g,t).some(x=>x.startsWith(g.letter)&&!g.words.includes(x)&&!x.includes(r.ban||'!')));
   g.current16=rnd(cats)||rnd(topics16.slice(0,4))
  }
- if(r.link==='Две буквы'&&tail.length>=2&&choices16(g).some(x=>x.startsWith(tail.slice(-2))))g.letter=tail.slice(-2);
+ if(r.link==='Одна буква')g.letter=g.words[0]?.[0]||'';
+ const count=r.link==='Две буквы'?2:r.link==='Три буквы'?3:0;
+ if(count&&tail.length>=count&&choices16({...g,letter:tail.slice(-count)}).length)g.letter=tail.slice(-count);
+ if(r.long24&&w.length===20){g.win=g.cfg.endless?'draw':g.turn;g.reason133='Достигнута длина 20';return}
  if(r.link==='Жребий'||topic16(g)&&!choices16(g).length){
-  g.letter='';const pool=choices16(g);
+  if(r.link!=='Одна буква')g.letter='';const pool=choices16(g);
   if(pool.length)g.letter=rnd(pool)[0];
   else{const top=Math.max(...g.points.filter((_,i)=>!g.out133.includes(i)));const winners=g.points.flatMap((x,i)=>x===top&&!g.out133.includes(i)?[i]:[]);g.win=winners.length===1?winners[0]:'draw';g.reason133='Набор исчерпан'}
  }
@@ -31,6 +41,7 @@ function check16(g,w){
  if(g.letter&&!w.startsWith(g.letter))return 'Нужно начать с «'+g.letter+'».';
  if(g.words.includes(w))return 'Это слово уже было.';
  if(!next133(w))return 'Выбери другое окончание.';
+ if(extraWord24(g,w))return extraWord24(g,w);
  if(r.ban&&w.includes(r.ban))return 'Запрещённая буква · '+r.ban;
  if(cat)return ls.some(l=>packs16[l][cat]?.has(w))?'':'Нет в игровой подборке «'+cat+'».';
  if(!r.strict||ls.some(l=>dictionary6[l].has(w)||inLex133(l,w)))return '';
@@ -45,11 +56,11 @@ function seconds16(g){
 }
 function tools16(v,box,mine){
  const r=v.cfg,cat=topic16(v);
- const tags=[cat||'Все слова',r.mix?'RU + UA':r.lang?'UA':'RU',r.link,r.limit?r.clock:'',r.ban?'Без «'+r.ban+'»':'',r.endless?'Вместе · '+v.words.length:''].filter(Boolean);
+ const tags=[cat||'Все слова',r.mix?'RU + UA':r.lang?'UA':'RU',r.link,r.need24?'С буквой '+r.need24:'',r.end24?'Конец · '+r.end24:'',r.long24?'От '+((v.words.at(-1)?.length||2)+1)+' букв':'',r.limit?r.clock:'',r.ban?'Без «'+r.ban+'»':'',r.endless?'Вместе · '+v.words.length:''].filter(Boolean);
  box.append(node('tags16',...tags.map(x=>el('span',{},x))));
  if(v.win!==null){
-  const best=v.words.reduce((a,w)=>w.length>a.length?w:a,'');
-  if(best)box.append(el('b',{},'Самое длинное · '+best+' ('+best.length+')'));return
+  const examples=choices16(v).slice(0,5);
+  if(examples.length)box.append(el('small',{},'Можно было продолжить · '+examples.join(', ')));return
  }
  if(!mine)return;
  const opts=choices16(v),label=el('small',{},'В подборке продолжений · '+opts.length);

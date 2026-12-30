@@ -30,7 +30,7 @@ function restore() {
 function sync() {
   if(!owner)return;
   if(dev&&(!G||G.win!=null)){lab65.auto=false;if(!G)lab65.undo=[]}
-  advance9();clock133();if(!G?.setup9){clock55();clock6();if(!G?.training9)settle5()}
+  advance9();arm24();clock133();if(!G?.setup9){clock55();clock6();if(!G?.training9)settle5()}
   if(G&&!G.id)G.id=uid()+uid();
   if(!G?.training9&&G?.type==='hang'&&G.win!==null&&!G.awarded&&G.win!=='draw'){
    const s=G.pl[G.win];
@@ -38,12 +38,12 @@ function sync() {
    evening.streak65={seat:s,total:G.streak};
    if(G.o.arcade&&G.risk===G.win&&!evening.event)scores[s]=(scores[s]||0)+1
   }
-  if (G && !G.training9 && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.o?.mode==='coop'?'Вместе · '+G.solved:G.win==='draw'?'Ничья':DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
+  if (G && !G.training9 && G.win !== null && !G.awarded) { G.awarded = true; history.unshift({game:NAMES[G.type], result:G.o?.mode==='coop'?'Вместе · '+G.solved:G.win==='draw'?(G.rules13?.coop24?'Вместе · '+G.points.reduce((a,b)=>a+b,0):G.rule19?.coop24?G.reason:'Ничья'):DUEL.includes(G.type)?players[G.pl[G.win]]:G.win==='spy'?'Шпион':'Мирные',time:new Date().toLocaleTimeString()}); const award = s => scores[s] = (scores[s] || 0) + 1; if (DUEL.includes(G.type) && G.win !== 'draw') award(G.pl[G.win]); if (G.type === 'spy') G.in.filter(s => G.win === 'spy' ? isSpy7(G,s) : !isSpy7(G,s)).forEach(award); }
   view = viewFor(0); if (dev||bots.size) scheduleBot();
   Object.entries(cids).forEach(([to, s]) => emit('view', {to, v: viewFor(s)}));
   save(); render();
 }
-function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G&&!G.setup9&&G.win===null) botTimer=setTimeout(dev?botStep:botTick15,Math.max(dev?(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800):crew15.get(botSeat15(G))?.ms||1600,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?duration7(G.shot.power):0)); }
+function scheduleBot(){ clearTimeout(botTimer); if(!autoBot||job55?.game!==G||G?.win!=null)stopJob55(); if(autoBot && G&&!G.paused24&&!G.setup9&&G.win===null) botTimer=setTimeout(dev?botStep:botTick15,Math.max(dev?(lab65.auto&&lab65.fast?100:Number(pref('botMs55'))||800):crew15.get(botSeat15(G))?.ms||1600,G.type==='sea'&&G.shot?.power&&!reduced()&&pref('eco6')!=='1'?duration7(G.shot.power):0)); }
 function botStep(){ if(G?.setup9||!G || G.win!==null)return; const g=G;
  const plays=s=>bots.has(s)||(lab65.auto&&s===0);
  if(g.prep){if(lab65.auto)g.prep=false;else return}
@@ -100,7 +100,7 @@ function onDraw(ls) {
 const net136={source:'—',sdk:false,rt:'WAIT',track:'WAIT',host:'?',http:'не проверен'};
 let joinTimer,joinTries=0,epoch136=0;
 function report136(){
- return ['MiniGays 2.1',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
+ return ['MiniGays 2.4',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
 }
 async function probe136(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);

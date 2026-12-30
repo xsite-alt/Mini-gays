@@ -59,7 +59,7 @@ guides9.chain='По очереди называйте слова на после
 pictures.chain=['#65ddca','<g transform="rotate(-12 22 35)"><rect x="3" y="10" width="37" height="47" rx="9" fill="#86f5dc"/><path d="M12 44l9-23 9 23M16 36h11" fill="none" stroke="#214855" stroke-width="4"/></g><g transform="rotate(9 54 37)"><rect x="38" y="19" width="35" height="44" rx="9" fill="#b9a6ff"/><path d="M63 29H49v23h8a6 6 0 1 0 0-12h-8" stroke="#47377b" stroke-width="4" fill="none"/></g>'];
 palette10.chain=['#55ebc8','#aa8bff'];DUEL.push('chain');EXTRA.push('chain');
 function initChain133(g,r={}){
- g.cfg=config9('chain',r,g.pl?.length);g.words=[];g.authors=[];g.out133=[];g.points=Array(g.pl?.length||2).fill(0);g.letter='';g.deadline133=0;g.error133='';
+ g.cfg=config9('chain',r,g.pl?.length);g.words=[];g.skipPlayers=[];g.authors=[];g.out133=[];g.points=Array(g.pl?.length||2).fill(0);g.letter='';g.deadline133=0;g.error133='';
  g.faces16=[];g.bank16=g.points.map(()=>g.cfg.limit*1000);
  if(g.cfg.category==='По кругу')g.current16=rnd(topics16.slice(0,4));
  if(g.cfg.link==='Жребий')next16(g,'')
@@ -107,6 +107,10 @@ function clock133(){
 function playChain133(g,p,a){
  if(p!==g.turn||a.id!==g.id||a.seq!==g.words.length||g.win!==null)return;
  clock133();if(g.win!==null||p!==g.turn)return;
+ if(a.k==='skip24'&&g.cfg.skip24&&!g.skipPlayers.includes(g.pl[p])){
+  if(g.cfg.clock==='Шахматы'&&g.deadline133)g.bank16[p]=Math.max(0,g.deadline133-Date.now());
+  g.skipPlayers.push(g.pl[p]);g.notice133=players[g.pl[p]]+' · пропуск';g.turn=nextPlayer133(g);g.deadline133=0;g.error133='';return
+ }
  if(a.k==='give133'){drop133(g,p,'Сдача');return}
  if(a.k!=='word133'||typeof a.w!=='string'||a.w.length>64)return;
  const w=clean6(a.w);
@@ -154,11 +158,16 @@ function chainUI133(v,mine){
   const input=el('input',{type:'text',value:draft133.text,placeholder:v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=v.words.includes(clean6(draft133.text))?'Это слово уже было.':''}});
   const act=(k,w)=>send({k,w,seq:n,id:v.roundId});
   const form=el('form',{className:'answer133',onsubmit:e=>{
-   e.preventDefault();const w=clean6(input.value),err=validate133(v,w);
+   e.preventDefault();const chars=l?'йцукенгшщзхїфівапролджєячсмитьбю':'йцукенгшщзхъфывапролджэячсмитьбю';
+   if(/[a-z]/i.test(input.value)){
+    const keys="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+    input.value=draft133.text=[...input.value.toLowerCase()].map(c=>chars[keys.indexOf(c)]||c).join('')
+   }
+   const w=clean6(input.value),err=validate133(v,w);
    if(err){feedback.textContent=err;input.focus();return}
    act('word133',w)
   }},input,el('button',{className:'primary',type:'submit'},'Ответить ↵'));
-  box.append(form,feedback,btn('Сдаться',()=>{if(confirm(trio&&!v.out133?.length?'Выйти из борьбы? Остальные продолжат вдвоём.':'Сдать партию?'))act('give133')},'resign133'));
+  box.append(form,feedback,v.cfg.skip24&&!v.skipPlayers.includes(v.pl[v.p])?btn('Пропустить · 1 раз',()=>act('skip24')):'',btn('Сдаться',()=>{if(confirm(trio&&!v.out133?.length?'Выйти из борьбы? Остальные продолжат вдвоём.':'Сдать партию?'))act('give133')},'resign133'));
   if(innerWidth>720)requestAnimationFrame(()=>{if(input.isConnected&&!document.querySelector('dialog[open]'))input.focus({preventScroll:true})})
  }
  if(n){

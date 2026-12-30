@@ -7,52 +7,96 @@ for(const [t,title,tip,color,svg] of [
  NAMES[t]=title;INFO[t]=['✦',tip];pictures[t]=[color,svg];guides9[t]=tip;DUEL.push(t);EXTRA.push(t)
 }
 Object.assign(palette10,{ember:['#ff7855','#ffc55f'],orbit:['#57e1d3','#9384ff']});
+function newPile24(g){
+ const r=g.rules13;
+ g.pile=g.initial=r.amount||17;
+ g.heaps=Array.from({length:r.piles24},(_,i)=>Math.floor((g.pile+i)/r.piles24));
+ g.gifts=[r.gift24,r.gift24];g.limit24=r.maxTake;g.trap24=r.curse24?1+Math.floor(Math.random()*(g.pile-2)):0
+}
 function init13(g,r={}){
- g.rules13={amount:r.amount,size:r.size,maxTake:r.maxTake||3,reverse:!!r.reverse,diag:!!r.diag};g.trail13=[];
- if(g.type==='ember')g.pile=g.initial=r.amount||17;
- else{
-  g.size=r.size||4;g.points=[0,0];g.pos=0;
-  g.track=Array.from({length:g.size**2},(_,i)=>i?rnd([1,2,3,4,5]):0)
- }
+ g.rules13={...config24(g.type,r),amount:r.amount,size:r.size,maxTake:r.maxTake||3,reverse:!!r.reverse,diag:!!r.diag};g.trail13=[];
+ if(g.type==='ember'){g.wins24=[0,0];newPile24(g);return}
+ const n=g.size=r.size||4;
+ g.points=[0,0];g.pos=0;g.jumps=[!!r.jump24,!!r.jump24];
+ g.track=Array.from({length:n*n},(_,i)=>i?rnd([1,2,3,4,5]):0);
+ const ids=shuffled5(sequence20(n*n).filter(i=>i%n>Math.floor(i/n)&&i>1));
+ const mirror=i=>i%n*n+Math.floor(i/n);
+ if(r.mirror24)for(const i of ids.concat(1))g.track[mirror(i)]=g.track[i];
+ g.holes=[];g.portals=[];
+ if(r.warp24){const i=ids.pop();g.portals=[i,mirror(i)]}
+ if(r.holes24){const i=ids.pop();g.holes=[i,mirror(i)];for(const j of g.holes)g.track[j]=0}
+ if(r.gold24){const i=ids.pop();g.track[i]=g.track[mirror(i)]=10}
+}
+function dist24(g,i){
+ const n=g.size,p=g.pos,a=Math.abs(i%n-p%n),b=Math.abs(Math.floor(i/n)-Math.floor(p/n));
+ return a&&b&&(!g.rules13.diag||a!==b)?Infinity:Math.max(a,b)
 }
 function moves13(g){
- if(g.type==='ember')return [1,2,3,4].filter(i=>i<=g.pile&&i<=g.rules13.maxTake);
- const n=Math.sqrt(g.track.length),p=g.pos;
- return g.track.flatMap((x,i)=>{
-  const a=Math.abs(i%n-p%n),b=Math.abs(Math.floor(i/n)-Math.floor(p/n));
-  return x&&(g.rules13.diag?Math.max(a,b):a+b)===1?[i]:[]
- })
+ if(g.type==='ember'){
+  const a=g.heaps.flatMap((n,k)=>[1,2,3,4].filter(i=>i<=n&&i<=g.limit24).map(i=>10*k+i));
+  if(g.gifts[g.turn]&&g.pile<g.initial)a.push(99);
+  return a
+ }
+ return g.track.flatMap((x,i)=>x&&dist24(g,i)<=(g.jumps[g.turn]?2:1)&&i!==g.pos?[i]:[])
+}
+function stepOrbit24(g,i){
+ if(dist24(g,i)===2)g.jumps[g.turn]=false;
+ g.pos=i;g.points[g.turn]+=g.track[i];g.track[i]=0;
+ if(g.portals.includes(i)){g.pos=g.portals.find(x=>x!==i);g.track[g.pos]=0;g.portals=[]}
+ g.turn=1-g.turn
 }
 function play13(g,p,a){
  if(a.k!=='step13'||a.id!==g.id||p!==g.turn||g.win!==null||!moves13(g).includes(a.i))return;
- g.last13=a.i;g.trail13.push([p,a.i]);
+ const i=g.last13=a.i,r=g.rules13;g.trail13.push([p,i]);
  if(g.type==='ember'){
-  g.pile-=a.i;if(!g.pile)g.win=g.rules13.reverse?1-p:p
+  g.turn=1-p;g.note24='';
+  if(i===99){g.gifts[p]=false;g.heaps[0]++;g.pile++}
+  else{
+   g.heaps[Math.floor(i/10)]-=i%10;g.pile-=i%10;
+   if(!g.pile){
+    const w=r.reverse?1-p:p;
+    if(++g.wins24[w]>=r.wins24)g.win=w;
+    else{newPile24(g);g.note24='Новый раунд';g.turn=(g.start+g.wins24[0]+g.wins24[1])%2}
+    return
+   }
+   if(g.trap24&&g.pile<=g.trap24){g.trap24=0;g.turn=p;g.note24='Скрытая искра! Ещё один ход'}
+  }
+  if(r.vary24)g.limit24=1+Math.floor(Math.random()*r.maxTake)
  }else{
-  g.pos=a.i;g.points[p]+=g.track[a.i];g.track[a.i]=0;
-  if(!moves13(g).length)g.win=g.points[0]===g.points[1]?'draw':Number(g.points[1]>g.points[0])
+  stepOrbit24(g,i);
+  if(!moves13(g).length)g.win=r.coop24||g.points[0]===g.points[1]?'draw':Number(g.points[1]>g.points[0])
  }
- g.turn=1-p
 }
 function board13(v,mine){
- const box=node('arena board13 '+v.type,el('p',{},v.type==='ember'?'Бери от 1 до '+v.rules13.maxTake+' · последняя искра '+(v.rules13.reverse?'отнимает победу':'приносит победу'):(v.rules13.diag?'Можно по диагонали':'Только по прямой')+' · собери больше очков до тупика'));
- const legal=moves13(v);
+ const r=v.rules13,box=node('arena board13 '+v.type),legal=moves13(v);
  const move=(i,label)=>btn(label,()=>send({k:'step13',id:v.roundId,i}),legal.includes(i)?'lit13':'',!mine||!legal.includes(i));
  if(v.type==='ember'){
-  box.append(el('h2',{},'Осталось · '+v.pile),node('sparks13',...Array.from({length:v.pile},()=>el('span',{},'✦'))),node('row',...[1,2,3,4].slice(0,v.rules13.maxTake).map(i=>move(i,'Взять '+i))))
-  if(mine)box.append(node('row',...legal.map(i=>el('small',{},'−'+i+' → '+(v.pile-i|| (v.rules13.reverse?'поражение':'победа'))))));
-  box.append(node('row',...v.trail13.slice(-6).map(([p,i])=>el('small',{className:'p20'+(p+1)},v.players[v.pl[p]]+' −'+i))))
+  box.append(el('p',{},'Бери до '+v.limit24+' · последняя искра '+(r.reverse?'отнимает победу':'приносит победу')),el('h2',{},'Осталось · '+v.pile));
+  if(r.wins24>1)box.append(el('b',{},v.wins24.join(' : ')+' · до '+r.wins24+' побед'));
+  if(v.note24)box.append(el('b',{},v.note24));
+  v.heaps.forEach((n,j)=>{
+   if(n)box.append(node('hearth24',el('small',{},'Искр · '+n),node('sparks13',...Array.from({length:n},()=>el('span',{},'✦'))),node('row',...legal.filter(i=>Math.floor(i/10)===j).map(i=>move(i,'Взять '+i%10+' → '+(v.pile-i%10))))))
+  });
+  if(legal.includes(99))box.append(move(99,'Вернуть искру'));
+  box.append(node('row',...v.trail13.slice(-6).map(([p,i])=>el('small',{className:'p20'+(p+1)},v.players[v.pl[p]]+(i===99?' +1':' −'+i%10)))))
  }else{
-  const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':x?String(x):'·')));
-  for(const [p,i] of v.trail13)grid.children[i].classList.add("p20"+(p+1));
+  const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':v.holes.includes(i)?'◉':x?(v.portals.includes(i)?'◎ ':'')+x:'·')));
+  for(const [p,i] of v.trail13)grid.children[i].classList.add('p20'+(p+1));
+  for(const [i,x] of v.track.entries()){
+   if(x===10)grid.children[i].classList.add('gold24');
+   if(v.portals.includes(i))grid.children[i].classList.add('portal24')
+  }
   for(const i of legal){
-   const count=moves13({...v,pos:i}).length;
-   const b=grid.children[i];b.title=count?'Дальше ходов · '+count:'Конец маршрута';
+   const sim={...v,track:v.track.slice(),points:v.points.slice(),jumps:v.jumps.slice()};
+   stepOrbit24(sim,i);
+   const count=moves13(sim).length,b=grid.children[i];
+   b.title=(dist24(v,i)===2?'Прыжок · ':'')+(count?'Дальше ходов · '+count:'Конец маршрута');
    if(!count)b.classList.add('end21')
   }
-  box.append(el('small',{},'Ходов · '+legal.length+'   /   Очков на поле · '+v.track.reduce((a,b)=>a+b,0)+(legal.some(i=>!moves13({...v,pos:i}).length)?'   /   Флажок завершает маршрут':'')));
-  grid.style.gridTemplateColumns='repeat('+Math.sqrt(v.track.length)+',1fr)';
-  box.append(el('h2',{},v.pl.map((s,i)=>v.players[s]+' · '+v.points[i]).join('   /   ')),grid)
+  box.append(el('small',{},(r.diag?'Можно по диагонали':'Только по прямой')+' · ходов '+legal.length+' · на поле '+v.track.reduce((a,b)=>a+b,0)+(v.jumps[v.turn]?' · доступен прыжок на 2':'')));
+  if(v.portals.length)box.append(el('small',{},'◎ Перенос на второй портал · очки только за вход'));
+  grid.style.gridTemplateColumns='repeat('+v.size+',1fr)';
+  box.append(el('h2',{},r.coop24?'Вместе · '+(v.points[0]+v.points[1]):v.pl.map((s,i)=>v.players[s]+' · '+v.points[i]).join('   /   ')),grid)
  }
  return box
 }

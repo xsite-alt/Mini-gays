@@ -148,6 +148,9 @@ function render() {
     : mine ? 'Твой ход' : 'Ходит ' + who(v.turn);
   if (v.p < 0) add(el('p', {className: 'mut', textContent: 'Ты зритель · играют ' + v.pl.map((_,i)=>who(i)).join(', ')}));
 
+  if(v.paused24)status='Пауза';
+  if(v.win==='draw'&&v.rules13?.coop24)status='Маршрут пройден вместе';
+  if(v.win==='draw'&&v.rule19?.coop24)status=v.reason||'Игра завершена';
   if(EXTRA.includes(v.type)){
     add(el('p',{className:'status',textContent:v.type==='identity'&&v.setting?'Загадываем друг другу':v.type==='identity'&&v.win===null&&v.questions.at(-1)?.answer===null?(v.questions.at(-1).p===v.p?'Вопрос отправлен':'Твой ответ'):v.type==='rps'||v.type==='precision'?(v.win===null?(v.type==='precision'?(v.done[v.p]?'Ждём соперника':'Поймай момент'):v.count8?'Камень, ножницы…':v.strike10?'Столкновение!':v.chosen?'Выбор сделан':'Выбери жест'):status):status}));
     if(table19(v.type))add(layout19(v,mine));else if(v.type==='chain')add(chainUI133(v,mine));else if(new13(v.type))add(board13(v,mine));else if(v.type!=='identity')add(extraUI7(v,mine));

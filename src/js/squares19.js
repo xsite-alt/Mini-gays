@@ -68,6 +68,8 @@ const squares19=(()=>{
    if(b[i]*s<=0||g.force!=null&&g.force!==i)continue;
    const king=b[i]*s===2;
    for(const [x,y] of dirs.slice(0,4)){
+    const english=g.rule19?.variant==='Английские';
+    if(english&&!king&&y!==-s)continue;
     let cap=null;
     for(let j=at(i,x,y);j>=0;j=at(j,x,y)){
      if(g.removed.includes(j)||b[j]*s>0)break;
@@ -77,13 +79,13 @@ const squares19=(()=>{
      }
      const m={i,j,up:!king&&(j>>3)===(s>0?0:7)?2:0};
      if(cap!=null)takes.push({...m,cap});else if(king||y===-s)quiet.push(m);
-     if(!king)break
+     if(!king||english)break
     }
    }
   }
   return takes.length||g.force!=null?takes:quiet
  }
- const list=g=>g.type==='chess'?chess(g):draughts(g);
+ const list=g=>g.type==='chess'?chess(g).filter(m=>!g.rule19?.autoQueen||!m.up||m.up===5):draughts(g);
  function key(g,moves){return [g.turn,g.board.join(','),g.rights.join(','),moves.some(m=>m.cap!=null&&g.type==='chess')?g.ep:''].join('/')}
  function init(g){
   g.white=g.start;g.turn=g.start;g.ep=-1;g.removed=[];g.half=0;g.rights=[];
@@ -105,19 +107,25 @@ const squares19=(()=>{
    g.rights=g.rights.filter(i=>i!==m.i&&i!==m.j&&!(t===6&&(i>>3)===(m.i>>3)))
   }else if(m.cap!=null){
    g.removed.push(m.cap);g.force=m.j;
-   if(draughts(g).length)return;
+   if(!(m.up&&g.rule19?.variant==='Английские')&&draughts(g).length)return;
    g.force=null;g.removed=[]
   }
   g.turn=1-g.turn;
-  const moves=list(g),hash=key(g,moves);
+  const moves=list(g);
   g.check=isC&&threatened(g.board,g.board.indexOf(-6*s),-s);
+  if(g.check&&g.rule19?.variant==='Три шаха'){
+   g.checks??=[0,0];
+   if(++g.checks[1-g.turn]>=3){g.win=1-g.turn;g.reason='Третий шах';return}
+  }
+  const hash=key(g,moves)+(g.rule19?.variant==='Три шаха'&&g.checks?g.checks.join(':'):'');
   if(!moves.length){
+   if(!isC&&g.rule19?.variant==='Поддавки'){g.win=g.turn;g.reason='Поддавки · нет доступных ходов';return}
    g.win=isC&&!g.check?'draw':1-g.turn;
    g.reason=isC?g.check?'Мат':'Пат':'Нет ходов';return
   }
   if(isC){
    const pieces=g.board.map(Math.abs).filter(x=>x&&x!==6);
-   if(!pieces.length||pieces.length===1&&pieces[0]===2||pieces.every(x=>x===3)&&new Set(g.board.flatMap((x,i)=>Math.abs(x)===3?[(i+(i>>3))%2]:[])).size===1)g.reason='Недостаточно материала'
+   if(g.rule19?.variant!=='Три шаха'&&(!pieces.length||pieces.length===1&&pieces[0]===2||pieces.every(x=>x===3)&&new Set(g.board.flatMap((x,i)=>Math.abs(x)===3?[(i+(i>>3))%2]:[])).size===1)||!pieces.length)g.reason='Недостаточно материала'
   }
   if(!g.half)g.history={};
   if((g.history[hash]=(g.history[hash]||0)+1)>=3)g.reason='Повтор позиции';
@@ -131,9 +139,10 @@ const squares19=(()=>{
   const s=sign(g);
   let best=-Infinity,choice;
   for(const m of moves){
-   const a={...g,history:{...g.history},removed:g.removed.slice()};play(a,m);
-   let score=a.win==='draw'?0:a.win!=null?1000:worth(a.board,s);
-   if(level>1&&a.win==null&&a.turn!==g.turn)score=Math.min(...list(a).map(r=>worth(step(a.board,r),s)));
+   const a={...g,checks:g.checks?.slice(),history:{...g.history},removed:g.removed.slice()};play(a,m);
+   const inverse=g.rule19?.variant==='Поддавки';
+   let score=a.win==='draw'?0:a.win!=null?(a.win===g.turn?1000:-1000):worth(a.board,s)*(inverse?-1:1);
+   if(!inverse&&level>1&&a.win==null&&a.turn!==g.turn)score=Math.min(...list(a).map(r=>worth(step(a.board,r),s)));
    score+=Math.random()*(level===1?.6:.025);
    if(score>best){best=score;choice=m}
   }

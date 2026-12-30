@@ -16,20 +16,20 @@ for(const [t,title,color,second,minutes,icon,desc,guide] of [
  DUEL.push(t);EXTRA.push(t);palette10[t]=[color,second]
 }
 function init19(g,r={}){
- g.rule19=r;g.seq19=0;g.log19=[];g.start=r.first===2?rnd([0,1]):r.first??g.start;
- g.turn=g.start;engines19[g.type].init(g,r)
+ g.rule19=r;g.seq19=0;g.log19=[];g.start=r.first===2&&g.pl?.length===2?rnd([0,1]):r.first??g.start;
+ g.turn=g.start;engines19[g.type].init(g,r);if(g.pl&&g.pl.length===2)timer24(g)
 }
 function options19(g){
  if(g.win!==null)return [];
  return engines19[g.type].list(g)
 }
 function view19(g,p){
- const v={seq19:g.seq19,log19:g.log19,reason:g.reason,actions:p===g.turn?options19(g):[]};
+ const v={seq19:g.seq19,log19:g.log19,reason:g.reason,rule19:g.rule19,time24:g.win===null?remaining24(g):null,offer24:g.offer24,paused24:g.paused24,undoable24:!!g.undo24,frames24:g.win!==null?g.frames24:undefined,actions:!g.paused24&&p===g.turn?options19(g):[]};
  if(engines19[g.type].view)return {...v,...engines19[g.type].view(g,p)};
  if(g.type==='nines')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),rows:g.rows,opening:g.opening};
- if(g.type==='durak')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),left:g.deck.length,trump:g.trump,bottom:g.bottom,attack:g.attack,transfer:g.transfer,table:g.table,taking:g.taking,discard:g.discard};
+ if(g.type==='durak')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),left:g.deck.length,trump:g.trump,bottom:g.bottom,attack:g.attack,transfer:g.transfer,table:g.table,taking:g.taking,discard:g.discard,trumps24:g.rule19.counter?g.outCards?.filter(i=>i%4===g.trump).length:null,lastDiscard:g.rule19.review?g.lastDiscard:null};
  if(g.type==='corridor')return {...v,pos:g.pos,stock:g.stock,size:g.size,walls:g.walls,boost:g.boost,last:g.last};
- return {...v,white:g.white,board:g.board,check:g.check,last:g.last,force:g.force}
+ return {...v,white:g.white,board:g.board,checks:g.checks,check:g.check,last:g.last,force:g.force}
 }
 const coord19=(i,n=8)=>String.fromCharCode(97+i%n)+(n-Math.floor(i/n));
 const ranks19=['2','3','4','5','6','7','8','9','10','В','Д','К','Т'],suits19='♣♦♠♥';
@@ -43,12 +43,13 @@ function describe19(g,m){
  return coord19(m.i)+(m.cap!=null||g.board[m.j]?' × ':' → ')+coord19(m.j)+(m.up?' '+(g.type==='chess'?icons19[m.up]:'Дамка'):'')
 }
 function play19(g,p,a){
- if(g.win!==null||p!==g.turn||a.id!==g.id||a.seq!==g.seq19)return;
- if(a.k==='resign19'){g.win=1-p;g.reason='Сдача';return}
+ if(g.win!==null||a.id!==g.id||a.seq!==g.seq19)return;
+ if(control24(g,p,a)||p!==g.turn&&a.k!=='resign19')return;
+ if(a.k==='resign19'&&g.pl.length===2){g.win=1-p;g.reason='Сдача';return}
  if(a.k!=='move19'||!Number.isInteger(a.index))return;
  const m=options19(g)[a.index];if(!m)return;
- g.seq19++;g.log19.push([p,describe19(g,m)]);g.log19=g.log19.slice(-40);
- engines19[g.type].play(g,m)
+ before24(g,p);g.seq19++;g.log19.push([p,describe19(g,m)]);g.log19=g.log19.slice(-40);
+ engines19[g.type].play(g,m);if(g.time24)g.time24.since=Date.now()
 }
 function bot19(g){
  const moves=options19(g),choice=engines19[g.type].bot(g,moves.slice(),crew15.get(g.pl[g.turn])?.level??1);
@@ -64,61 +65,76 @@ function layout19(v,mine){
  else if(['nines','durak'].includes(v.type))cards19(v,box,play);
  else if(v.type==='corridor')maze19(v,box,play,st,choose);
  else field19(v,box,play,st,choose);
+ if(v.win===null)actions24(v,box);
+ if(v.frames24?.length)replay24(v,box);
+ if(card24(v.type)||square24(v.type))looks24(v,box);
  const last=v.log19.at(-1);
  if(v.reason)box.append(el('b',{},v.reason));
  if(last)box.append(el('details',{className:'history19'},el('summary',{},v.seq19+' · '+v.players[v.pl[last[0]]]+' · '+last[1]),...v.log19.slice(0,-1).reverse().map(([p,text])=>el('p',{},v.players[v.pl[p]]+' · '+text))));
  box.append(el('details',{},el('summary',{},'Как играть'),el('p',{},tips14[v.type])));
- if(mine)box.append(btn('Сдаться',()=>{if(confirm('Сдать партию?'))send({k:'resign19',seq:v.seq19,id:v.roundId})},'quit19'));
+ if(mine&&!v.paused24&&v.pl.length===2)box.append(btn('Сдаться',()=>{if(confirm('Сдать партию?'))send({k:'resign19',seq:v.seq19,id:v.roundId})},'quit19'));
  return box
 }
 function cards19(v,box,play){
  const on=v.win===null&&v.turn===v.p;
+ const drop=area=>drop24(area,i=>{const a=v.actions.find(m=>m.i===i);if(a)play(a)});
  const by=(kind,i)=>v.actions.find(m=>m.kind===kind&&m.i===i);
  const card=(i,action)=>{
   const b=btn('',()=>action&&play(action),'card19'+(i%2?' red19':'')+(action?' ready19':''),!action);
+  if(action)drag24(b,i);
   if(v.type==='durak'&&i%4===v.trump)b.classList.add('trump21');
   if(v.type==='nines'&&action)b.ariaLabel='Выложить '+name19(i);
   b.append(el('b',{},ranks19[i>>2]),el('span',{},suits19[i%4]));b.title=name19(i);return b
  };
  if(v.type==='nines'){
   box.append(node('pills19',...v.pl.map((s,p)=>el('b',{},v.players[s]+' · '+v.counts[p]))));
-  const field=node('runs19');
-  for(let suit=0;suit<4;suit++)for(let rank=4;rank<=12;rank++){
+  const field=node('runs19');if(v.rule19.deck===52)field.style.gridTemplateColumns='repeat(13,1fr)';
+  for(let suit=0;suit<4;suit++)for(let rank=v.rule19.deck===52?0:4;rank<=12;rank++){
    const i=rank*4+suit,m=by('lay',i),used=v.rows[suit].includes(i);
    field.append(btn(name19(i),()=>play(m),(suit%2?'ruby19 ':'')+(used?'laid19':m?'free19':''),!m))
   }
-  box.append(field);
-  if(on)box.append(el('small',{},'Доступно карт · '+v.actions.filter(m=>m.kind==='lay').length+'   /   На столе · '+v.rows.flat().length+' из 36'));
+  drop(field);box.append(field);
+  if(on)box.append(el('small',{},'Доступно карт · '+v.actions.filter(m=>m.kind==='lay').length+'   /   На столе · '+v.rows.flat().length+' из '+(v.rule19.deck||36)));
   if(v.p>=0){
    const skip=by('skip');
    if(skip)box.append(btn('Нет карт для хода · Пропустить',()=>play(skip),'primary'));
-   else if(on)box.append(el('small',{},v.opening!=null?'Начни с 9♦':'Выбери подсвеченную карту'));
+   else if(on)box.append(el('small',{},v.opening!=null?'Начни с '+name19(v.opening):'Выбери подсвеченную карту'));
    box.append(node('hand19',...v.hand.slice().sort((a,b)=>a%4-b%4||a-b).map(i=>card(i,by('lay',i)))))
   }
   return
  }
- const other=v.p===0?1:0;
- box.append(node('pills19',el('b',{},v.players[v.pl[other]]+' · '+v.counts[other]),el('span',{},'Колода '+v.left+' · '+(v.left?name19(v.bottom):suits19[v.trump])),el('span',{},'Бито '+v.discard)));
- const table=node('felt19',...v.table.map(pair=>node('pair19',...pair.map(i=>card(i)))));
+ const others=v.pl.flatMap((s,i)=>i===v.p?[]:[el('b',{},(i===v.turn?'● ':'')+v.players[s]+' · '+v.counts[i])]);
+ if(v.lastDiscard)box.append(el('details',{},el('summary',{},'Последний отбой'),v.lastDiscard.map(name19).join(' · ')));
+ if(v.trumps24!=null)box.append(el('small',{},'Козырей в отбое · '+v.trumps24));
+ box.append(node('pills19',...others,el('span',{},'Колода '+v.left+' · '+(v.left?name19(v.bottom):suits19[v.trump])),el('span',{},'Бито '+v.discard)));
+ const table=node('felt19',...v.table.map(pair=>node('pair19',...pair.map(i=>card(i)))));drop(table);
  if(!v.table.length)table.append(el('b',{},v.transfer?'Переводной':'Подкидной'));
  box.append(table);
- if(v.p<0){box.append(el('p',{},v.players[v.pl[1]]+' · '+v.counts[1]));return}
+ if(v.p<0)return;
  const pending=v.table.find(pair=>pair.length===1);
  if(on&&pending&&v.attack!==v.p)box.append(el('b',{},'К защите · '+name19(pending[0])+'   /   Ответов · '+v.actions.filter(m=>m.kind==='beat').length));
  if(on&&v.attack===v.p&&v.table.length)box.append(el('small',{},'Можно подкинуть по достоинству · '+[...new Set(v.table.flat().map(i=>ranks19[i>>2]))].join('  ')));
  const hint=!on?'':v.taking?'Подкинь ещё или отдай карты':v.attack===v.p?v.table.length?'Подкинь или нажми «Бито»':'Выбери карту для атаки':'Побей первую открытую карту или возьми';
- const controls=node('row',...v.actions.filter(m=>m.kind==='pass'||m.i==null).map(m=>btn(m.kind==='pass'?'Перевести '+name19(m.i):verbs19[m.kind],()=>play(m),'primary')));
+ const controls=node('row',...v.actions.filter(m=>m.kind==='pass'||m.kind==='ride'||m.i==null).map(m=>btn(m.kind==='pass'?'Перевести '+name19(m.i):m.label||verbs19[m.kind],()=>play(m),'primary')));
  const cost=i=>Number(i%4===v.trump)*100+i%4*13+(i>>2);
- box.append(el('small',{},hint),controls,node('hand19',...v.hand.slice().sort((a,b)=>cost(a)-cost(b)).map(i=>card(i,by('beat',i)||by('attack',i)||by('pass',i)))));
+ box.append(el('small',{},hint),controls,node('hand19',...v.hand.slice().sort((a,b)=>pref('rank24')==='yes'?a-b:cost(a)-cost(b)).map(i=>card(i,by('beat',i)||by('attack',i)||by('pass',i)))));
 }
 function field19(v,box,play,st,choose){
  const c=v.type==='chess',flip=v.p>=0&&v.p!==v.white,grid=node('grid19'),moves=v.actions;
  const label=v.check?'Шах':v.force!=null?'Продолжи взятие':!c&&moves[0]?.cap!=null?'Взятие обязательно':'';
  box.append(node('pills19',el('b',{},'○ '+v.players[v.pl[v.white]]),el('strong',{},label),el('b',{},'● '+v.players[v.pl[1-v.white]])));
+ if(v.rule19.variant==='Три шаха')box.append(el('small',{},'Шахи · '+(v.checks||[0,0]).join(' : ')));
  const selected=v.force??st.i;
  for(let a=0;a<64;a++){
   const i=flip?63-a:a,k=v.board[i],dest=moves.filter(m=>m.i===selected&&m.j===i),can=moves.some(m=>m.i===i);
   const b=btn('',()=>{if(dest.length===1)play(dest[0]);else if(dest.length)choose({promote:i});else choose({i:selected===i?null:i,promote:null})},'sq19'+((i+(i>>3))%2?' dark19':'')+(selected===i?' sel19':'')+(dest.length?' dest19':'')+([v.last?.i,v.last?.j].includes(i)?' prev19':''),!can&&!dest.length);
+  if(can)drag24(b,i);
+  if(moves.some(m=>m.j===i))b.disabled=false;
+  drop24(b,from=>{
+   const d=moves.filter(m=>m.i===from&&m.j===i);
+   if(d.length===1)play(d[0]);else if(d.length)choose({i:from,promote:i})
+  });
+  b.oncontextmenu=e=>{e.preventDefault();b.classList.toggle('mark24')};
   if(c&&v.check&&k===(v.turn===v.white?6:-6))b.classList.add('check21');
   if(!c&&can&&moves.some(m=>m.i===i&&m.cap!=null))b.classList.add('must21');
   if(dest.some(m=>m.cap!=null||k))b.classList.add('capture21');
@@ -136,9 +152,19 @@ function maze19(v,box,play,st,choose){
  grid.style.gridTemplateColumns='repeat('+n+',1fr)';
  box.append(node('pills19',...v.pl.map((s,p)=>el('b',{},(p?'🟠 ↓ ':'🔵 ↑ ')+v.players[s]+' · стен '+v.stock[p]+(v.boost[p]?' · ⚡':'')))));
  if(v.actions.length)box.append(node('row',...[['step','Шаг'],['h','Стена ↔'],['v','Стена ↕']].map(([k,label])=>btn(label,()=>choose({mode:k,anchor:null}),mode===k?'primary':'',k!=='step'&&!v.stock[v.p]))));
+ const path=v.rule19.path24&&v.p>=0?path24(v,v.p):[];
+ const rotate=()=>choose({mode:mode==='h'?'v':'h',anchor:null});
+ if(v.actions.length&&v.stock[v.p]){
+  grid.oncontextmenu=e=>{e.preventDefault();rotate()};
+  bind24(box,key=>{if(/^[rRкК]$/.test(key)){rotate();return true}});
+  box.append(el('small',{},'Повернуть стену · R или правая кнопка'))
+ }
+ const remove=v.actions.filter(m=>m.remove!=null);
+ if(remove.length)box.append(el('details',{},el('summary',{},'Снести стену · один раз'),...remove.map(m=>btn(m.label,()=>play(m)))));
  for(let j=0;j<n*n;j++){
   const move=v.actions.find(m=>m.j===j),p=v.pos.indexOf(j);
   const b=btn(move?.dash?'⚡':'',()=>play(move),'room19'+(mode==='step'&&move?' can19':'')+(j<n?' north19':j>=n*(n-1)?' south19':''),mode!=='step'||!move);
+  if(path.includes(j))b.classList.add('path24');
   if(p>=0)b.append(node('runner19 runner'+p));
   b.ariaLabel=coord19(j,n);grid.append(b)
  }
@@ -146,8 +172,8 @@ function maze19(v,box,play,st,choose){
   const x=m.i%n,y=Math.floor(m.i/n),b=btn('',()=>choose({anchor:m.i}),'wall19'+(selected?' chosen19':preview?' ghost19':''),!preview);
   b.style.cssText='left:'+(x+m.x)*100/n+'%;top:'+(y+1-m.x)*100/n+'%;width:'+(m.x?'9px':200/n+'%')+';height:'+(m.x?200/n+'%':'9px')+';transform:'+(m.x?'translateX(-50%)':'translateY(-50%)');
   if(preview&&!selected){
-   b.style[x?'height':'width']=92/n+'%';
-   b.style[x?'width':'height']='16px'
+   b.style[m.x?'height':'width']=92/n+'%';
+   b.style[m.x?'width':'height']='16px'
   }
   b.ariaLabel='Стена '+coord19(m.i,n);
   grid.append(b)

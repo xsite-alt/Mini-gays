@@ -79,7 +79,7 @@ function applyAction9(seat, a) {
   if(G.win===null&&a.k==='memorySize'&&G.type==='memory'&&p===0&&[4,6,8,10].includes(a.size)&&!G.moves&&!G.matched.length&&!G.open.length){G.cards=deck7(a.size,G.deck);return;}
   if(table19(G.type)){
    if(a.k==='again'&&G.win!==null&&a.id===G.id&&!evening.event){
-    const g={type:G.type,win:null,id:uid(),pl:G.pl,start:1-G.start,training9:G.training9};
+    const g={type:G.type,win:null,id:uid(),pl:G.pl,start:next24(G,G.start),training9:G.training9};
     init19(g,{...G.rule19,first:g.start});G=g
    }else play19(G,p,a);
    return
@@ -167,9 +167,9 @@ function viewFor(seat) {
   if (!DUEL.includes(G.type)) return v;
   const p = G.pl.indexOf(seat);
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
-  if(G.type==='chain')Object.assign(v,{cfg:G.cfg,start:G.start,words:G.words,faces16:G.faces16,current16:G.current16,authors:G.authors,out133:G.out133,notice133:G.notice133,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:G.cfg.clock==="Бомба"?0:Math.max(0,G.deadline133-Date.now())});
+  if(G.type==='chain')Object.assign(v,{cfg:G.cfg,skipPlayers:G.skipPlayers,start:G.start,words:G.words,faces16:G.faces16,current16:G.current16,authors:G.authors,out133:G.out133,notice133:G.notice133,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:G.cfg.clock==="Бомба"?0:Math.max(0,G.deadline133-Date.now())});
   if(table19(G.type))Object.assign(v,view19(G,p));
-  if(new13(G.type))Object.assign(v,{pile:G.pile,track:G.track,pos:G.pos,points:G.points,last13:G.last13,rules13:G.rules13,trail13:G.trail13});
+  if(new13(G.type))Object.assign(v,{pile:G.pile,heaps:G.heaps,limit24:G.limit24,wins24:G.wins24,note24:G.note24,gifts:G.gifts,jumps:G.jumps,portals:G.portals,holes:G.holes,size:G.size,initial:G.initial,track:G.track,pos:G.pos,points:G.points,last13:G.last13,rules13:G.rules13,trail13:G.trail13});
   if(G.type==='rps')Object.assign(v,{five:G.five,lock16:G.lock16,log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{points:G.points,previous132:G.previous132,clock132:G.clock132,blind:G.blind,roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});
