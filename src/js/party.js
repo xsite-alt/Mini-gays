@@ -89,7 +89,17 @@ function partyBar(v){
  const ids=Object.keys(v.players).map(Number).filter(i=>!v.spectators[i]);
  const box=node('party5'),row=(...kids)=>node('opts5',...kids);
  const toggle=(text,on,fn)=>{const b=btn(text,()=>{fn();render()},on?'on5':'');b.setAttribute('aria-pressed',on);return b};
- box.append(node('modes5',...Object.entries(modes5).map(([id,title],i)=>toggle(['◉','✓','≋','♛','☆'][i]+'  '+title,mode5===id,()=>mode5=mode5===id?'':id))));
+ const marks=[
+  'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 2v7m0 6v7M2 12h7m6 0h7M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  'M4 5h9M4 5v15h16V10M9 11l4 4 9-11',
+  'M4 4h16M4 9h16M4 14h16v7H4Z',
+  'M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7M18 5h4q0 7-6 7M12 14v6m-5 1h10',
+  'M3 20V10h6v10ZM9 20V4h6v16ZM15 20v-7h6v7Z'];
+ box.append(node('modes5',...Object.entries(modes5).map(([id,title],i)=>{
+  const b=toggle('',mode5===id,()=>mode5=mode5===id?'':id),mark=el('span',{ariaHidden:'true'});
+  mark.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+marks[i]+'"/></svg>';
+  b.append(mark,title);return b
+ })));
  if(!mode5)return box;
  const pane=node('pane5');box.append(pane);
  if(mode5==='recap'){

@@ -15,7 +15,7 @@ function margin10(t,side){
  const text=(s,x,y,size)=>'<text fill="currentColor" font-size="'+size+'" font-weight="800" x="'+x+'" y="'+y+'">'+s+'</text>';
  let art='';
  if(table19(t)){
-  const glyph=t==='chess'?(side?'♞':'♛'):['durak','nines'].includes(t)?(side?'♦':'♣'):t==='draughts'?'◉':'';
+  const glyph=t==='chess'?(side?'♞':'♛'):['durak','nines','blackjack'].includes(t)?(side?'♦':'♣'):t==='draughts'?'◉':'';
   art=group('<g transform="translate(55 270) scale(3)">'+pictures[t][1]+'</g>')+group(glyph?text(glyph,115,590,92):path('M65 500H246V570H142V540',11))
  }else if(t==='chain'){
   art=group(repeats10(5,j=>{

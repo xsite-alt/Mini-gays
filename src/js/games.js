@@ -84,7 +84,7 @@ function applyAction9(seat, a) {
    }else play19(G,p,a);
    return
   }
-  if (a.k === 'again') { if (G.win !== null) {if(G.type==='identity'){const old=G;G={...newGame('identity',1-old.start),pl:old.pl,id:uid()};init134(G,config9('identity',old));return}if(G.type==='chain'){const old=G;G={...newGame('chain',(old.start+1)%old.pl.length),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};init13(G,{amount:old.initial,size:old.size});return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,five:G.five,lock16:G.lock16,shuffle16:G.shuffle16,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
+  if (a.k === 'again') { if (G.win !== null) {if(G.type==='identity'){const old=G;G={...newGame('identity',1-old.start),pl:old.pl,id:uid()};init134(G,config9('identity',old));return}if(G.type==='chain'){const old=G;G={...newGame('chain',(old.start+1)%old.pl.length),pl:old.pl,id:uid()};initChain133(G,old.cfg);return}if(new13(G.type)){const old=G;G={...newGame(old.type,1-old.start),pl:old.pl};G.id=uid();init13(G,old.rules13);return}if(G.type==='precision'&&G.clock132){const old=G;G={...newGame('precision'),pl:old.pl,id:uid(),training9:old.training9};target132(G,old.clock132);return}seen.clear(); const size=G.type==='memory'?Math.sqrt(G.cards.length):0; G = Object.assign(newGame(G.type, 1 - G.start), {pl:G.pl,five:G.five,lock16:G.lock16,shuffle16:G.shuffle16,voice:G.voice,deck:G.deck,blind:G.blind,goal:G.goal});if(size)G.cards=deck7(size,G.deck); } }
   else if (G.win !== null) return;
   else if(G.type==='chain')playChain133(G,p,a);
   else if(new13(G.type))play13(G,p,a);
@@ -169,7 +169,7 @@ function viewFor(seat) {
   Object.assign(v, {turn: G.turn, p, pl: G.pl});
   if(G.type==='chain')Object.assign(v,{cfg:G.cfg,start:G.start,words:G.words,faces16:G.faces16,current16:G.current16,authors:G.authors,out133:G.out133,notice133:G.notice133,points:G.points,letter:G.letter,error133:p===G.turn?G.error133:'',reason133:G.reason133,left133:G.cfg.clock==="Бомба"?0:Math.max(0,G.deadline133-Date.now())});
   if(table19(G.type))Object.assign(v,view19(G,p));
-  if(new13(G.type))Object.assign(v,{pile:G.pile,track:G.track,pos:G.pos,points:G.points,last13:G.last13});
+  if(new13(G.type))Object.assign(v,{pile:G.pile,track:G.track,pos:G.pos,points:G.points,last13:G.last13,rules13:G.rules13,trail13:G.trail13});
   if(G.type==='rps')Object.assign(v,{five:G.five,lock16:G.lock16,log7:G.log7||[],goal:G.goal||3,locked:G.choices.some(x=>x!==null),points:G.points,last:G.last,round:G.round,chosen:p>=0&&G.choices[p]!==null});
   if(G.type==='memory')Object.assign(v,{deck:G.deck,owners:G.owners||{},cards:G.cards.map((c,i)=>(dev&&G.reveal&&seat===0)||G.matched.includes(i)||G.open.includes(i)?c:null),moves:G.moves||0,matched:G.matched,open:G.open,points:G.points,pending:G.pending});
   if(G.type==='precision')Object.assign(v,{points:G.points,previous132:G.previous132,clock132:G.clock132,blind:G.blind,roundKey:G.roundKey,target:G.target,results:G.results.map((x,i)=>i===p||G.win!==null?x:null),done:G.results.map(x=>x!==null)});

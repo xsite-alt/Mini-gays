@@ -1,7 +1,11 @@
 'use strict';
-const engines19={nines:nines19,durak:durak19,draughts:squares19,chess:squares19,corridor:routes19};
+const engines19={blackjack:blackjack20,domino:domino20,boxes:boxes20,sudoku:sudoku20,nines:nines19,durak:durak19,draughts:squares19,chess:squares19,corridor:routes19};
 const table19=t=>Object.hasOwn(engines19,t);
 for(const [t,title,color,second,minutes,icon,desc,guide] of [
+ ['blackjack','21 очко','#43d3a5','#ffc663','1–3','<rect x="17" y="4" width="47" height="58" rx="7" fill="#fff4da" transform="rotate(9 40 33)"/><text x="24" y="40" fill="#086652" font-size="29" font-weight="900">21</text>','Блэкджек без ставок','Набери ближе к 21 без перебора. Туз даёт 1 или 11, картинки по 10. Две карты на 21 сильнее обычных 21. С дилером каждый получает за раунд +1, 0 или −1 за победу, ничью или проигрыш. Дилер берёт до 17. Сравниваются итоги раунда.'],
+ ['domino','Домино','#83cdfb','#b49ffe','3–8','<g transform="rotate(25 40 33)" fill="#19364a"><rect x="22" y="2" width="36" height="63" rx="7" fill="#c9f1ff"/><path d="M24 33H56" stroke="#508299"/><circle cx="40" cy="17" r="5"/><circle cx="33" cy="42" r="4"/><circle cx="47" cy="56" r="4"/></g>','Собери цепочку костяшек','Соединяй одинаковые числа. Стрелка выбирает край цепочки. Если хода нет, бери с базара. Выигрывает первый без костяшек, при двух пропусках подряд — игрок с меньшей суммой.'],
+ ['boxes','Точки и коробочки','#fe996b','#67e5ea','3–7','<path d="M14 11H60V57H14Z" stroke="#ff9960" stroke-width="5" fill="#ba573e"/><g fill="#ffeda4"><circle cx="14" cy="11" r="6"/><circle cx="60" cy="11" r="6"/><circle cx="14" cy="57" r="6"/><circle cx="60" cy="57" r="6"/></g>','Замыкай квадраты','Соедини две соседние точки. Закрыл квадрат — получаешь очко и ещё один ход. Можно закрыть сразу два. Побеждает тот, у кого больше квадратов.'],
+ ['sudoku','Судоку','#af90ff','#7ce2ff','5–15','<rect x="10" y="4" width="59" height="59" rx="9" fill="#cbb5ff"/><path d="M40 4V63M10 34H69" stroke="#624199" stroke-width="3"/><text x="17" y="28" font-size="23" fill="#391786">7</text><text x="48" y="56" font-size="23" fill="#391786">3</text>','Заполни общее поле','Ставьте цифры 1–9 по очереди. В строке, столбце и блоке 3×3 каждая цифра встречается один раз. Верный ответ даёт очко, ошибка отнимает одно. Цвет цифры показывает автора.'],
  ['durak','Дурак','#4cdeb5','#ffc683','5–12','<g transform="rotate(-15 35 38)"><rect x="11" y="10" width="37" height="51" rx="6" fill="#64debb"/><path d="M17 17h25v37H17Z" fill="none" stroke="#166b65" stroke-width="2"/></g><g transform="rotate(11 48 38)"><rect x="30" y="10" width="37" height="51" rx="6" fill="#fff7db"/><path fill="#ef466a" d="M49 22L60 36L49 50L38 36Z"/></g>','Подкидной или переводной','Бей старшей картой той же масти или козырем. Подкидывай достоинства со стола. Перевести можно картой того же достоинства до первой защиты, если у соперника хватит карт. Чтобы закончить атаку, нажми «Бито» или «Отдать».'],
  ['nines','Девятка','#ef7993','#edac77','3–6','<g transform="rotate(-9 42 34)"><rect x="20" y="5" width="43" height="59" fill="#fff4df" rx="7"/><path fill="#c33561" d="M42 16L55 34L42 52L29 34Z"/><text x="36" y="40" fill="#fff" font-size="18">9</text></g>','Разложи карты по мастям','Начни с бубновой девятки. Каждую масть открывает девятка. Выкладывай соседние карты в обе стороны от неё. Нет доступных карт — пропусти ход. Выигрывает тот, кто первым выложит все свои карты.'],
  ['draughts','Шашки','#ff9972','#ffdc91','5–15','<ellipse cx="30" cy="44" rx="24" ry="16" fill="#b44433"/><ellipse cx="30" cy="38" rx="24" ry="16" fill="#ff906c"/><ellipse cx="48" cy="28" rx="24" ry="16" fill="#9e642b"/><ellipse cx="48" cy="22" rx="24" ry="16" fill="#ffe6a4"/><ellipse cx="48" cy="22" rx="16" ry="10" fill="none" stroke="#cc8e45" stroke-width="3"/>','Русские шашки','Ходи по диагонали. Бить обязательно, можно назад. Продолжай серию той же шашкой. На последней линии сразу становишься дамкой. Дамка ходит на любое расстояние.'],
@@ -21,6 +25,7 @@ function options19(g){
 }
 function view19(g,p){
  const v={seq19:g.seq19,log19:g.log19,reason:g.reason,actions:p===g.turn?options19(g):[]};
+ if(engines19[g.type].view)return {...v,...engines19[g.type].view(g,p)};
  if(g.type==='nines')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),rows:g.rows,opening:g.opening};
  if(g.type==='durak')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),left:g.deck.length,trump:g.trump,bottom:g.bottom,attack:g.attack,transfer:g.transfer,table:g.table,taking:g.taking,discard:g.discard};
  if(g.type==='corridor')return {...v,pos:g.pos,stock:g.stock,size:g.size,walls:g.walls,boost:g.boost,last:g.last};
@@ -32,6 +37,7 @@ const name19=i=>ranks19[i>>2]+suits19[i%4];
 const verbs19={lay:'Карта',skip:'Пропуск',attack:'Атака',pass:'Перевод',beat:'Защита',take:'Беру',give:'Отдать',end:'Бито'};
 const icons19=' ♟♞♝♜♛♚';
 function describe19(g,m){
+ if(m.label)return m.label;
  if(m.kind)return verbs19[m.kind]+(m.i!=null?' '+name19(m.i):'');
  if(g.type==='corridor')return m.j!=null?(m.dash?'Рывок ':'Шаг ')+coord19(m.j,g.size):'Стена '+coord19(m.i,g.size)+(m.x?' ↕':' ↔');
  return coord19(m.i)+(m.cap!=null||g.board[m.j]?' × ':' → ')+coord19(m.j)+(m.up?' '+(g.type==='chess'?icons19[m.up]:'Дамка'):'')
@@ -54,7 +60,8 @@ function layout19(v,mine){
  if(selection19.key!==key)selection19={key,mode:'step'};
  const st=selection19,choose=(x)=>{Object.assign(st,x);render()};
  const play=m=>send({k:'move19',id:v.roundId,seq:v.seq19,index:v.actions.indexOf(m)});
- if(['nines','durak'].includes(v.type))cards19(v,box,play);
+ if(engines19[v.type].ui)engines19[v.type].ui(v,box,play,st,choose);
+ else if(['nines','durak'].includes(v.type))cards19(v,box,play);
  else if(v.type==='corridor')maze19(v,box,play,st,choose);
  else field19(v,box,play,st,choose);
  const last=v.log19.at(-1);

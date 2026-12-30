@@ -33,15 +33,15 @@ function lobby(v,count,focused){
  }
  const grid=node('gallery'),tabs=node('tabs');
  function draw(){
- const entries=Object.entries(NAMES).filter(([t,title])=>(catalogFilter==='all'||(catalogFilter==='fav'?favs.has(t):t==='chain'||DUEL.includes(t)===(catalogFilter==='two')))&&(title+' '+INFO[t][1]).toLowerCase().includes(catalogQuery.trim().toLowerCase()));
+ const entries=Object.entries(NAMES).filter(([t,title])=>(catalogFilter==='all'||(catalogFilter==='cards'?['nines','durak','blackjack'].includes(t):catalogFilter==='fav'?favs.has(t):t==='chain'||DUEL.includes(t)===(catalogFilter==='two')))&&(title+' '+INFO[t][1]).toLowerCase().includes(catalogQuery.trim().toLowerCase()));
  entries.sort(([a],[b])=>Number(favs.has(b))-Number(favs.has(a))||Number(fits14(b,count))-Number(fits14(a,count)));
  grid.replaceChildren(...entries.map(([t,title],i)=>{
  const b=btn('',()=>start(t),'tile');b.dataset.kind=t;b.style.setProperty('--tint',pictures[t][0]);
- b.title=guides9[t]+' Примерно '+times14[t]+' мин.';
- b.append(node('capacity',icon('people'),t==='chain'?'2–8':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8'),art(t),el('b',{},title),el('small',{},INFO[t][1]),el('small',{className:'time14'},'≈ '+times14[t]+' мин'));
- const desc=b.children[3];
- b.onmouseenter=b.onfocus=()=>{desc.textContent=guides9[t]};
- b.onmouseleave=b.onblur=()=>{desc.textContent=INFO[t][1]};
+ const beta=title.includes(' · BETA');
+ const countLabel=t==='chain'?'2–8':DUEL.includes(t)?'2':t==='spy'?'3–8':'2–8';
+ const brief={chain:'Продолжи цепочку слов',blackjack:'Блэкджек без ставок'};
+ b.append(art(t),el('b',{},title.split(' · BETA')[0]),el('small',{},brief[t]||INFO[t][1]),
+  node('meta20',icon('people'),countLabel,el('span',{},times14[t]+' мин'),beta?el('em',{},'BETA'):null));
  const heart=action(favs.has(t)?'Убрать из любимых':'В любимые','heart',()=>{
    if(favs.has(t))favs.delete(t);else favs.add(t);
    pref('mg-favs',[...favs].join(','));draw()
@@ -50,13 +50,13 @@ function lobby(v,count,focused){
  const wrap=node('tileBox',b,heart);wrap.style.setProperty('--delay',Math.min(8,i)*35+'ms');return wrap}));
  if(!entries.length)grid.append(node('empty',catalogFilter==='fav'&&!favs.size?'Нажми сердечко на карточке игры':'Ничего не найдено',btn('Сбросить поиск',()=>{gameSearch.value=catalogQuery='';tabs.firstChild.click()})))
  }
- for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['fav','Любимые']]){
+ for(const [k,label] of [['all','Все'],['two','Дуэли'],['party','Компания'],['cards','Карты'],['fav','Любимые']]){
  const b=btn(label,()=>{catalogFilter=k;for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===b);draw()});b.setAttribute('aria-pressed',k===catalogFilter);tabs.append(b)}
  gameSearch.value=catalogQuery;gameSearch.oninput=()=>{catalogQuery=gameSearch.value;draw()};
- panel.append(cap(0),btn('Что нового · 19.0',updates,'releaseBtn'));
+ panel.append(cap(0),btn('Что нового · 2.0',updates,'releaseBtn'));
  if($app.className==='screen'){grid.classList.add('appear');setTimeout(()=>grid.classList.remove('appear'),750)}
  const recent=recent14();
- const shortcuts=node('short14',...(!v.type&&recent.length?[el('small',{},'Недавние'),...recent.map(t=>btn(NAMES[t].split(' · ')[0],()=>start(t)))]:[]),btn('Поиск · Ctrl K',picker14,'find14'));
- content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),shortcuts,node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch)),grid);
+ const shortcuts=node('short14',...(!v.type&&recent.length?[el('small',{},'Недавние'),...recent.map(t=>nodeRecent20(t,()=>start(t)))]:[]));
+ content.append(...(v.type?[]:[node('bannerWrap',banner,cap(1)),partyBar(v)]),shortcuts,node('tools',el('h2',{},'Игры'),tabs,node('lookup',icon('search'),gameSearch,btn('Ctrl K',picker14,'key20'))),grid);
  $app.append(node('layout',panel,content));draw();if(focused===gameSearch)gameSearch.focus()
 }

@@ -11,8 +11,13 @@ function config9(t,r={},n=2){
  if(t==='nines')o.anyNine=!!r.anyNine;
  if(t==='durak')Object.assign(o,{deck:pick('deck',[36,52,24]),transfer:r.transfer===true,low:r.low!==false});
  if(t==='corridor')Object.assign(o,{size:pick('size',[9,7,11]),boost:r.boost!==false});
+ if(t==='blackjack')o.house=r.house===true;
+ if(t==='sudoku')o.blanks=pick('blanks',[24,36,51]);
+ if(t==='boxes')o.size=pick('size',[4,3,5,6]);
+ if(t==='orbit')o.diag=r.diag===true;
+ if(t==='ember')Object.assign(o,{reverse:r.reverse===true,maxTake:pick('maxTake',[3,2,4])});
  if(t==='ember')o.amount=pick('amount',[17,21,25]);
- if(t==='orbit')o.size=pick('size',[4,5]);
+ if(t==='orbit')o.size=pick('size',[4,5,6]);
  if(t==='identity')Object.assign(o,{keep16:!!r.keep16,limit16:pick("limit16",[0,3,5,10]),voice:r.voice===true,manual:r.manual===true,lang:pick('lang',[0,1]),topic:pick('topic',topics134)});
  if(t==='precision')Object.assign(o,{distract16:!!r.distract16,blind:r.blind===true,pace:pick('pace',[0,1,2,3,4,5,6,7]),digits:pick('digits',[3,2,1]),range:pick('range',[3000,0,-1,500,1000,10000,15000,30000,60000]),custom:Number.isInteger(r.custom)?Math.min(60000,Math.max(500,r.custom)):2500,goal:pick('goal',[1,3,5,10])});
  if(t==='croc')o.skill=pick('skill',[0,1,2,3]);
@@ -244,8 +249,16 @@ function prepare9(v){
  }
  if(t==='nines')toggle('Разрешить любую девятку на старте · BETA','anyNine');
  if(table19(t)&&!r.low&&(t!=='nines'||r.anyNine))field(['chess','draughts'].includes(t)?'Белые':'Первый ход','first',[[0,v.players[z.ids[0]]],[1,v.players[z.ids[1]]],[2,'Жребий']]);
+ if(t==='blackjack')field('Стол','house',[[false,'Дуэль'],[true,'С дилером']]);
+ if(t==='boxes')field('Квадраты','size',[3,4,5,6].map(n=>[n,n+' × '+n]));
+ if(t==='sudoku')field('Пустые клетки','blanks',[24,36,51]);
+ if(t==='orbit')field('Диагонали','diag',[[false,'Нет'],[true,'Да']]);
+ if(t==='ember'){
+  field('Последняя искра','reverse',[[false,'Победа'],[true,'Поражение']]);
+  field('Максимум за ход','maxTake',[2,3,4])
+ }
  if(t==='ember')field('Искры','amount',[17,21,25]);
- if(t==='orbit')field('Сектор','size',[[4,'4 × 4'],[5,'5 × 5']]);
+ if(t==='orbit')field('Сектор','size',[[4,'4 × 4'],[5,'5 × 5'],[6,'6 × 6']]);
  if(t==='identity'){
   body.append(choices7(['Друг другу','Случайно'],s=>set('manual',s==='Друг другу'),s=>r.manual===(s==='Друг другу'),!edit),
    el('p',{className:'note9'},r.manual?'Каждый пишет ответ для друга. Можно выбрать подсказку из списка идей.':'Сайт раздаст два разных ответа.'),

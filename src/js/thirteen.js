@@ -1,13 +1,14 @@
 'use strict';
 const new13=t=>t==='ember'||t==='orbit';
 for(const [t,title,tip,color,svg] of [
- ['ember','Последняя искра','Забирай 1–3 искры. Кто забрал последнюю, побеждает.','#ffac5d','<path fill="#ff895d" d="M41 4Q78 45 45 62Q7 57 24 22L32 35Z"/><path fill="#fff2b0" d="M41 30Q59 52 42 60Q26 55 41 30"/>'],
- ['orbit','Звёздный маршрут','Идите по соседним звёздам без диагоналей. Соберите больше очков до тупика.','#67ead9','<path stroke="#66eddb" stroke-width="5" fill="none" d="M14 54V21H61V51H40"/><path fill="#fff4ae" d="M40 32L45 46L59 51L45 56L40 70L35 56L21 51L35 46Z"/>']
+ ['ember','Последняя искра','Выбери судьбу последней искры','#ffac5d','<path fill="#ff895d" d="M41 4Q78 45 45 62Q7 57 24 22L32 35Z"/><path fill="#fff2b0" d="M41 30Q59 52 42 60Q26 55 41 30"/>'],
+ ['orbit','Звёздный маршрут','Собери звёзды до тупика','#67ead9','<path stroke="#66eddb" stroke-width="5" fill="none" d="M14 54V21H61V51H40"/><path fill="#fff4ae" d="M40 32L45 46L59 51L45 56L40 70L35 56L21 51L35 46Z"/>']
 ]){
  NAMES[t]=title+' · BETA';INFO[t]=['✦',tip];pictures[t]=[color,svg];guides9[t]=tip;DUEL.push(t);EXTRA.push(t)
 }
 Object.assign(palette10,{ember:['#ff7855','#ffc55f'],orbit:['#57e1d3','#9384ff']});
 function init13(g,r={}){
+ g.rules13={amount:r.amount,size:r.size,maxTake:r.maxTake||3,reverse:!!r.reverse,diag:!!r.diag};g.trail13=[];
  if(g.type==='ember')g.pile=g.initial=r.amount||17;
  else{
   g.size=r.size||4;g.points=[0,0];g.pos=0;
@@ -15,15 +16,18 @@ function init13(g,r={}){
  }
 }
 function moves13(g){
- if(g.type==='ember')return [1,2,3].filter(i=>i<=g.pile);
+ if(g.type==='ember')return [1,2,3,4].filter(i=>i<=g.pile&&i<=g.rules13.maxTake);
  const n=Math.sqrt(g.track.length),p=g.pos;
- return [p-n,p+n,p-1,p+1].filter(i=>g.track[i]>0&&(i%n===p%n||Math.floor(i/n)===Math.floor(p/n)))
+ return g.track.flatMap((x,i)=>{
+  const a=Math.abs(i%n-p%n),b=Math.abs(Math.floor(i/n)-Math.floor(p/n));
+  return x&&(g.rules13.diag?Math.max(a,b):a+b)===1?[i]:[]
+ })
 }
 function play13(g,p,a){
  if(a.k!=='step13'||a.id!==g.id||p!==g.turn||g.win!==null||!moves13(g).includes(a.i))return;
- g.last13=a.i;
+ g.last13=a.i;g.trail13.push([p,a.i]);
  if(g.type==='ember'){
-  g.pile-=a.i;if(!g.pile)g.win=p
+  g.pile-=a.i;if(!g.pile)g.win=g.rules13.reverse?1-p:p
  }else{
   g.pos=a.i;g.points[p]+=g.track[a.i];g.track[a.i]=0;
   if(!moves13(g).length)g.win=g.points[0]===g.points[1]?'draw':Number(g.points[1]>g.points[0])
@@ -31,13 +35,15 @@ function play13(g,p,a){
  g.turn=1-p
 }
 function board13(v,mine){
- const box=node('arena board13 '+v.type,el('p',{},guides9[v.type]));
+ const box=node('arena board13 '+v.type,el('p',{},v.type==='ember'?'Бери от 1 до '+v.rules13.maxTake+' · последняя искра '+(v.rules13.reverse?'отнимает победу':'приносит победу'):(v.rules13.diag?'Можно по диагонали':'Только по прямой')+' · собери больше очков до тупика'));
  const legal=moves13(v);
  const move=(i,label)=>btn(label,()=>send({k:'step13',id:v.roundId,i}),legal.includes(i)?'lit13':'',!mine||!legal.includes(i));
  if(v.type==='ember'){
-  box.append(el('h2',{},'Осталось · '+v.pile),node('sparks13',...Array.from({length:v.pile},()=>el('span',{},'✦'))),node('row',...[1,2,3].map(i=>move(i,'Взять '+i))))
+  box.append(el('h2',{},'Осталось · '+v.pile),node('sparks13',...Array.from({length:v.pile},()=>el('span',{},'✦'))),node('row',...[1,2,3,4].slice(0,v.rules13.maxTake).map(i=>move(i,'Взять '+i))))
+  box.append(node('row',...v.trail13.slice(-6).map(([p,i])=>el('small',{className:'p20'+(p+1)},v.players[v.pl[p]]+' −'+i))))
  }else{
   const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':x?String(x):'·')));
+  for(const [p,i] of v.trail13)grid.children[i].classList.add("p20"+(p+1));
   grid.style.gridTemplateColumns='repeat('+Math.sqrt(v.track.length)+',1fr)';
   box.append(el('h2',{},v.pl.map((s,i)=>v.players[s]+' · '+v.points[i]).join('   /   ')),grid)
  }
