@@ -48,34 +48,27 @@ document.addEventListener('visibilitychange',()=>weather(document.documentElemen
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!reduced())light.style.transform='translate3d('+(e.clientX-210)+'px,'+(e.clientY-210)+'px,0)'});
 // Лампы и провод используют одну и ту же кривую, в координатах панели.
 function drawLights(w,center=w){
- const spans=w<540?[0,.47,1]:w<860?[0,.31,.68,1]:[0,.22,.49,.73,1];
- const margin=Math.max(0,(w-center)/2);
- if(margin>75){
-  const extra=Math.ceil(margin/245),end=margin/(w-10);
-  for(let i=0;i<spans.length;i++)spans[i]=end+spans[i]*(1-2*end);
-  for(let i=extra-1;i>=0;i--){spans.unshift(i*end/extra);spans.push(1-i*end/extra)}
- }
- let cables='',lights='',hooks='',i=0;
- const palette=['#ffbf5c','#f86f6e','#ffda8e','#6ce4ca','#ffb749','#8ebfff','#ffdb84','#f67f95','#86dabc'];
- const anchor=j=>[5+(w-10)*spans[j],[6,3,7,4,6][j%5]];
- for(let j=0;j<spans.length;j++){
-  const [x,y]=anchor(j);
-  hooks+='<g transform="translate('+x+' '+y+')"><path d="M0 -3V-19" stroke="#595f71" stroke-width="2"/><rect x="-4" y="-21" width="8" height="4" rx="2" fill="#82899d"/><circle r="4.2"  fill="#202535" stroke="#697080"/><circle r="1.7" cy="-.7" fill="#b7bac8"/></g>';
-  if(!j)continue;
-  const [a,b]=anchor(j-1),depth=[20,17,22,16,20][j%5],cy=(b+y)/2+depth*2;
-  cables+='M'+a+' '+b+'Q'+(x+a)/2+' '+cy+' '+x+' '+y;
-  const count=Math.max(3,Math.round((x-a)/35));
-  for(let k=0;k<count;k++,i++){
-   const u=(k+.5+.08*Math.sin(i*29))/(count),v=1-u;
-   const px=a+(x-a)*u,py=v*v*b+2*u*v*cy+u*u*y;
-   const hue=palette[i%palette.length],tilt=Math.round(12*Math.sin(i*3.82)+7*(2*u-1));
-   lights+='<g transform="translate('+px+' '+py+') rotate('+tilt+')" color="'+hue+'">'+
-    '<path d="M0 -1V5" stroke="#333745" stroke-width="2"/><rect x="-3" y="2" width="6" height="5.5" rx="1.4" fill="#303544" stroke="#767886" stroke-width=".65"/>'+
-    '<g class="lit" style="animation-duration:'+(2.6+i%7*.43)+'s;animation-delay:-'+(i*.79%5)+'s"><circle cy="12" r="19" fill="url(#glow'+(i%palette.length)+')"/>'+
-    '<path d="M-2.4 7C-6 14-1 19 0 19S6 14 2.4 7Z" fill="currentColor"/><ellipse cy="12.5" rx="1.8" ry="4" fill="#fffad6" opacity=".86"/><ellipse cx="-2" cy="10" rx=".7" ry="1.65" fill="white"/></g></g>'
+ const margin=Math.max(0,(w-center)/2),outer=margin>=100?Math.max(1,Math.round(margin/285)):0;
+ const n=Math.max(2,Math.round(center/330)),span=outer?center:w;
+ const anchors=Array.from({length:n+1},(_,j)=>(outer?margin:0)+span*j/n);
+ for(let j=1;j<=outer;j++){anchors.unshift(margin*(1-j/outer));anchors.push(w-margin*(1-j/outer))}
+ const hues=['#ffbd54','#ffdda0','#ef6046','#ffc860','#84e5ca','#ffd67b'];
+ const glow=hues.map((c,i)=>'<radialGradient id="halo21-'+i+'"><stop stop-color="'+c+'" stop-opacity=".85"/><stop offset=".32" stop-color="'+c+'" stop-opacity=".28"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>').join('');
+ const fir=[-1,1].map(d=>'<g transform="scale('+d+' 1) rotate(12)">'+
+  Array.from({length:11},(_,k)=>'<path d="M'+k*2+' 0l10 -6m-10 6l9 6" stroke="'+['#276051','#438270','#85af8e'][k%3]+'" stroke-width="2.4"/>').join('')+'</g>').join('');
+ let cord='',lamps='',hooks='',index=0;
+ anchors.forEach((x,j)=>{
+  if(j&&j<anchors.length-1)hooks+='<g transform="translate('+x+' 6)"><path d="M0 -17V2" stroke="#926c43" stroke-width="2"/>'+fir+'<path fill="#b62c40" d="M0 1Q-23 -14 -14 5L-1 3L-10 14L-3 12L0 3L4 12L11 14L2 3Q24 11 13 -5Z"/><circle r="4.4" fill="#ffda82"/></g>';
+  if(!j)return;
+  const a=anchors[j-1],len=x-a,drop=Math.min(23,len*.086),count=Math.max(3,2*Math.floor(len/72)+1);
+  cord+='M'+a+' 6q'+len/2+' '+drop*2+' '+len+' 0';
+  for(let k=0;k<count;k++,index++){
+   const t=(k+.5)/count,px=a+len*t,py=6+drop*4*t*(1-t),star=k===(count-1)/2,i=star?0:index%hues.length;
+   lamps+='<g transform="translate('+px+' '+py+') rotate('+Math.round(8*Math.sin(index*6.9))+')"><path d="M0 0V7" stroke="#805735" stroke-width="1.6"/><rect x="-2.8" y="4" width="5.6" height="4" rx="1" fill="#c99d5a"/><g class="lit" style="animation-delay:-'+index%7*.73+'s;animation-duration:'+(3.5+index%4*.6)+'s"><circle cy="13" r="'+(star?25:19)+'" fill="url(#halo21-'+i+')"/>'+
+    (star?'<path d="M0 5L3 11L10 12L5 17L6 24L0 20L-6 24L-5 17L-10 12L-3 11Z" fill="#ffcc63" stroke="#fff5c9"/><path d="M0 8L2 14L7 13L0 16L-5 21L-2 14Z" fill="#fff6cd"/>':'<ellipse cy="13" rx="4.4" ry="6.3" fill="'+hues[i]+'"/><ellipse cx="-1" cy="12" rx="1.8" ry="4" fill="#fff8df"/>')+'</g></g>'
   }
- }
- return '<svg viewBox="0 -21 '+w+' 80" style="height:80px;position:relative;top:-21px" preserveAspectRatio="none"><defs>'+palette.map((h,n)=>'<radialGradient id="glow'+n+'"><stop stop-color="'+h+'" stop-opacity=".68"/><stop offset=".43" stop-color="'+h+'" stop-opacity=".17"/><stop offset="1" stop-color="'+h+'" stop-opacity="0"/></radialGradient>').join('')+'</defs><path d="'+cables+'" fill="none" stroke="#131824" stroke-width="3"/><path d="'+cables+'" fill="none" stroke="#626878" stroke-width="1" transform="translate(0 -.7)"/>'+hooks+lights+'</svg>'
+ });
+ return '<svg viewBox="0 -21 '+w+' 80" style="height:80px;position:relative;top:-21px" preserveAspectRatio="none"><defs>'+glow+'</defs><path d="'+cord+'" fill="none" stroke="#49392f" stroke-width="2.6"/><path d="'+cord+'" fill="none" stroke="#cbac71" stroke-width=".85"/>'+lamps+hooks+'</svg>'
 }
 const wire=node('strand');wire.ariaHidden='true';
 let wireWidth=-1;

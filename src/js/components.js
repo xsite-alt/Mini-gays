@@ -78,23 +78,6 @@ const pictures={
  precision:['#65e5be','<g stroke="#8ffad7" stroke-width="6"><circle cx="44" cy="39" r="23"/><path d="M44 39l10-12M37 6h14m-7 0v8m20 6 5-5"/></g>'],
  identity:['#ff96aa','<rect x="16" y="7" width="56" height="53" rx="13" fill="#ffa4be"/><path d="M34 25q0-10 12-8t4 14q-6 2-6 7m0 10v.2" stroke="#913d68" stroke-width="6"/>']
 };
-function art(t){
- const box=node('art'),base=pictures[t][1];
- const extra={
- sea:'<path d="M40 12V4l17 5-17 4" fill="#ff817f"/><path d="M29 29h4m5 0h4m5 0h1" stroke="#3773a8" stroke-width="3"/><path d="M16 36h42" stroke="#acf3ff" stroke-width="2.5"/><circle cx="60" cy="40" r="2" fill="#2166ad"/>',
- ttt:'<path d="m13 18 11 11M40 18l-7 7M51 35q7-11 20-6" stroke="white" stroke-opacity=".62" stroke-width="2.6"/>',
- four:Array.from({length:8},(_,i)=>'<path d="M'+(9+i%4*20)+' '+(23+Math.floor(i/4)*21)+'q2-4 6-3" stroke="#fff9" stroke-width="2.2"/>').join(''),
- hang:'<path d="M16 28V19q0-3 4-3h15" stroke="#fff9" stroke-width="3"/>',
- alias:'<path d="M61 44h10M12 20v-5h18" stroke="#fffa" stroke-width="3"/>',
- croc:'<path d="m28 44 23-23" stroke="#ffd5e8" stroke-width="4"/><path d="m15 65 3-10 7 7z" fill="#633858"/>',
- spy:'<path d="M22 46l5 5m31-5 5 5" stroke="#ffffff94" stroke-width="3"/><path d="M25 21q17 6 36 0" stroke="#7252b2" stroke-width="5"/>',
- rps:'<path d="M44 29 19 6l30 19zM45 29 68 6 39 24z" fill="#fff0d8"/><circle cx="43" cy="29" r="3" fill="#985f39"/>',
- memory:'<path d="M17 26 15 17l12-3M46 28l2-9 10 2" stroke="#fffc" stroke-width="2.5"/>',
- precision:'<path d="M44 22v3M44 53v3M27 39h3M58 39h3" stroke="#cfffee" stroke-width="3"/><circle cx="44" cy="39" r="4" fill="#ebfff6"/>',
- identity:'<path d="M21 25q0-14 12-13h8" stroke="#ffdbdf" stroke-width="3"/>'
- };
- box.innerHTML='<svg aria-hidden="true" viewBox="0 0 88 70" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">'+base+(extra[t]||'')+'</svg>';return box
-}
 let noticeTimer;
 function notifyUser(msg){
  let box=document.querySelector('.notice');if(!box){box=node('notice');box.role='status';document.body.append(box)}

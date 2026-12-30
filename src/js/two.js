@@ -22,9 +22,9 @@ const blackjack20={
   g.done[p]=true;
   if(!g.done[1-p]){g.turn=1-p;return}
   if(g.house.length)while(total20(g.house)<17)g.house.push(g.deck.pop());
-  const value=h=>total20(h)>21?0:total20(h)+(h.length===2&&total20(h)===21?.5:0);
+  const value=h=>total20(h)>21?0:total20(h)+(h.length===2&&total20(h)===21 ? 0.5 : 0);
   g.points=g.hands.map(h=>!g.house.length?value(h):!value(h)?-1:Math.sign(value(h)-value(g.house)));
-  score20(g);g.reason=g.win==='draw'?'Ничья':'Победа по очкам'
+  score20(g);g.reason=g.house.length?'Против дилера · '+g.points.map(x=>x>0?'+1':String(x)).join(' / '):g.win==='draw'?'Ничья':g.points.includes(21.5)?'Блэкджек':'Победа по очкам'
  },
  view(g,p){
   return {hands:g.hands.map((h,i)=>p===i||g.win!==null?h:h.map(()=>-1)),house:g.win===null&&g.house.length?[g.house[0],-1]:g.house}
@@ -34,6 +34,10 @@ const blackjack20={
   const hand=(title,h)=>node('felt20',el('b',{},title+(h.includes(-1)?'':' · '+total20(h)+(total20(h)>21?' · перебор':''))),node('row',...h.map(c=>node('card19'+(c<0?' back20':c%2?' red19':''),c<0?'✦':name19(c)))));
   if(v.house.length)box.append(hand('Дилер',v.house));
   for(const p of v.p===0?[1,0]:[0,1])box.append(hand(v.players[v.pl[p]],v.hands[p]));
+  if(v.actions.length){
+   const sum=total20(v.hands[v.p]);
+   box.append(el('b',{},sum===21?'21 · осталось подтвердить':(21-sum)+' до 21'));
+  }
   box.append(node('row',...v.actions.map(m=>btn(m.label,()=>play(m),m.hit?'primary':''))))
  }
 };
@@ -70,7 +74,8 @@ const domino20={
   box.append(el('b',{},'Базар · '+v.stock+'   /   '+v.counts.map((n,i)=>v.players[v.pl[i]]+' · '+n).join('   /   ')),
    node('felt20 row',...v.line.length?v.line.map(face):['Положи первую костяшку']));
   if(v.line.length)box.append(el('b',{},'← '+v.line[0][0]+'   Края   '+v.line.at(-1)[1]+' →'));
-  box.append(node('row',...v.hand.map((t,i)=>node('boneHand20',face(t),node('row',...v.actions.filter(m=>m.i===i).map(m=>btn(m.left?'←':'→',()=>play(m),'primary')))))));
+  if(v.hand.length)box.append(el('small',{},'На руках · '+v.hand.flat().reduce((a,b)=>a+b,0)+' очк.'+(v.actions[0]?.i==null&&v.actions.length?' · нет совпадений':'')));
+  box.append(node('row',...v.hand.map((t,i)=>node('boneHand20'+(v.actions.some(m=>m.i===i)?' active21':''),face(t),node('row',...v.actions.filter(m=>m.i===i).map(m=>btn(m.left?'←':'→',()=>play(m),'primary')))))));
   for(const m of v.actions)if(m.i==null)box.append(btn(m.label,()=>play(m),'primary'))
  }
 };
@@ -102,12 +107,26 @@ const boxes20={
    if(x%2===y%2){b.append(x%2?node('area20 p20'+v.cells[(y-1)/2*n+(x-1)/2]):node('pin20'));continue}
    const i=x%2?y/2*n+(x-1)/2:n*(n+1)+(y-1)/2*(n+1)+x/2,m=v.actions.find(a=>a.i===i);
    const e=btn('',()=>play(m),'edge20 p20'+v.edges[i]+(x%2?'':' vert20')+(v.last===i?' last20':''),!m);
-   e.setAttribute('aria-label','Линия '+(i+1));b.append(e)
+   const gain=m?gain21(v,i):0;
+   if(gain){e.classList.add('gain21');e.title='Закроешь квадратов · '+gain}
+   e.setAttribute('aria-label','Линия '+(i+1)+(gain?' · +'+gain:''));b.append(e)
   }
-  box.append(points20(v),b)
+  box.append(points20(v),b,el('small',{},'Осталось квадратов · '+v.cells.filter(x=>!x).length+'   /   Золотая линия замыкает квадрат'))
  }
 };
 function points20(v){return node('row',...v.points.map((x,p)=>el('b',{className:'p20'+(p+1)},v.players[v.pl[p]]+' · '+x)))}
+function gain21(v,i){
+ return v.cells.reduce((sum,x,k)=>{
+  if(x)return sum;
+  const sides=sides20(k,v.n);
+  return sum+Number(sides.includes(i)&&sides.every(j=>j===i||v.edges[j]))
+ },0)
+}
+let notebook21={};
+function related21(i,j){
+ return i%9===j%9||Math.floor(i/9)===Math.floor(j/9)||
+  (Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))
+}
 const sudoku20={
  init(g,r){
   const puzzle='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
@@ -129,10 +148,24 @@ const sudoku20={
  view:({points,cells,by})=>({points,cells,by}),
  bot(g,a){return rnd(a.filter(m=>m.d===g.key20[m.i]))},
  ui(v,box,play,st,choose){
-  const grid=node('sudo20');
-  v.cells.forEach((x,i)=>grid.append(btn(x?String(x):'',()=>choose({i}),'p20'+v.by[i]+(st.i===i?' pick20':''),!!x||!v.actions.length)));
+  if(notebook21.id!==v.roundId)notebook21={id:v.roundId,pencil:false,marks:{}};
+  const book=notebook21,grid=node('sudo20');
+  v.cells.forEach((x,i)=>{
+   const notes=(book.marks[i]||[]).filter(d=>!v.cells.some((a,j)=>a===d&&related21(i,j)));
+   const b=btn(x?String(x):notes.join(' '),()=>choose({i}),'p20'+v.by[i]+(st.i===i?' pick20':related21(i,st.i)?' peer21':'')+(!x&&notes.length?' notes21':''),!!x||!v.actions.length);
+   b.ariaLabel=coord19(i,9)+' · '+(x||'пусто');grid.append(b)
+  });
   box.append(points20(v),grid);
-  if(v.actions.length)box.append(st.i==null?el('small',{},'Выбери пустую клетку'):node('digits20',...v.actions.filter(m=>m.i===st.i).map(m=>btn(m.d,()=>play(m)))))
+  if(!v.actions.length)return;
+  box.append(node('row',btn(book.pencil?'✓ Заметки':'Заметки',()=>{book.pencil=!book.pencil;choose({})},book.pencil?'primary':''),el('small',{},book.pencil?'Видны только тебе · ход не тратится':'Верно +1 · ошибка −1')));
+  if(st.i==null){box.append(el('small',{},'Выбери пустую клетку'));return}
+  box.append(node('digits20',...v.actions.filter(m=>m.i===st.i).map(m=>{
+   const {i,d}=m,a=book.marks[i]||[],has=a.includes(d);
+   return btn(String(d),()=>{
+    if(!book.pencil)return play(m);
+    book.marks[i]=has?a.filter(k=>k!==d):[...a,d].sort();choose({})
+   },book.pencil&&has?'primary':'',v.cells.some((x,j)=>x===d&&related21(i,j)))
+  })))
  }
 };
 function nodeRecent20(t,cb){

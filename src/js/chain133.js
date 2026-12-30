@@ -54,7 +54,7 @@ nouns133.forEach((words,l)=>{
  for(const w of words)dictionary6[l].add(w)
 });
 const bankCache133=new Map();
-NAMES.chain='Слова · BETA';INFO.chain=['А','Слово на последнюю букву'];
+NAMES.chain='Слова';INFO.chain=['А','Слово на последнюю букву'];
 guides9.chain='По очереди называйте слова на последнюю букву. Повторяться нельзя.';
 pictures.chain=['#65ddca','<g transform="rotate(-12 22 35)"><rect x="3" y="10" width="37" height="47" rx="9" fill="#86f5dc"/><path d="M12 44l9-23 9 23M16 36h11" fill="none" stroke="#214855" stroke-width="4"/></g><g transform="rotate(9 54 37)"><rect x="38" y="19" width="35" height="44" rx="9" fill="#b9a6ff"/><path d="M63 29H49v23h8a6 6 0 1 0 0-12h-8" stroke="#47377b" stroke-width="4" fill="none"/></g>'];
 palette10.chain=['#55ebc8','#aa8bff'];DUEL.push('chain');EXTRA.push('chain');
@@ -151,7 +151,7 @@ function chainUI133(v,mine){
  if(!v.cfg.category){if(v.cfg.strict)box.append(...langs16(v).map(count133));else box.append(el('small',{},'Свободный ввод'))}
  if(mine){
   const feedback=el('small',{role:'status',className:'bad6'},v.error133||'');
-  const input=el('input',{type:'text',value:draft133.text,placeholder:v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=''}});
+  const input=el('input',{type:'text',value:draft133.text,placeholder:v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=v.words.includes(clean6(draft133.text))?'Это слово уже было.':''}});
   const act=(k,w)=>send({k,w,seq:n,id:v.roundId});
   const form=el('form',{className:'answer133',onsubmit:e=>{
    e.preventDefault();const w=clean6(input.value),err=validate133(v,w);
@@ -160,6 +160,10 @@ function chainUI133(v,mine){
   }},input,el('button',{className:'primary',type:'submit'},'Ответить ↵'));
   box.append(form,feedback,btn('Сдаться',()=>{if(confirm(trio&&!v.out133?.length?'Выйти из борьбы? Остальные продолжат вдвоём.':'Сдать партию?'))act('give133')},'resign133'));
   if(innerWidth>720)requestAnimationFrame(()=>{if(input.isConnected&&!document.querySelector('dialog[open]'))input.focus({preventScroll:true})})
+ }
+ if(n){
+  const longest=v.words.reduce((a,b)=>a.length>=b.length?a:b);
+  box.append(el('small',{},'Самое длинное · '+longest.toLowerCase()+' ('+longest.length+') · '+(v.authors?.[v.words.indexOf(longest)]||'')))
  }
  if(n)box.append(el('b',{},'Цепочка · '+n),node('trail133',...v.words.map((w,i)=>el('span',{title:v.authors?.[i]??v.players[v.pl[(v.start+i)%v.pl.length]]},(v.faces16?.[i]||'')+' '+w.toLowerCase())).reverse()));
  if(!done)box.append(el('small',{},l?'Наприкінці пропускаємо Ь і Й.':'В конце пропускаем Ь, Ъ, Ы и Й. Ё считается Е.'));

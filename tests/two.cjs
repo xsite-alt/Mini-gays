@@ -71,3 +71,21 @@ stage('sudoku',{});
 h("nodes20(app).find(x=>x?.className==='sudo20').children[G.cells.indexOf(0)].click();nodes20(app).find(x=>x?.className==='digits20').children[G.key20[G.cells.indexOf(0)]-1].click()");flush();
 assert.equal(b('view.points[0]'),1)
 assert.equal(h('total20([48,49,28])'),21)
+send(h,{k:'menu'});
+stage('sudoku',{blanks:51});
+h(`
+function pick21(){return nodes20(app).find(x=>x?.className==='digits20')}
+function notesBtn21(){return nodes20(app).find(x=>x?.textContent?.includes?.('Заметки'))}
+const empty21=G.cells.indexOf(0),right21=G.key20[empty21];
+nodes20(app).find(x=>x?.className==='sudo20').children[empty21].click();
+notesBtn21().click();pick21().children[right21-1].click();
+`);
+assert.equal(h('G.seq19'),0);
+assert(h('notebook21.marks[empty21].includes(right21)'));
+assert(!b('view.marks||view.notebook21'));
+h('notesBtn21().click();pick21().children[right21-1].click()');flush();
+assert.equal(b('view.seq19'),1);
+assert(h('Object.keys(NAMES).length===23&&Object.keys(NAMES).every(k=>!NAMES[k].includes("BETA")&&art(k).innerHTML.includes("</svg>")&&!art(k).innerHTML.includes("undefined"))'));
+assert(h('[320,768,1920,2560,3440].every(w=>!drawLights(w,Math.min(1400,w)).includes("NaN"))'));
+assert(h('gain21({cells:[0,0,0,0],n:2,edges:[1,1,1,1,0,0,1,0,1,0,0,0]},7)===2'));
+assert(h('related21(0,10)&&related21(0,72)&&!related21(0,40)'));

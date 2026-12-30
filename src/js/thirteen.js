@@ -4,7 +4,7 @@ for(const [t,title,tip,color,svg] of [
  ['ember','Последняя искра','Выбери судьбу последней искры','#ffac5d','<path fill="#ff895d" d="M41 4Q78 45 45 62Q7 57 24 22L32 35Z"/><path fill="#fff2b0" d="M41 30Q59 52 42 60Q26 55 41 30"/>'],
  ['orbit','Звёздный маршрут','Собери звёзды до тупика','#67ead9','<path stroke="#66eddb" stroke-width="5" fill="none" d="M14 54V21H61V51H40"/><path fill="#fff4ae" d="M40 32L45 46L59 51L45 56L40 70L35 56L21 51L35 46Z"/>']
 ]){
- NAMES[t]=title+' · BETA';INFO[t]=['✦',tip];pictures[t]=[color,svg];guides9[t]=tip;DUEL.push(t);EXTRA.push(t)
+ NAMES[t]=title;INFO[t]=['✦',tip];pictures[t]=[color,svg];guides9[t]=tip;DUEL.push(t);EXTRA.push(t)
 }
 Object.assign(palette10,{ember:['#ff7855','#ffc55f'],orbit:['#57e1d3','#9384ff']});
 function init13(g,r={}){
@@ -40,10 +40,17 @@ function board13(v,mine){
  const move=(i,label)=>btn(label,()=>send({k:'step13',id:v.roundId,i}),legal.includes(i)?'lit13':'',!mine||!legal.includes(i));
  if(v.type==='ember'){
   box.append(el('h2',{},'Осталось · '+v.pile),node('sparks13',...Array.from({length:v.pile},()=>el('span',{},'✦'))),node('row',...[1,2,3,4].slice(0,v.rules13.maxTake).map(i=>move(i,'Взять '+i))))
+  if(mine)box.append(node('row',...legal.map(i=>el('small',{},'−'+i+' → '+(v.pile-i|| (v.rules13.reverse?'поражение':'победа'))))));
   box.append(node('row',...v.trail13.slice(-6).map(([p,i])=>el('small',{className:'p20'+(p+1)},v.players[v.pl[p]]+' −'+i))))
  }else{
   const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':x?String(x):'·')));
   for(const [p,i] of v.trail13)grid.children[i].classList.add("p20"+(p+1));
+  for(const i of legal){
+   const count=moves13({...v,pos:i}).length;
+   const b=grid.children[i];b.title=count?'Дальше ходов · '+count:'Конец маршрута';
+   if(!count)b.classList.add('end21')
+  }
+  box.append(el('small',{},'Ходов · '+legal.length+'   /   Очков на поле · '+v.track.reduce((a,b)=>a+b,0)+(legal.some(i=>!moves13({...v,pos:i}).length)?'   /   Флажок завершает маршрут':'')));
   grid.style.gridTemplateColumns='repeat('+Math.sqrt(v.track.length)+',1fr)';
   box.append(el('h2',{},v.pl.map((s,i)=>v.players[s]+' · '+v.points[i]).join('   /   ')),grid)
  }
