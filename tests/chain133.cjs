@@ -73,3 +73,25 @@ assert.equal(b('view.words.length'),1)
 send(b,{k:'give133',seq:1,id:b('view.roundId')})
 assert.equal(h('view.win'),0)
 console.log('Chain · RU/UK, turn, validation, repeat, timer, spectator, win, rematch, free mode OK')
+
+send(h,{k:'menu'});
+stage({category:'Города',lang:0});
+for(const [client,city] of [[h,'Киев'],[b,'валенсия'],[h,'Ялта'],[b,'Астрахань'],[h,'новгород'],[b,'Днепр'],[h,'Ростов на Дону']]){
+ const prev=h('G.words.length');word(client,city);assert.equal(h('G.words.length'),prev+1,city+' '+client('view.error133'));
+}
+assert.equal(h("G.words.at(-1)"),'РОСТОВ-НА-ДОНУ');
+assert(h("check16(G,'Великий Новгород')").includes('уже'));
+assert(!h("used25(G,'Нижний Новгород')"));
+assert(h("check16(G,'Неттакогогорода')"));
+assert(!h("check16({...G,letter:''},'Кривой‑Рог')"));
+assert(h("check16({...G,letter:''},'РоСтоВ-на-Дону')").includes('уже'));
+assert(!h("check16({...G,letter:'',words:[],cfg:{...G.cfg,lang:1}},'Кам’янець Подільський')"));
+assert(!h("check16({...G,letter:'',words:[],cfg:{...G.cfg,lang:1}},'Валенсія')"));
+assert(h("check16({...G,letter:'',cfg:{...G.cfg,mix:true}},'Валенсія')").includes('уже'));
+assert(!h("choices16({...G,letter:'В'}).includes('ВЕЛИКИЙ НОВГОРОД')"));
+assert(h("packs16[0]['Существительные'].size>50000"));
+console.log(h("packs16.map((p,l)=>[p['Города'].size,p['Существительные'].size,nouns133[l].length])"));
+for(const l of [0,1]){
+ const failures=h("(()=>{const g={cfg:{lang:"+l+",category:'Города'},words:[]};return pool16(g).filter(w=>check16(g,w)||answer25(g,w)!==w)})()");
+ assert.equal(failures.length,0,failures.slice(0,5).join(', '));
+}

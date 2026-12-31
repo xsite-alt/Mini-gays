@@ -75,12 +75,14 @@ function board13(v,mine){
   if(r.wins24>1)box.append(el('b',{},v.wins24.join(' : ')+' · до '+r.wins24+' побед'));
   if(v.note24)box.append(el('b',{},v.note24));
   v.heaps.forEach((n,j)=>{
-   if(n)box.append(node('hearth24',el('small',{},'Искр · '+n),node('sparks13',...Array.from({length:n},()=>el('span',{},'✦'))),node('row',...legal.filter(i=>Math.floor(i/10)===j).map(i=>move(i,'Взять '+i%10+' → '+(v.pile-i%10))))))
+   if(n)box.append(node('hearth24',el('small',{},(v.heaps.length>1?'Кучка '+(j+1)+'   /   ':'')+'Искр · '+n),node('sparks13',...Array.from({length:n},()=>el('span',{className:'flame25',ariaHidden:'true'}))),node('row',...legal.filter(i=>Math.floor(i/10)===j).map(i=>move(i,'Взять '+i%10+' → '+(v.pile-i%10))))))
   });
   if(legal.includes(99))box.append(move(99,'Вернуть искру'));
   box.append(node('row',...v.trail13.slice(-6).map(([p,i])=>el('small',{className:'p20'+(p+1)},v.players[v.pl[p]]+(i===99?' +1':' −'+i%10)))))
  }else{
   const grid=node('sector13',...v.track.map((x,i)=>move(i,v.pos===i?'✦':v.holes.includes(i)?'◉':x?(v.portals.includes(i)?'◎ ':'')+x:'·')));
+  grid.children[v.pos].classList.add('ship25');
+  for(const i of v.holes)grid.children[i].classList.add('hole25');
   for(const [p,i] of v.trail13)grid.children[i].classList.add('p20'+(p+1));
   for(const [i,x] of v.track.entries()){
    if(x===10)grid.children[i].classList.add('gold24');

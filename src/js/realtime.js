@@ -100,7 +100,7 @@ function onDraw(ls) {
 const net136={source:'—',sdk:false,rt:'WAIT',track:'WAIT',host:'?',http:'не проверен'};
 let joinTimer,joinTries=0,epoch136=0;
 function report136(){
- return ['MiniGays 2.4',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
+ return ['MiniGays 2.5',owner?'Хост':'Гость','SDK '+net136.source+(net136.sdk?' OK':' …'),'HTTPS '+net136.http,'Realtime '+net136.rt,'Presence '+net136.track,...(owner?[]:['Хост '+net136.host,'Попытки '+joinTries])].join(' · ')
 }
 async function probe136(){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);

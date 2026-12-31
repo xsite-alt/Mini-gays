@@ -218,7 +218,9 @@ function prepare9(v){
   if(r.limit)field('Таймер','clock',['Обычный','Ускорение','Шахматы','Бомба']);
   field('Первый ход','first',[...z.ids.map((id,i)=>[i>=2?i+1:i,v.players[id]]),[2,'Жребий']]);
   if(!r.category)toggle('Проверять по словарю','strict');
-  body.append(el('p',{},r.lang?'Місто → озеро → осінь → ніч':'Привет → торт → тартар → рот'),el('small',{},'От 3 до 20 знаков. Ошибка не передаёт ход. В тематической игре принимаются только слова из подборки.'));
+  if(r.category&&r.category!=='По кругу')body.append(node('count25',el('b',{},pool16({cfg:r}).length.toLocaleString('ru-RU')),el('span',{},'в подборке · '+(r.mix?'RU + UA':r.lang?'UA':'RU'))));
+  if(r.category==='Города')body.append(el('p',{},cityExample25(r.lang)),el('small',{},'Можно вводить через пробел или дефис. Новгород и Великий Новгород считаются одним ответом.'));
+  else body.append(el('p',{},r.lang?'Місто → озеро → осінь → ніч':'Привет → торт → тартар → рот'),el('small',{},'От 3 до 20 знаков. Ошибка не передаёт ход. В тематической игре принимаются только слова из подборки.'));
   if(r.strict&&!r.category)body.append(...langs16({cfg:r}).map(count133))
  }
  if(t==='hang'){

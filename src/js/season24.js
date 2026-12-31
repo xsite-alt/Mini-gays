@@ -31,7 +31,7 @@ function config24(t,r){
  return out
 }
 function advanced24(t,r,edit,set){
- const box=el('details',{className:'more24',open:expanded24===t},el('summary',{},'Дополнительно'));
+ const box=el('details',{className:'more24',open:expanded24===t},el('summary',{},'Дополнительно',el('small',{},'Правила матча')));
  box.ontoggle=()=>{if(box.isConnected)expanded24=box.open?t:''};
  for(const [k,[title,a]] of Object.entries(fields24(t))){
   if(k==='clock24'&&r.all24||k==='ride'&&!r.transfer||k==='market'&&r.closed||k==='packs'&&r.classic)continue;

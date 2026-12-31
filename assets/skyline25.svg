@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" preserveAspectRatio="xMidYMax slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142844"/><stop offset=".57" stop-color="#22617a"/><stop offset="1" stop-color="#f9a677"/></linearGradient>
+ <radialGradient id="haze"><stop stop-color="#ffeabc" stop-opacity=".6"/><stop offset="1" stop-color="#ffeabc" stop-opacity="0"/></radialGradient>
+ <pattern id="windows" width="17" height="20" patternUnits="userSpaceOnUse"><rect width="17" height="20" fill="#193450"/><path stroke="#ffcf91" d="M4 4v4m8 3v4" stroke-width="3"/><path stroke="#528099" d="M12 3v4M4 12v5" stroke-width="2"/></pattern>
+ <pattern id="stars" width="157" height="78" patternUnits="userSpaceOnUse"><path fill="#fff" d="M52 8l1 4 3 1-3 1-1 3-1-3-3-1 3-1z"/><circle cx="22" cy="52" r="1.3" fill="#dcfaff"/><circle cx="125" cy="29" r="1" fill="white"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h720v180H0z"/><path fill="url(#stars)" opacity=".66" d="M0 0h720v130H0z"/>
+<circle cx="548" cy="78" r="78" fill="url(#haze)"/><circle cx="548" cy="78" r="30" fill="#ffe2a8"/>
+<path d="M0 121Q75 67 178 105T350 128T560 119T720 99V180H0" fill="#255068" opacity=".65"/>
+<path d="M0 163V97h46v28h25V90h16v41h37V99h23v35h27v-14h15v18h28v-25h12v30h39v-13h19v26h143v-25h32v-17h21v17h39V98h43v19h19V80h26v52h36V70h46v73h38v37H0" fill="#213f5b"/>
+<path fill="url(#windows)" d="M0 177V82h32v95m12 0V68h9V52h15v16h8v109m13 0v-62h46v62m68 0v-37h47v37m254 0v-63h41v63m68 0V70l34-19v126m44 0V99h29v78"/>
+<path fill="#0e203b" d="M0 180v-42h40v15h24v-25h34v34h34v-17h22l11-23h-8v-6h10l7-33h-4v-5h5l4-50 4 50h5v5h-4l7 33h10v6h-8l12 28h-11q-15-36-30 0h29v17h65v-14h28v15h154v-10h39v9h44v-23h38v17h11v-34h9V89h-8l19-24 19 24h-8v38h8v34h22v-32h33v-19h25v70z"/>
+<circle cx="592" cy="101" r="7" fill="#ffe2a8"/><path fill="none" stroke="#183450" d="M592 96v5l4 3"/>
+<path fill="none" stroke="#addcec" stroke-width="1.5" stroke-dasharray="4 5" d="M30 98Q100 12 228 56"/>
+<path fill="#e6fcff" transform="translate(230 56) rotate(18)" d="M0 0l26-4-18 12 1-6z"/>
+</svg>

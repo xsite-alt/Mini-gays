@@ -113,11 +113,11 @@ function playChain133(g,p,a){
  }
  if(a.k==='give133'){drop133(g,p,'Сдача');return}
  if(a.k!=='word133'||typeof a.w!=='string'||a.w.length>64)return;
- const w=clean6(a.w);
+ const w=answer25(g,a.w);
  g.error133=validate133(g,w);if(g.error133)return;
  if(g.cfg.clock==='Шахматы'&&g.deadline133)g.bank16[p]=Math.max(0,g.deadline133-Date.now());
  (g.faces16??=[]).push(avatars[g.pl[p]]);(g.authors??=[])[g.words.length]=players[g.pl[p]];g.notice133='';g.words.push(w);g.deadline133=0;
- g.points[p]+=g.cfg.bonus&&w.length>=8?2:1;next16(g,w);
+ g.points[p]+=g.cfg.bonus&&cityKey25(w).length>=8?2:1;next16(g,w);
  if(g.win!==null)return;
  if(!g.cfg.endless&&g.points[p]>=g.cfg.goal)g.win=p;
  else g.turn=nextPlayer133(g)
@@ -130,7 +130,7 @@ function chainBot133(g){
 const draft133={};
 function chainUI133(v,mine){
  const l=v.cfg.lang,done=v.win!==null,last=v.words.at(-1),n=v.words.length;
- const box=node('chain133'),key=v.roundId+'-'+n+'-'+v.pl[v.turn];
+ const box=node('chain133'+(isCity25(v)?' cities25':'')),key=v.roundId+'-'+n+'-'+v.pl[v.turn];
  if(draft133.key!==key)Object.assign(draft133,{key,text:''});
  const trio=v.pl.length>=3,next=nextPlayer133(v);
  box.append(node('duo133'+(trio?' trio135':''),...v.pl.map((s,i)=>{
@@ -139,23 +139,25 @@ function chainUI133(v,mine){
   return node('side133'+(active||v.win===i?' current133':'')+(out?' out135':''),avatar4(v.avatars[s]),el('span',{},v.players[s]),el('b',{},v.points[i]+(v.cfg.endless?'':' / '+v.cfg.goal)),...(trio?[el('small',{},label)]:[]))
  })));
  if(v.notice133&&!done)box.append(el('small',{role:'status'},v.notice133));
- const time=el('strong',{});box.append(node('head133',el('span',{},done?'Игра завершена':last?'Следующая буква':'Первое слово'),time));
+ if(isCity25(v))box.append(node('passport25',el('b',{},'Города мира'),el('span',{},pool16(v).length.toLocaleString('ru-RU')+' названий'),el('span',{},'Ход '+(done?n:n+1))));
+ const focus=node('focus25');box.append(focus);
+ const time=el('strong',{});focus.append(node('head133',el('span',{},done?'Игра завершена':last?(v.letter.length>1?'Начни с':'Следующая буква'):isCity25(v)?'Первый город':'Первое слово'),time));
  if(v.left133&&!done){
   const end=Date.now()+v.left133;
   const tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));time.textContent=s+' с';time.className=s<=5?'bad6':''};
   tick();timer=setInterval(tick,150)
  }
- if(done)box.append(el('h2',{},v.reason133||'Цель достигнута'));
- else box.append(node('letter133',v.letter||'А–Я'));
+ if(done)focus.append(el('h2',{},v.reason133||'Цель достигнута'));
+ else focus.append(node('letter133',v.letter||'А–Я'));
  if(last){
   const i=last.lastIndexOf(v.letter);
-  box.append(i<0||!v.letter?node('last133',last):node('last133',last.slice(0,i),el('b',{},v.letter),last.slice(i+v.letter.length)))
- }else box.append(el('p',{},l?'Наприклад, місто → озеро':'Например, привет → торт → тартар → рот'));
+  focus.append(i<0||!v.letter?node('last133',last):node('last133',last.slice(0,i),el('b',{},v.letter),last.slice(i+v.letter.length)))
+ }else focus.append(el('p',{},isCity25(v)?cityExample25(l):l?'Наприклад, місто → озеро':'Например, привет → торт → тартар → рот'));
  tools16(v,box,mine);
  if(!v.cfg.category){if(v.cfg.strict)box.append(...langs16(v).map(count133));else box.append(el('small',{},'Свободный ввод'))}
  if(mine){
   const feedback=el('small',{role:'status',className:'bad6'},v.error133||'');
-  const input=el('input',{type:'text',value:draft133.text,placeholder:v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=v.words.includes(clean6(draft133.text))?'Это слово уже было.':''}});
+  const input=el('input',{type:'text',value:draft133.text,placeholder:isCity25(v)?(v.letter?'Город на «'+v.letter+'»':'Введите город'):v.letter?'Слово на «'+v.letter+'»':'Любое слово',ariaLabel:'Твоё слово',maxLength:isCity25(v)?48:20,autocomplete:'off',spellcheck:false,oninput:e=>{draft133.text=e.target.value;feedback.textContent=used25(v,draft133.text)?'Это слово уже было.':''}});
   const act=(k,w)=>send({k,w,seq:n,id:v.roundId});
   const form=el('form',{className:'answer133',onsubmit:e=>{
    e.preventDefault();const chars=l?'йцукенгшщзхїфівапролджєячсмитьбю':'йцукенгшщзхъфывапролджэячсмитьбю';
@@ -163,7 +165,7 @@ function chainUI133(v,mine){
     const keys="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
     input.value=draft133.text=[...input.value.toLowerCase()].map(c=>chars[keys.indexOf(c)]||c).join('')
    }
-   const w=clean6(input.value),err=validate133(v,w);
+   const w=answer25(v,input.value),err=validate133(v,w);
    if(err){feedback.textContent=err;input.focus();return}
    act('word133',w)
   }},input,el('button',{className:'primary',type:'submit'},'Ответить ↵'));
@@ -175,6 +177,7 @@ function chainUI133(v,mine){
   box.append(el('small',{},'Самое длинное · '+longest.toLowerCase()+' ('+longest.length+') · '+(v.authors?.[v.words.indexOf(longest)]||'')))
  }
  if(n)box.append(el('b',{},'Цепочка · '+n),node('trail133',...v.words.map((w,i)=>el('span',{title:v.authors?.[i]??v.players[v.pl[(v.start+i)%v.pl.length]]},(v.faces16?.[i]||'')+' '+w.toLowerCase())).reverse()));
- if(!done)box.append(el('small',{},l?'Наприкінці пропускаємо Ь і Й.':'В конце пропускаем Ь, Ъ, Ы и Й. Ё считается Е.'));
+ if(!done&&isCity25(v))box.append(el('small',{},'Можно писать через пробел или дефис. Варианты одного города считаются повтором.'));
+ else if(!done)box.append(el('small',{},l?'Наприкінці пропускаємо Ь і Й.':'В конце пропускаем Ь, Ъ, Ы и Й. Ё считается Е.'));
  return box
 }

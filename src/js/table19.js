@@ -24,7 +24,7 @@ function options19(g){
  return engines19[g.type].list(g)
 }
 function view19(g,p){
- const v={seq19:g.seq19,log19:g.log19,reason:g.reason,rule19:g.rule19,time24:g.win===null?remaining24(g):null,offer24:g.offer24,paused24:g.paused24,undoable24:!!g.undo24,frames24:g.win!==null?g.frames24:undefined,actions:!g.paused24&&p===g.turn?options19(g):[]};
+ const v={moves25:g.moves25||0,seq19:g.seq19,log19:g.log19,reason:g.reason,rule19:g.rule19,time24:g.win===null?remaining24(g):null,offer24:g.offer24,paused24:g.paused24,undoable24:!!g.undo24,frames24:g.win!==null?g.frames24:undefined,actions:!g.paused24&&p===g.turn?options19(g):[]};
  if(engines19[g.type].view)return {...v,...engines19[g.type].view(g,p)};
  if(g.type==='nines')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),rows:g.rows,opening:g.opening};
  if(g.type==='durak')return {...v,hand:g.hands[p]||[],counts:g.hands.map(h=>h.length),left:g.deck.length,trump:g.trump,bottom:g.bottom,attack:g.attack,transfer:g.transfer,table:g.table,taking:g.taking,discard:g.discard,trumps24:g.rule19.counter?g.outCards?.filter(i=>i%4===g.trump).length:null,lastDiscard:g.rule19.review?g.lastDiscard:null};
@@ -48,7 +48,7 @@ function play19(g,p,a){
  if(a.k==='resign19'&&g.pl.length===2){g.win=1-p;g.reason='Сдача';return}
  if(a.k!=='move19'||!Number.isInteger(a.index))return;
  const m=options19(g)[a.index];if(!m)return;
- before24(g,p);g.seq19++;g.log19.push([p,describe19(g,m)]);g.log19=g.log19.slice(-40);
+ before24(g,p);g.moves25=(g.moves25||0)+1;g.seq19++;g.log19.push([p,describe19(g,m)]);g.log19=g.log19.slice(-40);
  engines19[g.type].play(g,m);if(g.time24)g.time24.since=Date.now()
 }
 function bot19(g){
@@ -58,6 +58,7 @@ function bot19(g){
 let selection19={};
 function layout19(v,mine){
  const box=node('table19 '+v.type),key=v.roundId+'-'+v.seq19;
+ box.append(strip25(v));
  if(selection19.key!==key)selection19={key,mode:'step'};
  const st=selection19,choose=(x)=>{Object.assign(st,x);render()};
  const play=m=>send({k:'move19',id:v.roundId,seq:v.seq19,index:v.actions.indexOf(m)});
@@ -84,7 +85,7 @@ function cards19(v,box,play){
   if(action)drag24(b,i);
   if(v.type==='durak'&&i%4===v.trump)b.classList.add('trump21');
   if(v.type==='nines'&&action)b.ariaLabel='Выложить '+name19(i);
-  b.append(el('b',{},ranks19[i>>2]),el('span',{},suits19[i%4]));b.title=name19(i);return b
+  b.append(el('b',{},ranks19[i>>2]),el('span',{},suits19[i%4]));b.title=name19(i);b.setAttribute('data-rank',ranks19[i>>2]);return b
  };
  if(v.type==='nines'){
   box.append(node('pills19',...v.pl.map((s,p)=>el('b',{},v.players[s]+' · '+v.counts[p]))));
